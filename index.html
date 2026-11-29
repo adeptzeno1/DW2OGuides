@@ -281,7 +281,7 @@ td.gl{background:rgba(245,170,0,.38)!important}th.gl{background:rgba(245,170,0,.
 .bcvw{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}
 .bcvw .qbtn.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #bcout[data-v="d"] .bcs{display:none}#bcout:not([data-v="d"]) .bxtree{display:none}
-.bxtree{overflow-x:auto;padding:10px 0 4px}
+.bxtree{overflow-x:auto;padding:10px 0 4px;cursor:grab}.bxtree.bxdrag{cursor:grabbing;user-select:none}.bxtree.bxdrag *{cursor:grabbing!important}
 .bxcap{font-size:12px;color:var(--mut);margin:0 0 8px}
 .bxroot{display:inline-flex;min-width:100%;justify-content:center}
 .bxn{display:flex;flex-direction:column;align-items:center}
@@ -3449,7 +3449,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const tnode=(s,cx)=>{const h=how[s],[k,d]=P(s),hv=have[s],c=h.t=='catch',q=qOf(s),n=need[s];const kids=h.t=='dna'?[h.a,h.b]:h.t=='evo'?[h.from]:[];
    return `<div class="bxn"><div class="bxcard${s==goal?' bxgoal':''}" data-s="${s}">${icoK(k)}<div>${dn(k)}${lwB(s)}${hv?yb:''}${c?'<span class="bdpb bcy">get</span>':''}${n>1&&s!=goal?` <small>&times;${n}</small>`:''}<div class="bst">DP ${+d>=CAP?d+'+':d} &middot; ${(cx&&capL(s))||'Max EL '+mls(s)}${q!=null?' &middot; '+qBars(q)+'Q '+q:''}${isLeafU(s)&&(reqN(s)||(cx&&QCAP[s]!=null))?` &middot; <span style="color:#d08a00">${cx&&QCAP[s]!=null?(reqN(s)&&reqN(s)<=QCAP[s]?`Max EL ${reqN(s)}+, `:'')+`train to EL ${QCAP[s]} at most`:(c?'get one with ':'needs ')+(reqN(s)?reqN(s)+'+':'Max EL '+mls(s))}</span>`:''}</div></div></div>`+
     (kids.length?`<div class="bxlab">${h.t=='dna'?'DNA Digivolve':'Level up at EL '+EVL[ST[P(h.from)[0]]]}</div><div class="bxkids">${kids.map(x=>tnode(x,h.t=='evo'?cx:(qL(s)&&!qL(x)&&qL(x===h.a?h.b:h.a)))).join('')}</div>`:'')+'</div>'};
-  const treeH=steps.length?`<div class="bxtree"><p class="bxcap">The Digimon you want is at the top. Follow the lines down to see what each one is made from.${Object.values(EX).length&&order.some(x=>unk(x)&&!isLeafU(x))?' A Max EL like <b>29+</b> means at least that, as long as each Digimon you get has the Max level shown on it.':''}</p><div class="bxroot">${tnode(goal)}</div></div>`:'';
+  const treeH=steps.length?`<div class="bxtree"><p class="bxcap">The Digimon you want is at the top. Follow the lines down to see what each one is made from. Wide diagram? Click and drag to move around it.${Object.values(EX).length&&order.some(x=>unk(x)&&!isLeafU(x))?' A Max EL like <b>29+</b> means at least that, as long as each Digimon you get has the Max level shown on it.':''}</p><div class="bxroot">${tnode(goal)}</div></div>`:'';
   const LEFTN=leftNote();
   out.innerHTML=!steps.length?`<div class="bcsum"><b>You already have ${dn(gk)}.</b> Train it to its Max level${unk(goal)?'':`, EL ${mlt(mlr(goal))}`}, for the best stats${skN?`. It learns its new move at EL ${skN}`:''}.</div>`:
    `<div class="bcsum"><b>${nD} DNA Digivolve${nD==1?'':'s'}</b> and <b>${nE} level-up${nE==1?'':'s'}</b> to reach ${dn(gk)} ${dpb(+gd)}${unk(goal)?'':' '+mlb(+gm)}${qTxt}${tgtTxt}${(()=>{if(!SEL.length)return '';const g4=+P(goal)[4]||0,kk=mvl(g4),hh=mvl((g4>>SKW)&SKM).filter(x=>!kk.includes(x));let t=kk.length?` knowing ${kk.join(', ')}`:'';if(hh.length)t+=(kk.length?', and':'')+` with ${hh.length>1?'these':'this'} on its &ldquo;to learn&rdquo; list: ${hh.map(x=>{const p=evoPath(P(goal)[0],+P(goal)[1],+P(goal)[2],({Rookie:0,Champion:1,Ultimate:2,Mega:3})[MVI[x][1]]);return `${x} (it learns it when it digivolves${p&&p.length?' to '+p.map(DISP).join(' → '):''} and reaches EL ${IL[MST[SEL.indexOf(x)]]})`}).join(', ')}`;return t})()}.</div>`+
@@ -3606,6 +3606,17 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   restS2(SV.b.st);show(SV.b.pl);markF(SV.b.F);if(LAST){LAST.qn=QNB+TAG;LAST.sm={p:PRIO,f:SV.b.F?[...SV.b.F]:[]}}out.insertAdjacentHTML('afterbegin',bar('b',TXT));
  }
  let LAST=null;
+ // Diagram: click and hold to drag it around (mouse only; touch screens already swipe). Sideways moves the diagram, up and down moves the page.
+ {let D=null;
+  out.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const t=e.target.closest('.bxtree');if(!t||e.target.closest('button,a,input,select,label,summary,.dg'))return;
+   D={t,x:e.clientX,y:e.clientY,sl:t.scrollLeft,moved:false,id:e.pointerId}});
+  window.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;
+   if(!D.moved){if(Math.abs(dx)+Math.abs(dy)<5)return;D.moved=true;D.t.classList.add('bxdrag');try{D.t.setPointerCapture(D.id)}catch(_){}}
+   D.t.scrollLeft=D.sl-dx;if(dy){window.scrollBy(0,-dy);D.y=e.clientY}e.preventDefault()});
+  const end=e=>{if(!D||(e&&e.pointerId!==D.id))return;const m=D.moved;D.t.classList.remove('bxdrag');D=null;
+   // a drag isn't a click: don't open what was under the mouse when it's let go
+   if(m){const k=ev=>{ev.stopPropagation();ev.preventDefault()};window.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',k,{capture:true}),0)}};
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)}
  out.addEventListener('click',e=>{const b=e.target.closest('button[data-sm]');if(b&&SMSW&&!solve._pend&&!CUR){SMSW(b.dataset.sm);return}const r=e.target.closest('button[data-k="smre"]');if(r){ACTIVE_SAVE=null;solve()}});
  function markNext(){const tr=out.querySelector('.bxtree');if(!tr)return;tr.querySelectorAll('.bxdn').forEach(x=>x.remove());tr.querySelectorAll('.bxnext').forEach(x=>x.classList.remove('bxnext'));const nxs=out.querySelector('li:not(.isdone) .bdone');if(!nxs)return;const ns=nxs.dataset.s;let done=false;tr.querySelectorAll('.bxcard').forEach(c=>{if(done||c.dataset.s!==ns||c.classList.contains('bxdone'))return;done=true;c.classList.add('bxnext');c.insertAdjacentHTML('afterend',`<button class="qbtn bxdn" type="button" data-s="${ns}">Done, update my Digimon</button>`)})}
  out.addEventListener('click',e=>{const b=e.target.closest('.bxdn');if(!b)return;const d=out.querySelector('li:not(.isdone) .bdone[data-s="'+b.dataset.s+'"]')||out.querySelector('li:not(.isdone) .bdone');if(d)d.click()});

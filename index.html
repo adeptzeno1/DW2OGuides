@@ -473,6 +473,7 @@ i.sg{width:12px!important;height:10px!important;border:0!important;background:va
 .qfrom.qmut{color:var(--mut)}
 .dgwip{margin:0 0 10px;padding:8px 12px;border:1px dashed #e0a030;border-radius:8px;color:#e0a030;font-size:13px;background:rgba(224,160,48,.08)}
 .dpsw{margin-top:4px;font-size:14px}.dpsw .dpb{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;border:1px solid var(--bd);color:var(--mut);margin-right:2px}.dpsw small{color:var(--mut);margin-left:4px}
+.dpsub{margin:6px 0 8px}.dpsub>summary{cursor:pointer;font-size:13px;color:rgb(var(--d));font-weight:600;padding:2px 0;list-style:none}.dpsub>summary::-webkit-details-marker{display:none}.dpsub>summary::before{content:'\25B8';display:inline-block;width:14px}.dpsub[open]>summary::before{content:'\25BE'}.dpsub>summary:hover{text-decoration:underline}.dpsub>.dnl{margin:6px 0 0}
 .pcvia{align-self:center;color:var(--mut)}
 .pcplus{align-self:center;font-weight:700;color:var(--mut);font-size:16px}
 .pcpair .pctl{display:flex;flex-wrap:wrap;gap:6px}.pcpair .pct{overflow:visible}
@@ -2211,6 +2212,8 @@ function pairsOf(key,f){if(!PAIRS)buildPairs();const o=PAIRS[key];if(!o)return[]
   if(gi!=p.a&&gi!=p.b)return;const v=LV[p.k];if(!ptok(v,p))return;
   out.push({k:p.k,a:gi,b:gi==p.a?p.b:p.a,via:{n:D.n,lv:D.lv,as:x.n}})});
  return out}
+// DP swaps into this Digimon, with the source Digimon's key and how many of its combos pass the filters
+const swSrc=(nm,f)=>swInto(nm).map(s=>{const k=KEY(s.f);return {s,k,c:PAIRS&&PAIRS[k]?pairsOf(k,f).length:0}}).filter(x=>x.c>0);
 function dnaData(key,f){
  let out='',total=0;const ps=pairsOf(key,f);
  LV.forEach((v,k)=>{const gt=i=>v.ins.filter(d=>d.g==L(i)).map(d=>`<span class="pct t${tyG(v,i)}"><span class="dg" data-dg="${d.n}"><b>${d.n}</b></span></span>`).join(''),nl=ns=>ns.map(n=>`<span class="pct t${dgType(KEY(n),n)}"><span class="dg" data-dg="${n}"><b>${n}</b></span></span>`).join(''),rows=ps.filter(p=>p.k==k&&!p.via&&!p.x).map(p=>{const ex=slExcept(v,p);return `<div class="pcpair"><div class="pctl">${gt(p.a)}</div><span class="pcplus">+</span><div class="pctl">${gt(p.b)}</div></div>`+(ex?`<div class="dr pcex"><small>Except ${ex.a.join(' / ')} + ${ex.b.join(' / ')}: same-line pairs make that line&rsquo;s own Digimon.</small></div>`:'')});
@@ -2221,9 +2224,11 @@ function dnaData(key,f){
   if(vr.length){const w=vr[0].via;total+=vr.length;out+=`<div class="pcgl">${LN[w.lv]} + ${LN[k]} = ${RL[k]} <small>${vr.length} combo${vr.length==1?'':'s'}</small></div><div class="dr"><small>${w.n} is brought down to <span class="dg" data-dg="${w.as}">${w.as}</span> first (${w.n} + itself), then paired with a ${LN[k]}.</small></div>`+
    vr.map(p=>`<div class="pcpair"><div class="pctl"><span class="pct t${tyG(v,p.a)}"><span class="dg" data-dg="${p.via.n}"><b>${p.via.n}</b></span></span><small class="pcvia">as ${p.via.as}</small></div><span class="pcplus">+</span><div class="pctl">${gt(p.b)}</div></div>`+(()=>{const Ln=slOf(p.via.n);if(!Ln||(Ln.from!=null&&Date.now()<Ln.from))return '';const ex=v.ins.filter(d=>d.g==L(p.b)&&slOf(d.n)===Ln).map(d=>d.n);return ex.length?`<div class="dr pcex"><small>Except ${p.via.n} + ${ex.join(' / ')}: same-line pairs make that line&rsquo;s own Digimon.</small></div>`:''})()).join('')}});
  // DP swap: results that a high DP turns into something else, and the Digimon they turn into
- {const nm=(PAIRS&&PAIRS[key]&&PAIRS[key].nm)||CNAME[key]||TNAME[key]||'',sw=swOf(nm),into=(f&&f.inc)?[]:swInto(nm);
+ if(!(f&&f.noSw)){const nm=(PAIRS&&PAIRS[key]&&PAIRS[key].nm)||CNAME[key]||TNAME[key]||'',sw=swOf(nm),into=swSrc(nm,f);
   if(sw&&out)out=`<div class="dpsw"><span class="dpb">DP ${sw.dp}+</span> These all become <span class="dg" data-dg="${sw.t}"><b>${sw.t}</b></span> instead when the higher parent has DP ${sw.dp-1} or more.</div>`+out;
-  if(into.length){total+=into.length;out+=`<div class="pcgl">DP swap <small>${into.length} way${into.length==1?'':'s'}</small></div>`+into.map(x=>`<div class="dpsw"><span class="dpb">DP ${x.dp}+</span> Any combo that makes <span class="dg" data-dg="${x.f}"><b>${x.f}</b></span>, when the higher parent has DP ${x.dp-1} or more.</div>`).join('')}}
+  // each DP swap lists the combos of the Digimon it replaces (they make this one when the higher parent has enough DP)
+  if(into.length){const n=into.reduce((s,x)=>s+x.c,0);total+=n;out+=`<div class="pcgl">DP swap <small>${n} combo${n==1?'':'s'}</small></div>`+into.map(x=>{const sub=dnaData(x.k,Object.assign({},f||{},{noSw:true}));
+   return `<div class="dpsw"><span class="dpb">DP ${x.s.dp}+</span> Any combo that makes <span class="dg" data-dg="${x.s.f}"><b>${x.s.f}</b></span> makes this instead when the higher parent has DP ${x.s.dp-1} or more.</div><details class="dpsub"><summary>The ${x.c} combo${x.c==1?'':'s'} that make ${x.s.f}</summary><div class="dnl">${sub.out}</div></details>`}).join('')}}
  return {out:out,total:total}}
 function dnaSec(key,st,name){
  const {out,total}=dnaData(key);
@@ -2333,7 +2338,7 @@ function dnRender(){
  if(!RESL)buildRes();
  const q=fn.value.trim().toLowerCase(),inc=fp.value.trim().toLowerCase(),f={inc:inc,pt:DS.pt};
  let list=RESL.filter(r=>(!DS.st.size||DS.st.has(r.k))&&(!DS.ty.size||DS.ty.has(r.t))&&(!DS.sp.size||DS.sp.has(r.sp||'None'))&&(!q||r.n.toLowerCase().includes(q)));
- list=list.map(r=>Object.assign({},r,{c:pairsOf(r.key,f).length})).filter(r=>r.c>0);
+ list=list.map(r=>Object.assign({},r,{c:pairsOf(r.key,f).length+swSrc(r.n,f).reduce((s,x)=>s+x.c,0)})).filter(r=>r.c>0);
  const so='n';list.sort((a,b)=>so=='c'?b.c-a.c||a.n.localeCompare(b.n):so=='s'?a.k-b.k||a.n.localeCompare(b.n):a.n.localeCompare(b.n));
  const tc=list.reduce((s,r)=>s+r.c,0);
  document.getElementById('fsum').innerHTML=list.length?`<div class="pch"><span><b>${list.length}</b> Digimon, <b>${tc}</b> combos. Open one to see its parents.</span><button class="qbtn" type="button" id="fsall">Open all</button></div>`:'No Digimon match these filters.';

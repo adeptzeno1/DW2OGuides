@@ -1826,9 +1826,8 @@ const slOf=n=>{const k=String(n).toLowerCase().replace(/[^a-z0-9]/g,'');return S
 // -> {nm, lv: result stage (0 Rookie..2 Ultimate), line} or null
 function sameLine(a,b){const A=slOf(a.n),B=slOf(b.n);if(!A||A!==B)return null;const w=Math.min(a.lv,b.lv);return {nm:A.r[w],lv:w,line:A}}
 // DP swap (DW2 Online 2026-11-29): after the normal result, a high enough DP on the new Digimon (= higher parent DP + 1) changes it.
-// The Renamon line swaps start with the Renamon Hunt event (Dec 4, 15:00 Pacific); the BlackGatomon line ones are live.
-const REN_LIVE=Date.UTC(2026,11,4,23,0);
-const DPSW=[{f:'Gabumon',dp:5,t:'Renamon',lv:0,from:REN_LIVE},{f:'Wizardmon',dp:10,t:'Kyubimon',lv:1,from:REN_LIVE},{f:'Piximon',dp:15,t:'Taomon',lv:2,from:REN_LIVE},
+// The Renamon line swaps went live with the Renamon Hunt event (Dec 4, 2026); the BlackGatomon line ones were already live.
+const DPSW=[{f:'Gabumon',dp:5,t:'Renamon',lv:0},{f:'Wizardmon',dp:10,t:'Kyubimon',lv:1},{f:'Piximon',dp:15,t:'Taomon',lv:2},
  {f:'Devimon',dp:10,t:'BlackGatomon',lv:1},{f:'Myotismon',dp:15,t:'LadyDevimon',lv:2}];
 const swOf=nm=>DPSW.find(s=>(s.from==null||Date.now()>=s.from)&&s.f.toLowerCase()===String(nm).toLowerCase())||null;
 const swInto=nm=>DPSW.filter(s=>(s.from==null||Date.now()>=s.from)&&s.t.toLowerCase()===String(nm).toLowerCase());

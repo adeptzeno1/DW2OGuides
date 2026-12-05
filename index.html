@@ -684,6 +684,7 @@ li.bfodl>.bstep{box-shadow:inset 3px 0 0 #0e7490}.bxfod{display:block;width:max-
 .brsim{margin-top:8px}.bsimp{margin-top:8px}
 .bsimh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}.bsimh small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}
 .bsiml{font-size:13px;margin:4px 0}.bsiml>summary{cursor:pointer}.bsiml>summary small{color:var(--mut);margin-left:4px}.bsiml>div{margin:4px 0 6px 14px}
+.bswy{font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:0 5px;margin:0 2px}.bswm{margin-top:6px}
 .bshort{font-size:11px;margin-left:4px;color:#3fa55b;border-color:#3fa55b}
 @media (max-width:600px){.brt{max-width:none;flex-basis:100%}}
 </style>
@@ -3092,15 +3093,15 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
 
  // ---- Route options: other good routes next to the fewest-steps one, and similar routes. Each is a full search with some settings changed;
  // picking one searches again with those settings (VAR), so the steps, diagram and "I got it" all work as usual.
- let VAR=null,TABS=null,LASTRES=null,TABTOK=0,SMPICK=null,SMALT=null,SMCUR=null,KEEPY=null;
+ let VAR=null,TABS=null,LASTRES=null,TABTOK=0,SMPICK=null,SMALT=null,SMCUR=null,KEEPY=null,SWAPS=null;
  const holdY=(el,sel)=>{if(!el)return;KEEPY={sel,y:el.getBoundingClientRect().top};out.style.minHeight=out.offsetHeight+'px'};
  const restoreY=()=>{const k=KEEPY;KEEPY=null;out.style.minHeight='';if(!k)return;const el=out.querySelector(k.sel)||out.querySelector('.bcsum');if(el)window.scrollBy(0,el.getBoundingClientRect().top-k.y)};
  const rowK=r=>{const e=r.querySelector('.bnm');return e&&e.value.trim()?key(e.value):null};
  const nockAll=x=>x&&x.size?new Set([...NOCK,...x]):NOCK;
- const STL=['Rookie','Champion','Ultimate','Mega'],RORD={fs:0,fc:1,own:2,nr:3,ml:4,sim:5};
+ const STL=['Rookie','Champion','Ultimate','Mega'],RORD={fs:0,fc:1,own:2,nr:3,ml:4,sim:5,swap:5};
  const RVAR=[{k:'fs',nm:'Fewest steps',v:{}},{k:'fc',nm:'Fewest catches',v:{w:[20000,20000,20000,20000]}},{k:'own',nm:'Only yours',v:{noc:true}},{k:'nr',nm:'No Ultimate/Mega catches',v:{cu:false,cm:false},when:()=>CU.checked||CM.checked}];
  const rSum=r=>{const nc=r.cat.reduce((a,c)=>a+c[2],0),ex=r.acq-nc,c=!r.acq?'no catches':nc&&r.cat.length<=3?'catch '+r.cat.map(([k,st,n])=>`${n>1?n+'&times; ':''}${DISP(k)} (${STL[st]})`).join(', ')+(ex>0?` + ${ex} more of yours`:''):`${r.acq} to get`;
-  return `${r.dna} DNA &middot; ${r.lv} level-up${r.lv==1?'':'s'}${r.mg?` (${r.mg} to a Mega)`:''} &middot; ${c} &middot; Max EL ${r.m}`};
+  return `${r.dna} DNA &middot; ${r.lv} level-up${r.lv==1?'':'s'}${r.mg?` (${r.mg} to a Mega)`:''} &middot; ${c} &middot; DP ${r.d>=CAP?r.d+'+':r.d} &middot; Max EL ${r.m}`};
  // the work a route takes, counted the way Fewest steps counts it: a DNA 1, training up to a Mega 2, a catch 2.5 to 3.5
  const work=r=>{const nc=r.cat.reduce((a,c)=>a+c[2],0);return r.dna+2*(r.mg||0)+r.cat.reduce((a,c)=>a+c[2]*[2.5,2.5,3,3.5][c[1]],0)+2.5*Math.max(0,r.acq-nc)};
  const shorter=r=>{const f=TABS&&TABS.list.find(x=>x.k==='fs');if(!f||f.res===r)return false;return work(r)<work(f.res)-0.5};
@@ -3130,8 +3131,13 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   setTimeout(next,30)}
  // Similar routes: the swaps that give the same result at each DNA step, and routes at most one DNA longer without one of the route's Digimon
  function runSim(p){const cur=TABS.list.find(x=>x.id===TABS.cur);if(!cur)return;const tok=TABTOK;
-  const sw=[...out.querySelectorAll('details.bswap')].map(d=>{const t=(d.querySelector('summary')||{}).textContent||'';const k=t.replace(/^Other partners that also make /,'');const n=d.querySelectorAll('.bsl .dg').length;return `<details class="bsiml"><summary>To make <b>${E_(k)}</b> <small>${n} other partner${n==1?'':'s'}</small></summary>${[...d.querySelectorAll('.bsl')].map(x=>`<div>${x.innerHTML}</div>`).join('')}</details>`});
-  const head=`<div class="bsimh">Same steps, other Digimon <small>same result, but DP, Max level, Quality and moves can change</small></div>`+(sw.length?sw.join(''):'<div class="bcl">No step has another partner that makes the same Digimon.</div>')+`<div class="bsimh">Close routes <small>at most about one DNA Digivolve more work than this one, each leaving out one Digimon of it</small></div>`;
+  // swaps that still give a working route, checked step by step; the first few as cards, the rest behind a button
+  const SW=(SWAPS&&SWAPS.o)||[],swN=6;TABS.swl=SW;
+  const swCard=(c,i)=>`<button type="button" class="brt bswc" data-sw="${i}"${i>=swN?' hidden':''}><b>${DISP(c.x)} <small class="bswy">${c.own?'yours':c.via?'from a '+DISP(c.via):'get'}</small> instead of ${DISP(c.kr)}</b><small>to make ${DISP(c.k)} &middot; ${rSum(c.res)}</small></button>`;
+  const head=`<div class="bsimh">Swap one partner <small>another Digimon that makes the same result at one DNA step. Each one is checked against the whole route.</small></div>`+
+   (SW.length?`<div class="brtl">${SW.map(swCard).join('')}</div>${SW.length>swN?`<button type="button" class="qbtn bswm">Show ${SW.length-swN} more</button>`:''}`:'<div class="bcl">No single swap gives a working route.</div>')+
+   (SWAPS&&SWAPS.bad?`<div class="bcl">${SWAPS.bad} other swap${SWAPS.bad==1?'':'s'} make${SWAPS.bad==1?'s':''} the same Digimon at a step but break${SWAPS.bad==1?'s':''} a later one (DP, Max level, moves or Digimon you don&rsquo;t have), so ${SWAPS.bad==1?'it isn&rsquo;t':'they aren&rsquo;t'} shown.</div>`:'')+
+   `<div class="bsimh">Close routes <small>at most about one DNA Digivolve more work than this one, each leaving out one Digimon of it</small></div>`;
   const ks=[...cur.res.cat.map(c=>c[0]),...cur.res.own].filter((k,i,a)=>a.indexOf(k)===i).slice(0,6);
   const found=[];let i=0;
   const list=()=>found.length?found.map(f=>`<button type="button" class="brt bsim" data-si="${f.si}"><b>Without ${DISP(f.x)}${shorter(f.res)?' '+SHB:''}</b><small>${rSum(f.res)}</small></button>`).join(''):'';
@@ -3140,14 +3146,18 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    q.innerHTML=head+`<div class="brtl">${list()}</div><small class="bcchk">${SPIN}Checking ${i} of ${ks.length}: without ${DISP(x)}&hellip;</small>`;
    const v=Object.assign({},cur.v,{exK:new Set([...(cur.v.exK||[]),x])});
    afterPaint(()=>probeRun(()=>Object.assign({full:true},v),(r,why)=>{if(tok!==TABTOK||!TABS)return;if(why){fin();return}
-    if(r&&work(r)<=work(cur.res)+1.5&&!TABS.list.some(t=>t.res.sig===r.sig||rSum(t.res)===rSum(r))&&!found.some(f=>f.res.sig===r.sig||rSum(f.res)===rSum(r))){const si=TABS.sims.length;TABS.sims.push({id:'sim'+si,k:'sim',nm:'Without '+DISP(x),v,res:r});found.push({si,x,res:r})}
+    if(r&&work(r)<=work(cur.res)+1.5&&!TABS.list.some(t=>t.res.sig===r.sig||rSum(t.res)===rSum(r))&&!found.some(f=>f.res.sig===r.sig||rSum(f.res)===rSum(r))&&!(TABS.swl||[]).some(c=>rSum(c.res)===rSum(r))){const si=TABS.sims.length;TABS.sims.push({id:'sim'+si,k:'sim',nm:'Without '+DISP(x),v,res:r});found.push({si,x,res:r})}
     setTimeout(step,20)}))};
   if(!ks.length){TABS.simHTML=head+'<div class="bcl">This route uses none of your Digimon or catches to leave out.</div>';p.innerHTML=TABS.simHTML;return}
   step()}
  out.addEventListener('click',e=>{
   const rb=e.target.closest('[data-smr]');if(rb){if(rb.dataset.smr===SMCUR)return;holdY(rb.closest('.bsm'),'.bsm');SMPICK={k:rb.dataset.smr,t:T.value};ACTIVE_SAVE=null;solve();return}
   const sb=e.target.closest('.bsimb');if(sb&&TABS&&!TABS.busy){const p=out.querySelector('.bsimp');if(!p)return;TABS.simOpen=p.hidden;p.hidden=!p.hidden;if(!p.hidden&&!TABS.simHTML)runSim(p);return}
+  const mb=e.target.closest('.bswm');if(mb){const p=mb.closest('.bsimp');p.querySelectorAll('.bswc[hidden]').forEach(x=>x.hidden=false);mb.remove();TABS.simHTML=p.innerHTML;return}
   const b=e.target.closest('.brt');if(!b||!TABS)return;
+  if(b.dataset.sw!=null){const c=(TABS.swl||[])[+b.dataset.sw],cur=TABS.list.find(x=>x.id===TABS.cur);if(!c||!cur)return;const base=cur.k==='swap'?cur.base:cur;
+   const t={id:'swap:'+c.k+'>'+c.x+(c.own?'y':''),k:'swap',nm:`${DISP(c.x)} for ${DISP(c.kr)}`,base,v:Object.assign({},base.v,{swap:{k:c.k,kk:c.kk,kr:c.kr,x:c.x,own:c.own}}),res:c.res};
+   TABS.list=TABS.list.filter(x=>x.k!=='swap'&&x.k!=='sim');TABS.list.push(t);holdY(b.closest('.brtabs'),'.brtabs');VAR=varOf(t);TABS.cur=t.id;TABS.simHTML=null;TABS.simOpen=false;ACTIVE_SAVE=null;solve();return}
   let t=b.dataset.si!=null?TABS.sims[+b.dataset.si]:TABS.list[+b.dataset.rt];if(!t||t.id===TABS.cur)return;
   if(t.k==='sim'&&!TABS.list.includes(t)){TABS.list=TABS.list.filter(x=>x.k!=='sim');TABS.list.push(t)}
   holdY(b.closest('.brtabs'),'.brtabs');VAR=t.k==='fs'?null:varOf(t);TABS.cur=t.id;TABS.simHTML=null;TABS.simOpen=false;ACTIVE_SAVE=null;solve()});
@@ -3437,10 +3447,10 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    QNOTE=best.pl!==base.pl&&best.q>(q0==null?-1:q0)?`<div class="bhq"><b>Highest Quality:</b> this route ends at <b>Quality ${best.q}</b>. ${best.pl.dna>d0?`The shortest route has ${best.pl.dna-d0} fewer DNA Digivolve${best.pl.dna-d0==1?'':'s'} but `:'The shortest route '}${q0==null?'has no Quality that can be worked out':'ends at Quality '+q0}.${cav}</div>`
     :best.q>=0?`<div class="bhq"><b>Highest Quality:</b> this route already ends at the best Quality I could find, <b>Quality ${best.q}</b>.${cav}${left?' (Ran out of time before checking every option.)':''}${nm2}</div>`
     :`<div class="bhq"><b>Highest Quality:</b> ${cand.length?'none of your Digimon could pass on a Quality of 50 or more here, so this is the shortest route. Its final Quality depends on the Digimon you get.':'enter the Quality of your Digimon to use this.'}${nm2}</div>`}
-  {// a short description of the route, for the route options
+  // a short description of the route, for the route options
    const resOf=pl=>{const h=pl.how,cat={},ow=new Set();let lv=0,mg=0;pl.order.forEach(s=>{const x=h[s],n=pl.need[s]||0;if(!x||!n)return;const k=P(s)[0];if(x.t=='catch')cat[k]=(cat[k]||0)+n;if(x.t=='have')ow.add(k);if(x.t=='evo'){lv+=n;if(ST[k]===3)mg+=n}});const g=P(pl.goal);
     return {dna:pl.dna,acq:pl.acq,lv,mg,cat:Object.keys(cat).map(k=>[k,ST[k],cat[k]]),own:[...ow].filter(k=>k!==g[0]),k:g[0],d:+g[1],m:+g[2],sig:Object.keys(h).sort().map(s=>{const x=h[s];return s+':'+x.t+(x.a?'='+x.a+'+'+x.b:'')+(x.from?'<'+x.from:'')}).join(';')}};
-   const r0=PL0&&!overOf(PL0).length?resOf(PL0):null;if(PROBE){PROBE.res=r0;return}LASTRES=r0}
+   {const r0=PL0&&!overOf(PL0).length?resOf(PL0):null;if(PROBE){PROBE.res=r0;return}LASTRES=r0}
   if(PL0&&!fix&&!MKR&&!HQ.checked&&PL0.dna>12)NEXTP={kind:'long',dna:PL0.dna};
   if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 20-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 20-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';
   if(!PL0&&TO)return toMsg();
@@ -3595,6 +3605,42 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const CLFM=CLF.map((v,st)=>v>[1,11,21][st]?v:null);
   SMSW=null;
   const SMON=!!SMC.checked&&!FIXED&&!MKR&&!anyT&&mode!=='make'&&!!PL0&&!overOf(PL0).length&&!!window.__dw2Stats;
+  // ---- Swap one partner: the route with one DNA parent swapped for another Digimon that makes the same result, worked out again step by step ----
+  const swR=(r,d)=>{const s=swOf(CNAME[r]||TNAME[r]||r);return s&&d>=s.dp&&ST[KEY(s.t)]!=null?KEY(s.t):r};
+  const leafK=k=>k+'|0|'+CMXF[ST[k]]+'|0|'+learn(k,CMXF[ST[k]])+'|0'+CLTAG(ST[k]);
+  const okCatch=k=>k!==tk&&!NOCK.has(k)&&!NOC&&(ST[k]===0||(ALLK[k]&&((ST[k]===1&&CCk)||(ST[k]===2&&CUk)||(ST[k]===3&&CMk))));
+  // ways to get Digimon x as a DNA parent: one of yours, a catch, or (a Champion) a caught Rookie levelled up into it
+  const srcOf=x=>{const o=[];Object.keys(have).filter(s=>P(s)[0]===x).sort((a,b)=>+P(b)[2]-+P(a)[2]).forEach(s=>o.push({how:{[s]:{t:'have'}},top:s,own:1}));
+   if(okCatch(x)){const c=leafK(x);o.push({how:{[c]:{t:'catch'}},top:c})}
+   else if(ST[x]===1&&!NOC&&CMXF[0]>=EVL[0])for(const r of Object.keys(DEK)){if(ST[r]!==0||!okCatch(r))continue;const e=(DEK[r]||[]).find(e=>e.k===x&&0>=e.lo&&0<=e.hi);if(!e)continue;const c=leafK(r),t=x+'|0|0|0|0|0|#sw';o.push({how:{[c]:{t:'catch'},[t]:{t:'evo',from:c}},top:t,via:r});break}
+   return o};
+  // the same checks as the search: DNA results (DP swaps too), level-up DP ranges and levels, moves, Must use, and never using one of yours twice
+  const reSim=(OH,g0)=>{try{const left={};Object.keys(have).forEach(x=>left[x]=have[x].n);const H2={};
+   const put=(o,h)=>{const e=H2[o];if(e){if(e.t!==h.t||e.from!==h.from||e.a!==h.a||e.b!==h.b)throw 'clash';return}H2[o]=h};
+   const sim=x=>{const h=OH[x];let o;if(!h)throw 'missing';
+    if(h.t=='have'){if(!(left[x]>0))throw 'none';left[x]--;o=x;put(o,{t:'have'})}
+    else if(h.t=='catch'){o=x;put(o,{t:'catch'})}
+    else if(h.t=='evo'){const f=sim(h.from),[k0,d,m,mk,sk,u]=P(f),k=P(x)[0],st=ST[k0];if(u!=='1'&&+m<EVL[st])throw 'evo';const e=(DEK[k0]||[]).find(e=>e.k===k&&+d>=e.lo&&+d<=e.hi);if(!e)throw 'evo';o=[k,d,m,mk,evoSk(k,+m,+sk),u].join('|');if(have[o])throw 'own';put(o,{t:'evo',from:f,dp:e.dp})}
+    else{const a=sim(h.a),b=sim(h.b),A=P(a),B=P(b),k=P(x)[0];if((+A[3])&(+B[3]))throw 'twice';const nd=Math.min(CAP,Math.max(+A[1],+B[1])+1),r=RT[A[0]]&&RT[A[0]][B[0]];if(!r||swR(r,nd)!==k)throw 'result';
+     // a parent that could still digivolve at its Max level would have: only final forms are DNA parents
+     [A,B].forEach(Q=>{const st=ST[Q[0]];if(Q[5]!=='1'&&st<3&&+Q[2]>=EVL[st]&&(DEK[Q[0]]||[]).some(e=>+Q[1]>=e.lo&&+Q[1]<=e.hi))throw 'final'});
+     const hi=Math.max(+A[2],+B[2]),lo=Math.min(+A[2],+B[2]),nu=(A[5]==='1'||B[5]==='1')?1:0,nm=Math.min(ML,hi+Math.floor(lo/5));o=[k,nd,nm,(+A[3])|(+B[3]),dnaSk(k,nm,+A[4],+B[4]),nu].join('|');if(have[o])throw 'own';put(o,{t:'dna',a,b})}
+    return o};
+   const g=sim(g0),G=P(g);if(!anyT&&G[0]!==tk)return null;if(G[5]!=='1'&&+G[2]<need0)return null;if(!skOK(G[0],+G[1],+G[2],+G[4],SFULL))return null;if(((+G[3])&FULL)!==FULL)return null;
+   const np=plan({goal:g,how:H2});if(overOf(np).length)return null;return np}catch(e){return null}};
+  // every swap that still gives a working route; broken = how many Digimon make the same result but break a later step
+  const swapList=pl=>{const o=[],bad=new Set();if(!pl||MAINON||anyT)return {o,bad:0};const H=pl.how,cs=resOf(pl).sig;let tries=0;
+   Object.keys(H).forEach(s=>{const h=H[s];if(h.t!=='dna')return;const k=P(s)[0],nd=+P(s)[1];
+    [['a','b'],['b','a']].forEach(([keep,rep])=>{const kk=P(h[keep])[0],kr=P(h[rep])[0];
+     Object.keys(ST).forEach(x=>{if(x===kr||!ALLK[x]||tries>400)return;const f=RT[kk]&&RT[kk][x],b=RT[x]&&RT[x][kk];if(!((f&&(f===k||swR(f,nd)===k))||(b&&(b===k||swR(b,nd)===k))))return;
+      let ok=null;for(const src of srcOf(x)){tries++;const OH=Object.assign({},H,src.how);
+       for(const ab of [[h[keep],src.top],[src.top,h[keep]]]){OH[s]={t:'dna',a:ab[0],b:ab[1]};const np=reSim(OH,pl.goal);if(np){const res=resOf(np);if(res.sig!==cs){ok={k,kk,kr,x,own:!!src.own,via:src.via||null,np,res}}break}}if(ok)break}
+      if(ok){if(!o.some(y=>y.res.sig===ok.res.sig))o.push(ok)}else bad.add(k+'>'+x)})})});
+   o.sort((a,b)=>work(a.res)-work(b.res)||b.res.m-a.res.m);return {o,bad:bad.size}};
+  let SWB=null;if(!SMON&&!PROBE&&!MKR&&mode!=='make'&&PL0&&!overOf(PL0).length){try{SWB=swapList(PL0)}catch(e){SWB=null}
+   if(OV.swap){const w=OV.swap,L=SWB&&SWB.o.find(c=>c.k===w.k&&c.kk===w.kk&&c.kr===w.kr&&c.x===w.x&&c.own===w.own);if(L){PL0=L.np;LASTRES=resOf(PL0)}else QNOTE+='<div class="bcw">That swap doesn&rsquo;t fit the route any more, so this is the route without it.</div>'}}
+  SWAPS=SWB;
+
   if(!SMON){show(PL0);markCLv(CLFM);if(FIXED&&fix&&fix.sm&&Array.isArray(fix.sm.f)){markF(new Set(fix.sm.f));if(LAST)LAST.sm=fix.sm}
    if(SMC.checked&&!MKR&&mode!=='make'){if(FIXED&&!(fix&&fix.sm))QNOTE+='<div class="bcl bsmn">This is your saved route, kept as it was. Press <b>Find Route</b> to look for a Best stats route <span class="bbeta">BETA</span> again.</div>';else if(anyT)QNOTE+='<div class="bcl bsmn"><b>Optimize stats</b> <span class="bbeta">BETA</span> needs a Digimon to aim for, so it wasn&rsquo;t used with &ldquo;Any Digimon is fine&rdquo;.</div>'}
    return}

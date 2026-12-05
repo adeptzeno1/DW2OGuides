@@ -3098,9 +3098,11 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  const STL=['Rookie','Champion','Ultimate','Mega'],RORD={fs:0,fc:1,own:2,nr:3,ml:4,sim:5};
  const RVAR=[{k:'fs',nm:'Fewest steps',v:{}},{k:'fc',nm:'Fewest catches',v:{w:[20000,20000,20000,20000]}},{k:'own',nm:'Only yours',v:{noc:true}},{k:'nr',nm:'No Ultimate/Mega catches',v:{cu:false,cm:false},when:()=>CU.checked||CM.checked}];
  const rSum=r=>{const nc=r.cat.reduce((a,c)=>a+c[2],0),ex=r.acq-nc,c=!r.acq?'no catches':nc&&r.cat.length<=3?'catch '+r.cat.map(([k,st,n])=>`${n>1?n+'&times; ':''}${DISP(k)} (${STL[st]})`).join(', ')+(ex>0?` + ${ex} more of yours`:''):`${r.acq} to get`;
-  return `${r.dna} DNA &middot; ${r.lv} level-up${r.lv==1?'':'s'} &middot; ${c} &middot; Max EL ${r.m}`};
- const shorter=r=>{const f=TABS&&TABS.list.find(x=>x.k==='fs');if(!f||f.res===r)return false;const a=f.res;return (r.dna<a.dna&&r.acq<=a.acq)||(r.dna<=a.dna&&r.acq<a.acq)};
- const SHB='<span class="bdpb bshort" title="Fewer DNA Digivolves or catches than the Fewest steps route: the search found it while looking at fewer Digimon.">shorter</span>';
+  return `${r.dna} DNA &middot; ${r.lv} level-up${r.lv==1?'':'s'}${r.mg?` (${r.mg} to a Mega)`:''} &middot; ${c} &middot; Max EL ${r.m}`};
+ // the work a route takes, counted the way Fewest steps counts it: a DNA 1, training up to a Mega 2, a catch 2.5 to 3.5
+ const work=r=>{const nc=r.cat.reduce((a,c)=>a+c[2],0);return r.dna+2*(r.mg||0)+r.cat.reduce((a,c)=>a+c[2]*[2.5,2.5,3,3.5][c[1]],0)+2.5*Math.max(0,r.acq-nc)};
+ const shorter=r=>{const f=TABS&&TABS.list.find(x=>x.k==='fs');if(!f||f.res===r)return false;return work(r)<work(f.res)-0.5};
+ const SHB='<span class="bdpb bshort" title="Less work than the Fewest steps route, counted the same way: a DNA Digivolve 1, training up to a Mega 2, a catch 2.5 to 3.5.">shorter</span>';
  const tabsHTML=()=>{const L=TABS.list,cur=TABS.cur,many=L.length>1;
   return `<div class="brtabs"><div class="brth"><b>Route options</b> ${TABS.busy?`<small class="bcchk">${SPIN}Looking for other routes&hellip;</small>`:`<small>${many?`${L.length} different routes. Pick the one you like; the steps and diagram below follow it.`:'No other kind of route came out different.'}</small>`}</div>`+
    (many?`<div class="brtl" role="tablist">${L.map((t,i)=>`<button type="button" class="brt${t.id===cur?' on':''}" role="tab" aria-selected="${t.id===cur}" data-rt="${i}"><b>${t.nm}${shorter(t.res)?' '+SHB:''}</b><small>${rSum(t.res)}</small></button>`).join('')}</div>`:'')+
@@ -3127,7 +3129,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  // Similar routes: the swaps that give the same result at each DNA step, and routes at most one DNA longer without one of the route's Digimon
  function runSim(p){const cur=TABS.list.find(x=>x.id===TABS.cur);if(!cur)return;const tok=TABTOK;
   const sw=[...out.querySelectorAll('details.bswap')].map(d=>{const t=(d.querySelector('summary')||{}).textContent||'';const k=t.replace(/^Other partners that also make /,'');const n=d.querySelectorAll('.bsl .dg').length;return `<details class="bsiml"><summary>To make <b>${E_(k)}</b> <small>${n} other partner${n==1?'':'s'}</small></summary>${[...d.querySelectorAll('.bsl')].map(x=>`<div>${x.innerHTML}</div>`).join('')}</details>`});
-  const head=`<div class="bsimh">Same steps, other Digimon <small>same result, but DP, Max level, Quality and moves can change</small></div>`+(sw.length?sw.join(''):'<div class="bcl">No step has another partner that makes the same Digimon.</div>')+`<div class="bsimh">Close routes <small>at most 1 DNA Digivolve more than this one, each leaving out one Digimon of it</small></div>`;
+  const head=`<div class="bsimh">Same steps, other Digimon <small>same result, but DP, Max level, Quality and moves can change</small></div>`+(sw.length?sw.join(''):'<div class="bcl">No step has another partner that makes the same Digimon.</div>')+`<div class="bsimh">Close routes <small>at most about one DNA Digivolve more work than this one, each leaving out one Digimon of it</small></div>`;
   const ks=[...cur.res.cat.map(c=>c[0]),...cur.res.own].filter((k,i,a)=>a.indexOf(k)===i).slice(0,6);
   const found=[];let i=0;
   const list=()=>found.length?found.map(f=>`<button type="button" class="brt bsim" data-si="${f.si}"><b>Without ${DISP(f.x)}${shorter(f.res)?' '+SHB:''}</b><small>${rSum(f.res)}</small></button>`).join(''):'';
@@ -3136,7 +3138,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    q.innerHTML=head+`<div class="brtl">${list()}</div><small class="bcchk">${SPIN}Checking ${i} of ${ks.length}: without ${DISP(x)}&hellip;</small>`;
    const v=Object.assign({},cur.v,{exK:new Set([...(cur.v.exK||[]),x])});
    afterPaint(()=>probeRun(()=>Object.assign({full:true},v),(r,why)=>{if(tok!==TABTOK||!TABS)return;if(why){fin();return}
-    if(r&&r.dna<=cur.res.dna+1&&!TABS.list.some(t=>t.res.sig===r.sig||rSum(t.res)===rSum(r))&&!found.some(f=>f.res.sig===r.sig||rSum(f.res)===rSum(r))){const si=TABS.sims.length;TABS.sims.push({id:'sim'+si,k:'sim',nm:'Without '+DISP(x),v,res:r});found.push({si,x,res:r})}
+    if(r&&work(r)<=work(cur.res)+1.5&&!TABS.list.some(t=>t.res.sig===r.sig||rSum(t.res)===rSum(r))&&!found.some(f=>f.res.sig===r.sig||rSum(f.res)===rSum(r))){const si=TABS.sims.length;TABS.sims.push({id:'sim'+si,k:'sim',nm:'Without '+DISP(x),v,res:r});found.push({si,x,res:r})}
     setTimeout(step,20)}))};
   if(!ks.length){TABS.simHTML=head+'<div class="bcl">This route uses none of your Digimon or catches to leave out.</div>';p.innerHTML=TABS.simHTML;return}
   step()}
@@ -3434,8 +3436,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     :best.q>=0?`<div class="bhq"><b>Highest Quality:</b> this route already ends at the best Quality I could find, <b>Quality ${best.q}</b>.${cav}${left?' (Ran out of time before checking every option.)':''}${nm2}</div>`
     :`<div class="bhq"><b>Highest Quality:</b> ${cand.length?'none of your Digimon could pass on a Quality of 50 or more here, so this is the shortest route. Its final Quality depends on the Digimon you get.':'enter the Quality of your Digimon to use this.'}${nm2}</div>`}
   {// a short description of the route, for the route options
-   const resOf=pl=>{const h=pl.how,cat={},ow=new Set();let lv=0;pl.order.forEach(s=>{const x=h[s],n=pl.need[s]||0;if(!x||!n)return;const k=P(s)[0];if(x.t=='catch')cat[k]=(cat[k]||0)+n;if(x.t=='have')ow.add(k);if(x.t=='evo')lv+=n});const g=P(pl.goal);
-    return {dna:pl.dna,acq:pl.acq,lv,cat:Object.keys(cat).map(k=>[k,ST[k],cat[k]]),own:[...ow].filter(k=>k!==g[0]),k:g[0],d:+g[1],m:+g[2],sig:Object.keys(h).sort().map(s=>{const x=h[s];return s+':'+x.t+(x.a?'='+x.a+'+'+x.b:'')+(x.from?'<'+x.from:'')}).join(';')}};
+   const resOf=pl=>{const h=pl.how,cat={},ow=new Set();let lv=0,mg=0;pl.order.forEach(s=>{const x=h[s],n=pl.need[s]||0;if(!x||!n)return;const k=P(s)[0];if(x.t=='catch')cat[k]=(cat[k]||0)+n;if(x.t=='have')ow.add(k);if(x.t=='evo'){lv+=n;if(ST[k]===3)mg+=n}});const g=P(pl.goal);
+    return {dna:pl.dna,acq:pl.acq,lv,mg,cat:Object.keys(cat).map(k=>[k,ST[k],cat[k]]),own:[...ow].filter(k=>k!==g[0]),k:g[0],d:+g[1],m:+g[2],sig:Object.keys(h).sort().map(s=>{const x=h[s];return s+':'+x.t+(x.a?'='+x.a+'+'+x.b:'')+(x.from?'<'+x.from:'')}).join(';')}};
    const r0=PL0&&!overOf(PL0).length?resOf(PL0):null;if(PROBE){PROBE.res=r0;return}LASTRES=r0}
   if(PL0&&!fix&&!MKR&&!HQ.checked&&PL0.dna>12)NEXTP={kind:'long',dna:PL0.dna};
   if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 20-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 20-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';

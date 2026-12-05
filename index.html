@@ -3092,7 +3092,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
 
  // ---- Route options: other good routes next to the fewest-steps one, and similar routes. Each is a full search with some settings changed;
  // picking one searches again with those settings (VAR), so the steps, diagram and "I got it" all work as usual.
- let VAR=null,TABS=null,LASTRES=null,TABTOK=0;
+ let VAR=null,TABS=null,LASTRES=null,TABTOK=0,SMPICK=null,SMALT=null,SMCUR=null;
  const rowK=r=>{const e=r.querySelector('.bnm');return e&&e.value.trim()?key(e.value):null};
  const nockAll=x=>x&&x.size?new Set([...NOCK,...x]):NOCK;
  const STL=['Rookie','Champion','Ultimate','Mega'],RORD={fs:0,fc:1,own:2,nr:3,ml:4,sim:5};
@@ -3141,6 +3141,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   if(!ks.length){TABS.simHTML=head+'<div class="bcl">This route uses none of your Digimon or catches to leave out.</div>';p.innerHTML=TABS.simHTML;return}
   step()}
  out.addEventListener('click',e=>{
+  const rb=e.target.closest('[data-smr]');if(rb){if(rb.dataset.smr===SMCUR)return;SMPICK={k:rb.dataset.smr,t:T.value};ACTIVE_SAVE=null;solve();return}
   const sb=e.target.closest('.bsimb');if(sb&&TABS&&!TABS.busy){const p=out.querySelector('.bsimp');if(!p)return;TABS.simOpen=p.hidden;p.hidden=!p.hidden;if(!p.hidden&&!TABS.simHTML)runSim(p);return}
   const b=e.target.closest('.brt');if(!b||!TABS)return;
   let t=b.dataset.si!=null?TABS.sims[+b.dataset.si]:TABS.list[+b.dataset.rt];if(!t||t.id===TABS.cur)return;
@@ -3654,6 +3655,15 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const PSC={bal:a=>bal(a),atk:a=>rat(a,2)+.05*bal(a),as:a=>(rat(a,2)+rat(a,4))/2+.05*bal(a),def:a=>rat(a,3)+.05*bal(a),spd:a=>rat(a,4)+.05*bal(a),hp:a=>(rat(a,0)+rat(a,1))/2+.05*bal(a),ml:a=>a.ml/Math.max(1,fs.ml)+.05*bal(a)}[PRIO];
   const val=a=>PSC(a)+a.q/100000-a.dna/1e7;
   let best=null;const fv=val(fs);cands.forEach(c=>{const v=val(c.sc);if((BNEW||v>fv+(PRIO==='ml'?0.01:0.015))&&(!best||v>best.v))best={...c,v}});
+  const SIX=PIX.length&&PIX.length<5?PIX:[0,1,2,3,4];
+  // Best stats route options: the top route, a near-equal one with less work, and one with a clearly different stat balance (only when they exist)
+  SMALT=null;SMCUR=null;
+  {const WOR=cands.map(c=>({...c,v:val(c.sc)})).filter(c=>BNEW||c.v>fv+(PRIO==='ml'?0.01:0.015)).sort((a,b)=>b.v-a.v);
+   if(WOR.length>1){const t=WOR[0],wk=c=>c.sc.dna+2.5*c.sc.cat,ALT=[{k:'top',n:'Top stats',c:t}];
+    const less=WOR.filter(c=>c!==t&&c.v>=t.v-0.03&&wk(c)<=wk(t)-1).sort((a,b)=>wk(a)-wk(b)||b.v-a.v)[0];if(less)ALT.push({k:'less',n:'Less work',c:less});
+    const up=c=>Math.max(...SIX.map(i=>c.sc.st[i]/Math.max(1,t.sc.st[i])-1));
+    const bl=WOR.filter(c=>c!==t&&c!==less&&c.v>=t.v-0.04&&up(c)>=0.05).sort((a,b)=>up(b)-up(a))[0];if(bl)ALT.push({k:'bal',n:'Different balance',c:bl});
+    if(ALT.length>1){SMALT=ALT;const pk=SMPICK&&SMPICK.t===T.value&&ALT.find(x=>x.k===SMPICK.k);if(pk)best={...pk.c};SMCUR=(ALT.find(x=>x.c.sig===best.sig)||ALT[0]).k}}}
   // ---- Fodder (BETA): better partners for the last DNA Digivolves on the main line, plus fodder rounds ----
   let FCN=0;
   const swK=(r,d)=>{const s=swOf(CNAME[r]||TNAME[r]||r);return s&&d>=s.dp&&ST[KEY(s.t)]!=null?KEY(s.t):r};
@@ -3807,7 +3817,12 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const PLANS=CH.length?CH.map(c=>({pl:c.x.pl,st:c.x.st,F:c.x.F,sc:c.x.sc,info:c.x.info,CL:c.x.CL,mins:c.mins,n:c.n})):best?[{pl:best.pl,st:best.st,F:null,sc:best.sc,n:'Best',CL:CLM,mins:(()=>{try{restS2(best.st);const m=minsOf({pl:best.pl,sc:best.sc,st:best.st,F:new Set(),v:val(best.sc),CL:CLM});restS2(base);return m}catch(e){restS2(base);return null}})()}]:[];
   // shown first: Balanced; without one, Strong unless it needs many more catches than Quick
   const DEF=(()=>{if(!CH.length)return 0;const b=PLANS.findIndex(p=>p.n==='Balanced');if(b>=0)return b;const st=PLANS.length-1;return PLANS[st].pl.acq<=12||PLANS.length===1?st:0})();
-  const bar=(w,txt)=>`<div class="bsm"><div class="bsmt" role="tablist" aria-label="Route"><button type="button" role="tab" class="qbtn${w==='f'?' on':''}" data-sm="f" aria-selected="${w==='f'}">Fewest steps</button>${PLANS.length?`<button type="button" role="tab" class="qbtn${w!=='f'?' on':''}" data-sm="b${w==='f'?DEF:w.slice(1)}" aria-selected="${w!=='f'}">Best stats <span class="bbeta">BETA</span></button>`:''}</div>${w!=='f'&&PLANS.length>1?`<div class="bsmch" role="group" aria-label="Plan"><span class="bcl" style="align-self:center">Plans:</span>${PLANS.map((p,i)=>`<button type="button" class="qbtn${'b'+i===w?' on':''}" data-sm="b${i}" aria-pressed="${'b'+i===w}"><b>${p.n}</b> <span class="bcl">${(()=>{const d=Math.round(p.sc.st[SI.length===5?2:SI[0]]-fs.st[SI.length===5?2:SI[0]]);return `${d>=0?'+':'&minus;'}${Math.abs(d)} ${SH[SI.length===5?2:SI[0]]} &middot; ${p.pl.acq} to get${p.mins&&p.mins[0]>1?` &middot; Rookies Lv ${p.mins[0]}+`:''}`})()}</span></button>`).join('')}</div>`:''}${txt}</div>`;
+  // the line under each Best stats route option: the top one against the fewest-steps route, the others against the top one
+  const altTxt=a=>{const t=SMALT[0].c.sc,c=a.c.sc,pc=(x,y)=>Math.round((x/Math.max(1,y)-1)*100),sg=v=>(v>=0?'+':'&minus;')+Math.abs(v);
+   if(a.k==='top')return `${c.dna} DNA &middot; ${c.cat} to get`;
+   const st=SI.map(i=>[i,pc(c.st[i],t.st[i])]).filter(x=>x[1]).map(([i,v])=>`${sg(v)}% ${SH[i]}`),dd=c.dna-t.dna,dc=c.cat-t.cat;
+   return [...st,dd?`${sg(dd)} DNA`:'',dc?`${sg(dc)} to get`:''].filter(Boolean).join(' &middot; ')||'about the same'};
+  const bar=(w,txt)=>`<div class="bsm"><div class="bsmt" role="tablist" aria-label="Route"><button type="button" role="tab" class="qbtn${w==='f'?' on':''}" data-sm="f" aria-selected="${w==='f'}">Fewest steps</button>${PLANS.length?`<button type="button" role="tab" class="qbtn${w!=='f'?' on':''}" data-sm="b${w==='f'?DEF:w.slice(1)}" aria-selected="${w!=='f'}">Best stats <span class="bbeta">BETA</span></button>`:''}</div>${w!=='f'&&SMALT?`<div class="bsmch bsmrt" role="group" aria-label="Route"><span class="bcl" style="align-self:center">Routes:</span>${SMALT.map(a=>`<button type="button" class="qbtn${a.k===SMCUR?' on':''}" data-smr="${a.k}" aria-pressed="${a.k===SMCUR}"><b>${a.n}</b> <span class="bcl">${altTxt(a)}</span></button>`).join('')}</div>`:''}${w!=='f'&&PLANS.length>1?`<div class="bsmch" role="group" aria-label="Plan"><span class="bcl" style="align-self:center">Plans:</span>${PLANS.map((p,i)=>`<button type="button" class="qbtn${'b'+i===w?' on':''}" data-sm="b${i}" aria-pressed="${'b'+i===w}"><b>${p.n}</b> <span class="bcl">${(()=>{const d=Math.round(p.sc.st[SI.length===5?2:SI[0]]-fs.st[SI.length===5?2:SI[0]]);return `${d>=0?'+':'&minus;'}${Math.abs(d)} ${SH[SI.length===5?2:SI[0]]} &middot; ${p.pl.acq} to get${p.mins&&p.mins[0]>1?` &middot; Rookies Lv ${p.mins[0]}+`:''}`})()}</span></button>`).join('')}</div>`:''}${txt}</div>`;
   if(!PLANS.length){const cf=conf(fs);
    const TXT=`<div class="bsmc"><b>Best stats</b> <span class="bbeta">BETA</span> <span class="bsmp">${PNM}</span> <span class="bsconf ${cf[1]}" title="${cf[2]}" tabindex="0">${cf[0]}</span><br>${BNEW?'No way to build a new one was found, so this is the fewest-steps route. ':''}The fewest-steps route already ends with the best ${PRIO==='bal'?'overall stats':PNM} I could find${cands.length?` (compared with ${cands.length} other route${cands.length==1?'':'s'})`:''}.${NOCAT&&!cands.length?' Without catches, no other route was found.':''}${FS?` At Max level EL ${fs.ml} it has about ${NMS.map((n,i)=>`${fmt(FS[i])} ${n}`).join(', ')}.`:''}${fs.ex.length?`<br><small>Estimated from: ${fs.ex.slice(0,6).map(E_).join(', ')}${fs.ex.length>6?' and more':''}.${fs.qk?'':' Quality isn&rsquo;t known for the final Digimon, so Quality 50 is assumed.'}</small>`:(fs.qk?'':`<br><small>Quality isn&rsquo;t known for the final Digimon, so Quality 50 is assumed.</small>`)}</div>`;
    show(PL0);markCLv(CLFM);out.insertAdjacentHTML('afterbegin',bar('f',TXT));return}
@@ -3861,7 +3876,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  function markNext(){const tr=out.querySelector('.bxtree');if(!tr)return;tr.querySelectorAll('.bxdn').forEach(x=>x.remove());tr.querySelectorAll('.bxnext').forEach(x=>x.classList.remove('bxnext'));const nxs=out.querySelector('li:not(.isdone) .bdone');if(!nxs)return;const ns=nxs.dataset.s;let done=false;tr.querySelectorAll('.bxcard').forEach(c=>{if(done||c.dataset.s!==ns||c.classList.contains('bxdone'))return;done=true;c.classList.add('bxnext');c.insertAdjacentHTML('afterend',`<button class="qbtn bxdn" type="button" data-s="${ns}">Done, update my Digimon</button>`)})}
  out.addEventListener('click',e=>{const b=e.target.closest('.bxdn');if(!b)return;const d=out.querySelector('li:not(.isdone) .bdone[data-s="'+b.dataset.s+'"]')||out.querySelector('li:not(.isdone) .bdone');if(d)d.click()});
  // Find always plans a new chain, so every followed saved chain keeps its Digimon
- document.getElementById('bcgo').onclick=()=>{ACTIVE_SAVE=null;VAR=null;TABS=null;solve()};
+ document.getElementById('bcgo').onclick=()=>{ACTIVE_SAVE=null;VAR=null;TABS=null;SMPICK=null;solve()};
  document.getElementById('bcmk').onclick=()=>{solve('make');out.scrollIntoView({block:'nearest'})};
  out.addEventListener('click',e=>{const b=e.target.closest('.bmkc');if(!b)return;T.value=b.dataset.k;ANY.checked=false;store();LAST=null;VW.hidden=true;
   // "Or a step at a time" (under a stopped search): only set the target, as before

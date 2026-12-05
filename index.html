@@ -3114,7 +3114,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  function startTabs(){
   if(!LAST||!LASTRES||SMC.checked||LAST.mk){TABS=null;return}
   const sg=sigNow(),curId=VAR?VAR.id:'fs';
-  if(TABS&&TABS.sig===sg&&TABS.t===T.value){TABS.cur=curId;TABS.busy=false;const t=TABS.list.find(x=>x.id===curId);if(t)t.res=LASTRES;showTabs();return}
+  if(TABS&&TABS.sig===sg&&TABS.t===T.value){TABS.cur=curId;TABS.busy=false;const t=TABS.list.find(x=>x.id===curId);if(t){t.res=LASTRES;const d=TABS.list.find(x=>x!==t&&(x.res.sig===t.res.sig||rSum(x.res)===rSum(t.res)));if(d){TABS.list=TABS.list.filter(x=>x!==t);TABS.cur=d.id}}showTabs();return}
   const tok=++TABTOK,cur={id:curId,k:VAR?VAR.k:'fs',nm:VAR?VAR.nm:'Fewest steps',v:VAR?VAR.v:{},res:LASTRES};
   TABS={sig:sg,t:T.value,cur:curId,list:[cur],busy:true,sims:[]};showTabs();
   const base=VAR&&VAR.k==='sim'?VAR.v:{};
@@ -3126,7 +3126,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    if(!t&&mlTries<2){const best=Math.max(...TABS.list.map(x=>x.res.m),mlBest?mlBest.res.m:0);if(best>0){mlTries++;t={id:'ml',k:'ml',nm:'Highest Max EL',v:Object.assign({},base,{tm:best+1}),ml:1}}}
    if(!t){if(mlBest)add(mlBest);TABS.busy=false;showTabs();return}
    probeRun(()=>Object.assign({full:true},t.v),(r,why)=>{if(tok!==TABTOK||!TABS)return;if(why){TABS.busy=false;showTabs();return}
-    t.res=r;if(t.ml){if(r&&r.m>=t.v.tm)mlBest=t;else mlTries=2}else{add(t);showTabs()}setTimeout(next,20)})};
+    t.res=r;if(t.ml){if(r&&r.m>=t.v.tm){t.v=Object.assign({},t.v,{tm:r.m});mlBest=t}else mlTries=2}else{add(t);showTabs()}setTimeout(next,20)})};
   setTimeout(next,30)}
  // Similar routes: the swaps that give the same result at each DNA step, and routes at most one DNA longer without one of the route's Digimon
  function runSim(p){const cur=TABS.list.find(x=>x.id===TABS.cur);if(!cur)return;const tok=TABTOK;
@@ -3411,7 +3411,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    WGT=1;SUMH=false;}
   }
   if(PL0&&HQ.checked&&MAINON&&!PROBE)QNOTE+='<div class="bhq"><b>Highest Quality</b> isn&rsquo;t used with a <b>Main</b>: the route keeps your Main the higher-level parent, so it passes on its own Quality.</div>';
-  if(PL0&&HQ.checked&&!MAINON&&!anyT&&!FIXED&&!PROBE&&!MKR){
+  if(PL0&&HQ.checked&&!MAINON&&!anyT&&!FIXED&&(!PROBE||PROBE.full)&&!MKR){
     // the Quality pass gets its own share of the budget, even after a long search
     if(!SAFEHIT)PHASE='extra';if(!SAFEHIT&&HARD<VNOW()+1500)HARD=VNOW()+2500;
    // [Quality, sure]. A DNA with a Digimon whose Max level isn't known assumes yours is the higher-level parent (not sure).

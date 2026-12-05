@@ -3040,7 +3040,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  function solve(mode,fix,mkr){SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
   out.innerHTML='<div class="bcl bwait">'+SPIN+'Finding a route&hellip; '+STOPB+'</div>';busy(true,'Searching&hellip;');if(window.__bcUsed)__bcUsed(null);if(window.__bcStart)__bcStart();
   solve._t=setTimeout(()=>{solve._pend=false;NEXTP=null;let g;try{g=solveNow(mode,fix,mkr)}catch(e){out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);throw e}
-   drive(g,(err,why)=>{
+   drive(g,(err,why)=>{if(KEEPY)setTimeout(restoreY,90);
     // Stop while looking for Best stats: keep the fastest route already shown
     if(why==='cancel'&&SPART&&LAST){SPART=false;out.querySelectorAll('.bsmwait').forEach(x=>x.remove());out.insertAdjacentHTML('afterbegin','<div class="bcl bsmn">Stopped before the Best stats route <span class="bbeta">BETA</span> was found. This is the fewest-steps route.</div>');busy(false);return}
     SPART=false;
@@ -3092,7 +3092,9 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
 
  // ---- Route options: other good routes next to the fewest-steps one, and similar routes. Each is a full search with some settings changed;
  // picking one searches again with those settings (VAR), so the steps, diagram and "I got it" all work as usual.
- let VAR=null,TABS=null,LASTRES=null,TABTOK=0,SMPICK=null,SMALT=null,SMCUR=null;
+ let VAR=null,TABS=null,LASTRES=null,TABTOK=0,SMPICK=null,SMALT=null,SMCUR=null,KEEPY=null;
+ const holdY=(el,sel)=>{if(!el)return;KEEPY={sel,y:el.getBoundingClientRect().top};out.style.minHeight=out.offsetHeight+'px'};
+ const restoreY=()=>{const k=KEEPY;KEEPY=null;out.style.minHeight='';if(!k)return;const el=out.querySelector(k.sel)||out.querySelector('.bcsum');if(el)window.scrollBy(0,el.getBoundingClientRect().top-k.y)};
  const rowK=r=>{const e=r.querySelector('.bnm');return e&&e.value.trim()?key(e.value):null};
  const nockAll=x=>x&&x.size?new Set([...NOCK,...x]):NOCK;
  const STL=['Rookie','Champion','Ultimate','Mega'],RORD={fs:0,fc:1,own:2,nr:3,ml:4,sim:5};
@@ -3143,12 +3145,12 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   if(!ks.length){TABS.simHTML=head+'<div class="bcl">This route uses none of your Digimon or catches to leave out.</div>';p.innerHTML=TABS.simHTML;return}
   step()}
  out.addEventListener('click',e=>{
-  const rb=e.target.closest('[data-smr]');if(rb){if(rb.dataset.smr===SMCUR)return;SMPICK={k:rb.dataset.smr,t:T.value};ACTIVE_SAVE=null;solve();return}
+  const rb=e.target.closest('[data-smr]');if(rb){if(rb.dataset.smr===SMCUR)return;holdY(rb.closest('.bsm'),'.bsm');SMPICK={k:rb.dataset.smr,t:T.value};ACTIVE_SAVE=null;solve();return}
   const sb=e.target.closest('.bsimb');if(sb&&TABS&&!TABS.busy){const p=out.querySelector('.bsimp');if(!p)return;TABS.simOpen=p.hidden;p.hidden=!p.hidden;if(!p.hidden&&!TABS.simHTML)runSim(p);return}
   const b=e.target.closest('.brt');if(!b||!TABS)return;
   let t=b.dataset.si!=null?TABS.sims[+b.dataset.si]:TABS.list[+b.dataset.rt];if(!t||t.id===TABS.cur)return;
   if(t.k==='sim'&&!TABS.list.includes(t)){TABS.list=TABS.list.filter(x=>x.k!=='sim');TABS.list.push(t)}
-  VAR=t.k==='fs'?null:varOf(t);TABS.cur=t.id;TABS.simHTML=null;TABS.simOpen=false;ACTIVE_SAVE=null;solve()});
+  holdY(b.closest('.brtabs'),'.brtabs');VAR=t.k==='fs'?null:varOf(t);TABS.cur=t.id;TABS.simHTML=null;TABS.simOpen=false;ACTIVE_SAVE=null;solve()});
  function* solveNow(mode,fix,mkr){
   // the exact search gets the first part of the time; with a long Digimon list it rarely finishes, so the quicker searches get more
   const MKR=!PROBE&&mode!=='make'&&mkr||null,OV=PROBE||(!MKR&&mode!=='make'&&!SMC.checked&&VAR&&VAR.t===T.value&&VAR)||{},NOC=!!MKR||!!OV.noc,NOCK=nockAll(OV.exK),ROWS=PROBE&&PROBE.rows||[...own.querySelectorAll('.bcrow')].filter(r=>!(OV.exK&&OV.exK.has(rowK(r)))),RESX0=resExcl(),MS=MKR?[]:PROBE&&PROBE.sel||MSEL,CCk=OV.cc!=null?OV.cc:CC.checked,CUk=OV.cu!=null?OV.cu:CU.checked,CMk=OV.cm!=null?OV.cm:CM.checked;

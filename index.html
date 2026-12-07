@@ -1854,7 +1854,10 @@ const swInto=nm=>DPSW.filter(s=>(s.from==null||Date.now()>=s.from)&&s.t.toLowerC
 const swLine=nm=>{const s=swOf(nm);return s?`<div class="dpsw"><span class="dpb">DP ${s.dp}+</span> &rarr; <span class="dg" data-dg="${s.t}"><b>${s.t}</b></span> <small>when the higher parent has DP ${s.dp-1} or more</small></div>`:''};
 const slCode=(nm,lv)=>{const l=[RK,CH,UL][lv]||[];const d=l.find(x=>x.n.toLowerCase()===String(nm).toLowerCase());return d?d.c:'DZ'};
 function down(d,st){const i=d.g.charCodeAt(0)-65,code=MX[d.lv][i].substr(i*2,2),e=(d.lv==2?ULC:CHC)[code],r=e?{n:e.n,lv:d.lv-1,g:e.g}:MUTE[code];st.push(`${d.n} (${LN[d.lv]}) + itself = <span class="t${rt(code)}">${r.n}</span> (${LN[r.lv]})`);return r}
-const pick=v=>{const q=v.trim().toLowerCase();if(!q)return [];let m=ALL.filter(d=>d.n.toLowerCase()==q);if(!m.length)m=ALL.filter(d=>d.n.toLowerCase().startsWith(q));return m};
+const pick=v=>{const q=v.trim().toLowerCase();if(!q)return [];let m=ALL.filter(d=>d.n.toLowerCase()==q);
+  // other names for the same Digimon (MasterTyrannomon, Piedmon, PrinceMamemon, V-Myotismon...): the same name list the DNA Chain uses
+  if(!m.length&&typeof NRMK!=='undefined'){const n=NRMK[NRM(q)];if(n){const k=KEY(n);m=ALL.filter(d=>KEY(d.n)===k)}}
+  if(!m.length)m=ALL.filter(d=>d.n.toLowerCase().startsWith(q));return m};
 function calc(){document.getElementById('qc').innerHTML='';const ma=pick(fa.value),mb=pick(fb.value),st=[];
  const hint=(m,v,w)=>!v.trim()?'':m.length==0?`No Digimon starts with "${v}". Only Champion, Ultimate and Mega Digimon can be parents.`:m.length>1?`"${v}" matches ${m.slice(0,6).map(d=>d.n).join(', ')}${m.length>6?'...':''}. Keep typing the ${w} name.`:'';
  const h=hint(ma,fa.value,'first')||hint(mb,fb.value,'second');if(h){fr.innerHTML='<small>'+h+'</small>';return}if(!ma.length||!mb.length){fr.innerHTML='';return}
@@ -1899,7 +1902,7 @@ SnowAgumon=Frigimon 0-2,Mojyamon 3-5,Gururumon 6+
 Tapirmon=Unimon 0-2,ShimaUnimon 3-5,Garurumon 6-7,Apemon 8+
 Tentomon=Kabuterimon 0+
 ToyAgumon=Leomon 0-2,Gatomon 3+
-Veemon=Veedramon 0-3,Flamedramon 4+
+Veemon=Veedramon 0-3,Flamedramon 4-6
 Airdramon=AeroVeedramon 0+
 Angemon=Andromon 0-5,MagnaAngemon 6+
 Apemon=Mammothmon 0+
@@ -1926,7 +1929,7 @@ Andromon=Seraphimon 0+
 Angewomon=Magnadramon 0+
 Garudamon=Phoenixmon 0+
 Giromon=Seraphimon 0+
-MagnaAngemon=Seraphimon 0+
+MagnaAngemon=Seraphimon 0-9
 Mammothmon=SkullMammothmon 0+
 MasterTyrannomon=WarGreymon 0+
 MegaKabuterimon=HerculesKabuterimon 0+
@@ -3120,6 +3123,9 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  function openSwap(c,el,sel){const cur=TABS&&TABS.list.find(x=>x.id===TABS.cur);if(!c||!cur)return;const base=cur.k==='swap'?cur.base:cur;
   const t={id:'swap:'+c.s+':'+c.kr+'>'+c.x+(c.own?'y':''),k:'swap',nm:`${DISP(c.x)} for ${DISP(c.kr)}`,base,v:Object.assign({},base.v,{swap:{k:c.k,kk:c.kk,kr:c.kr,x:c.x,own:c.own,s:c.s}}),res:c.res};
   TABS.list=TABS.list.filter(x=>x.k!=='swap'&&x.k!=='sim');TABS.list.push(t);if(el)holdY(el,sel||'.brtabs');VAR=varOf(t);TABS.cur=t.id;TABS.simHTML=null;TABS.simOpen=false;ACTIVE_SAVE=null;solve()}
+ // every Digimon a DNA Digivolve (incl. DP swaps) or a level-up can give: a target outside this has no route
+ let MKSET=null;function MAKEABLE(){if(MKSET)return MKSET;const S=new Set();Object.keys(RT).forEach(a=>Object.values(RT[a]).forEach(r=>S.add(r)));
+  Object.keys(ST).forEach(k=>{const w=swOf(CNAME[k]||TNAME[k]||k);if(w)S.add(KEY(w.t));(DEK[k]||[]).forEach(e=>S.add(e.k))});return MKSET=S}
  function startTabs(){
   if(!LAST||!LASTRES||SMC.checked||LAST.mk){TABS=null;return}
   const sg=sigNow(),curId=VAR?VAR.id:'fs';
@@ -3211,6 +3217,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   if(!Object.keys(have).length)return warn(resExcl().size?`All your Digimon are left out because your saved plans use them. Tick <b>Use reserved Digimon</b> to let the search use them.`:'Add at least one Digimon you have.');
   const anyT=ANY.checked&&mode!=='make'&&!MKR;if(anyT&&!SEL.length)return warn('Pick at least one move for &ldquo;Any Digimon is fine&rdquo;, or untick it.');
   if(!tk&&!anyT&&mode!=='make')return warn('Pick the Digimon you want from the dropdown.');
+  if(tk&&!anyT&&mode!=='make'&&!MAKEABLE().has(tk)&&!Object.keys(have).some(s=>s.split('|')[0]===tk)){const tn=DISP(tk)===tk?T.value.trim():DISP(tk);return warn(`<b>${tn} can&rsquo;t be made.</b> No DNA Digivolve or level-up on this site gives ${tn}, so there is no route to it.`)}
   // a Main has to be able to take part in a DNA: a Rookie needs to digivolve first (Max level 11+)
   if(MAINON){const MS=Object.keys(have).filter(x=>have[x].mn),bad2=MS.filter(x=>{const q=x.split('|');return ST[q[0]]===0&&(+q[2]<EVL[0]||!(DEK[q[0]]||[]).some(e=>+q[1]>=e.lo&&+q[1]<=e.hi))});
    if(bad2.length===MS.length)return warn(`<b>${bad2.map(x=>DISP(x.split('|')[0])).join(', ')} can&rsquo;t be a Main here.</b> ${bad2.length>1?'They are Rookies':'It&rsquo;s a Rookie'} with a Max level below 11, so ${bad2.length>1?'they':'it'} can&rsquo;t digivolve, and Rookies can&rsquo;t DNA Digivolve. Raise the Max level, or untick <b>Main</b>.`)}

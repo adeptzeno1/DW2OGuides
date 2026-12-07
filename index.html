@@ -3041,7 +3041,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    if(document.hidden||++me.n%3)nextTick(step);else{let k=0;const go=()=>{if(!k){k=1;nextTick(step)}};try{requestAnimationFrame(go)}catch(e){}setTimeout(go,50)}};
   step()};
  const STOPB='<button type="button" class="bcstop" data-k="stop">Stop</button>';let SKIPT='',PIDX=-1;
- let SRC0=null,SRCN=null,QNB='',SMSW=null,SPART=false;
+ let SRC0=null,SRCN=null,QNB='',SMSW=null,SPART=false;const MKMAX=20;
  function solve(mode,fix,mkr){SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
   out.innerHTML='<div class="bcl bwait">'+SPIN+'Finding a route&hellip; '+STOPB+'</div>';busy(true,'Searching&hellip;');if(window.__bcUsed)__bcUsed(null);if(window.__bcStart)__bcStart();
   solve._t=setTimeout(()=>{solve._pend=false;NEXTP=null;let g;try{g=solveNow(mode,fix,mkr)}catch(e){out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);throw e}
@@ -3201,7 +3201,10 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    if(ml&&lv&&lv>ml)errs.push(`${DISP(k)}'s Level (${lv}) is above its Max level (${ml}).`);const qr=r.querySelector('.bqy').value.trim(),qv=qr===''?null:parseInt(qr);if(qr!==''&&!(qv>=0&&qv<=100))errs.push(`${DISP(k)}'s Quality must be a whole number from 0 to 100.`);
    const mu=!MKR&&r.querySelector('.bmu').checked,fz=FORCE.has(r._ri),mc=ml?Math.min(ML,ml):ML,kb=SEL.reduce((b,mv,i)=>(r._mv||[]).includes(mv)?b|1<<i:b,0),hb0=SEL.reduce((b,mv,i)=>(r._hm||[]).includes(mv)?b|1<<i:b,0),kn0=learn(k,mc)|kb|(hb0&UNLx(ST[k],mc,(r._bl||1)>=21?2:(r._bl||1)>=11?1:0)),hd0=hb0&~kn0,s=k+'|'+d+'|'+mc+'|'+((mu||fz||(BITS.has(r._ri)&&nb<31-2*SKW))?1<<nb++:0)+'|'+(kn0|(hd0<<SKW))+'|'+(ml?0:1);have[s]=have[s]||{n:0,lv:lv,ml:ml,mu:mu,fz:fz,rows:[],q:null};have[s].n++;if(!MKR&&r.querySelector('.bmn').checked){have[s].mn=1;if(!ml)errs.push(`Enter ${DISP(k)}&rsquo;s Max level: a <b>Main</b> needs it, so the route can keep it the higher-level parent.`)}if(!MKR&&r.querySelector('.bfd').checked)have[s].fd=1;have[s].rows.push(r);rowsN++;if(qv!=null&&(have[s].q==null||qv>have[s].q))have[s].q=qv});
   MAINON=!MKR&&mode!=='make'&&Object.keys(have).some(x=>have[x].mn);MB=Math.max(2,2**nb);FULL=0;Object.keys(have).forEach(x=>{if(have[x].mu||have[x].fz)FULL|=+x.split('|')[3]})};
-  build(new Set());if(mode==='make'&&rowsN<=12)build(new Set([...Array(rowsN).keys()]));
+  // "What can I make": every one of your Digimon gets its own bit, so the list can't use one Digimon twice.
+  // Bits go by row position (_ri), which counts empty rows too, so give every row position a bit, not just the first rowsN.
+  // Up to 20 Digimon (about 10 s); with more the list can't track them all and says so.
+  build(new Set());if(mode==='make'&&rowsN<=MKMAX)build(new Set(ROWS.map((r,i)=>i)));
   const tk=key(T.value),warn=m=>{if(PROBE)return;out.innerHTML=`<div class="bcw">${m}</div>`};
   if(bad.length)return warn(`I don't recognise ${bad.map(b=>'"'+b+'"').join(', ')}. Pick names from the dropdown.`);
   if(errs.length)return warn(errs.join('<br>'));
@@ -3296,7 +3299,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    const stp=c=>{const dd=Math.floor(c/1000),ev=c%1000;return [dd?dd+' DNA':'',ev?ev+' level-up'+(ev>1?'s':''):''].filter(Boolean).join(' + ')};
    const icoK=k=>PIC[k]?`<img src="${PIC[k]}" alt="">`:'';
    const tot=by.reduce((a,b)=>a+b.length,0);LAST=null;VW.hidden=true;
-   out.innerHTML=tot?`<div class="bmk"><div class="bcsum"><b>You can make ${tot} Digimon</b> from the ones you have, within 3 DNA Digivolves, without getting any new ones. Tap one to see its route.<br><small>This list uses only the Digimon you have. It ignores your moves, catch boxes, Must use and Max level options.</small></div>`+
+   out.innerHTML=tot?`<div class="bmk"><div class="bcsum"><b>You can make ${tot} Digimon</b> from the ones you have, within 3 DNA Digivolves, without getting any new ones. Tap one to see its route.<br><small>This list uses only the Digimon you have. It ignores your moves, catch boxes, Must use and Max level options.</small>${rowsN>MKMAX?`<div class="bcl" style="margin-top:4px"><b>You have more than ${MKMAX} Digimon, so this list can&rsquo;t check that each one is used only once.</b> Some step counts may be too low; the route you open is always checked properly.</div>`:''}</div>`+
     [3,2,1,0].filter(s=>by[s].length).map(s=>`<h5>${STN[s]} (${by[s].length})</h5><div class="bml2">`+by[s].sort((a,b)=>a[1]-b[1]||DISP(a[0]).localeCompare(DISP(b[0]))).map(([k,c])=>`<button type="button" class="bmkc" data-k="${DISP(k)}">${icoK(k)}${DISP(k)} <small>${stp(c)}</small></button>`).join('')+'</div>').join('')+'</div>'
     :'<div class="bcw">Nothing new within 3 DNA Digivolves. Add more of the Digimon you have, or their Max levels.</div>';
    return}

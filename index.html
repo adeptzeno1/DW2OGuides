@@ -1864,7 +1864,7 @@ function calc(){document.getElementById('qc').innerHTML='';const ma=pick(fa.valu
  fr.innerHTML=`<div style="font-size:16px;margin-top:4px"><b>${a.n} + ${b.n} &rarr; <span class="t${rt(code)}">${nm}</span></b> <small>${code[0]=='M'?'(mutation)':'('+RL[x.lv]+')'}</small></div>`+swLine(nm)}
 fa.oninput=fb.oninput=calc;calc();
 const PL=ALL.map(d=>({n:d.n,t:tyOf(d),l:LN[d.lv]}));
-const RES=[...RK.map(d=>({n:d.n,lv:0,t:rt(d.c),l:'Rookie'})),...CH.map(d=>({n:d.n,lv:1,t:rt(d.c),l:'Champion'})),...UL.map(d=>({n:d.n,lv:2,t:rt(d.c),l:'Ultimate'}))];
+const RES=[...RK.map(d=>({n:d.n,lv:0,t:rt(d.c),l:'Rookie'})),...XRK.map(d=>({n:d.n,lv:0,t:null,l:'Rookie'})),...CH.map(d=>({n:d.n,lv:1,t:rt(d.c),l:'Champion'})),...UL.map(d=>({n:d.n,lv:2,t:rt(d.c),l:'Ultimate'}))];
 // The game shortens some names (MetalGarurumon is "M-Garurumon"). Searches accept both: ALTS gives a name's other spellings.
 // The game shows both MasterTyrannomon and MetalTyrannomon as "M-Tyrannomon", so that one belongs to both.
 const ALTS=(()=>{let M=null;return n=>{if(!M){M={};const add=(a,b)=>{(M[NRM(a)]=M[NRM(a)]||[]).push(b)};const A=Object.assign({},typeof AL!=='undefined'?AL:{},{VenomMyotismon:'V-Myotismon'});for(const f in A){add(A[f],f);add(f,A[f])}add('MetalTyrannomon','M-Tyrannomon');add('Sakuyamon MM','Sakuyamon Miko Mode');add('Sakuyamon MM','SakuyamonMM');if(typeof MVREN!=='undefined')for(const o in MVREN){add(o,MVREN[o]);add(MVREN[o],o)}}return M[NRM(n)]||[]}})();
@@ -2190,7 +2190,7 @@ const NRM=x=>String(x).toLowerCase().replace(/[\s\-_.'’:]/g,'');
 const EDL=(a,b,mx)=>{if(Math.abs(a.length-b.length)>mx)return mx+1;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<lo)lo=c[j]}if(lo>mx)return mx+1;p=c}return p[b.length]};
 const FZ=k=>{const n=NRM(k);if(n.length<5)return undefined;if(FZC.has(n))return FZC.get(n);const mx=n.length>=10?2:1;let best=null,bd=mx+1,tie=false;for(const z in NRMK){const d=EDL(n,z,mx);if(d<bd){bd=d;best=NRMK[z];tie=false}else if(d===bd&&NRMK[z]!==best)tie=true}const r=bd<=mx&&!tie?best:undefined;FZC.set(n,r);return r};
 const PROP=new Proxy(PROP0,{get(t,k){if(typeof k!=='string'||k in t)return t[k];const z=NRMK[NRM(k)];return z!==undefined?z:FZ(k)}});
-[...Object.keys(DT),...Object.keys(DC),...ALL.map(d=>d.n),...RK.map(d=>d.n),...Object.keys(AL),...Object.keys(MA)].forEach(n=>NAMES.add(n));
+[...Object.keys(DT),...Object.keys(DC),...ALL.map(d=>d.n),...RK.map(d=>d.n),...XRK.map(d=>d.n),...Object.keys(AL),...Object.keys(MA)].forEach(n=>NAMES.add(n));
 Object.values(SPD).forEach(l=>l.forEach(n=>NAMES.add(n)));MVD.forEach(r=>r[7].forEach(n=>NAMES.add(n)));
 NAMES.forEach(n=>{PROP[n.toLowerCase()]=n;const z=NRM(n);if(!(z in NRMK))NRMK[z]=n});
 const CAN=n=>{const c=MA[n]||n;return AL[c]||c},KEY=n=>CAN(n).toLowerCase();
@@ -2365,7 +2365,7 @@ function dnRender(){
  document.getElementById('fres').innerHTML=`<div class="pcs">`+list.map(r=>`<details class="pcr fd" data-key="${r.key}"${list.length<=3?' open':''}><summary><span class="pcrn"><span class="dg t${r.t}" data-dg="${r.n}"><b>${r.n}</b></span><span class="stg s${r.k}">${STN[r.k]}</span></span>${tch(r.t)}${r.sp?chip(r.sp):'<span class="tchip">No specialty</span>'}<span class="pcrc">${r.c} combo${r.c==1?'':'s'}</span></summary><div class="pcb dnx"></div></details>`).join('')+`</div>`;
  document.querySelectorAll('#fres details').forEach(d=>{const fill=()=>{const b=d.querySelector('.dnx');if(d.open&&!b.dataset.done){b.dataset.done=1;b.innerHTML=dnaData(d.dataset.key,f).out}};d.addEventListener('toggle',fill);fill()})}
 [fn,fp].forEach(i=>i.addEventListener('input',dnRender));
-ac(fn,RES.map(d=>({n:d.n,t:d.t,l:d.l})));ac(fp,PL);
+ac(fn,RES.map(d=>({n:d.n,t:d.t!=null?d.t:dty(d.n),l:d.l})));ac(fp,PL);
 dnRender();
 
 /* ---- DNA Stats ---- */
@@ -2936,7 +2936,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  const dnaK=Object.keys(ALLK),RT={},red=d=>down(d,[]);
  dnaK.forEach(a=>{RT[a]={};dnaK.forEach(b=>{const S=sameLine(ALLK[a],ALLK[b]);if(S){const r=KEY(S.nm);if(ST[r]!=null)RT[a][b]=r;return}let x=ALLK[a],y=ALLK[b];while(x&&y&&x.lv>y.lv)x=red(x);while(x&&y&&y.lv>x.lv)y=red(y);if(!x||!y)return;
   const i=x.g.charCodeAt(0)-65,j=y.g.charCodeAt(0)-65,code=MX[x.lv][i].substr(j*2,2),nm=LV[x.lv].res[code];if(!nm)return;const r=KEY(nm);if(ST[r]==null)return;RT[a][b]=r})});
- const OWNL=[...RK.map(d=>({n:d.n,t:dty(d.n),l:'Rookie'})),...PL];
+ // every Rookie, including ones added after the original list (XRK), so new Rookies show up in the suggestions
+  const OWNL=[...RK,...XRK].map(d=>({n:d.n,t:dty(d.n),l:'Rookie'})).concat(PL);
  const SMC=document.getElementById('bcsm')||{checked:false},SMP=document.getElementById('bcsmp')||{value:'bal'},SMX=document.getElementById('bcsmx')||{checked:false},RF0=document.getElementById('bcrf0')||{checked:true},FDS=document.getElementById('bcfd')||{value:'a'},FES=document.getElementById('bcfe')||{value:'n'},CLS=document.getElementById('bclr')||{value:'1'},CCS=document.getElementById('bclc')||{value:'11'},CUS=document.getElementById('bclu')||{value:'21'},CQS=document.getElementById('bccq')||{value:'48'},NWS=document.getElementById('bcnew')||{checked:false};
  const HQ=document.getElementById('bchq'),CC=document.getElementById('bccc'),CU=document.getElementById('bccu'),CM=document.getElementById('bccm')||{checked:false},own=document.getElementById('bcown'),T=document.getElementById('bct'),SK=document.getElementById('bcsk'),out=document.getElementById('bcout'),TM=document.getElementById('bctm'),ANY=document.getElementById('bcany'),VW=document.getElementById('bcvw');let DONE=new Set(),VIEW='l';try{VIEW=localStorage.getItem('dw2-bcview')||'l'}catch(e){}
 

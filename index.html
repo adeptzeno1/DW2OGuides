@@ -2628,7 +2628,9 @@ dnRender();
  const quiet=()=>Date.now()<HUSH,hush=ms=>{HUSH=Date.now()+(ms||1500)};
  const log=(k,t,id)=>{if(quiet()&&k!='dna'&&k!='code'&&k!='evo'&&k!='csv'&&k!='clear'&&k!='undo')return;const H=hist(),now=Date.now(),l=H[0];
   if(k=='lv'&&l&&l.k=='lv'&&l.id===id&&now-l.at<6e5){l.t=t;l.at=now}else H.unshift({k,t,id,at:now});H.length=Math.min(H.length,200);st(HK,H);if(!$('bank').hidden)renderH()};
- const canon=v=>{const n=PROP[(v||'').trim().toLowerCase()];return n||null};
+ // game-only spellings are stored under the page's name (the export says RustTyranomon)
+ const SPFIX={RustTyranomon:'RustTyrannomon'};
+ const canon=v=>{const n=PROP[(v||'').trim().toLowerCase()];return n?(SPFIX[n]||n):null};
  const num=(v,lo,hi)=>{v=String(v==null?'':v).trim();if(v==='')return null;const x=parseInt(v);return x>=lo&&x<=hi?x:null};
  // moves: a Digimon learns a move only once it's at that move's stage (and level). Moves above its stage are carried hidden (hm).
  window.MVSTG=(()=>{let M=null;return m=>{if(!M){M={};MVD.forEach(r=>{if(r[7].length)M[r[0]]=r[1]})}return M[m]}})();

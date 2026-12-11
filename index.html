@@ -3112,7 +3112,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  const rSum=r=>{const nc=r.cat.reduce((a,c)=>a+c[2],0),ex=r.acq-nc,c=!r.acq?'no catches':nc&&r.cat.length<=3?'catch '+r.cat.map(([k,st,n])=>`${n>1?n+'&times; ':''}${DISP(k)} (${STL[st]})`).join(', ')+(ex>0?` + ${ex} more of yours`:''):`${r.acq} to get`;
   return `${r.dna} DNA &middot; ${r.lv} level-up${r.lv==1?'':'s'}${r.mg?` (${r.mg} to a Mega)`:''} &middot; ${c} &middot; DP ${r.d>=CAP?r.d+'+':r.d} &middot; Max EL ${r.m}${r.vl?` &middot; <span class="bvl">loses Ultimate/Mega moves</span>`:''}`};
  // the work a route takes, counted the way Fewest steps counts it: a DNA 1, training up to a Mega 2, a catch 2.5 to 3.5
- const work=r=>{const nc=r.cat.reduce((a,c)=>a+c[2],0);return r.dna+2*(r.mg||0)+(r.tr||0)*TW/1000+(r.vl||0)*VP/1000+r.cat.reduce((a,c)=>a+c[2]*[2.5,2.5,3,3.5][c[1]],0)+2.5*Math.max(0,r.acq-nc)};
+ const work=r=>{const nc=r.cat.reduce((a,c)=>a+c[2],0);return r.dna+(r.lv||0)*10*TW/1000+(r.tr||0)*TW/1000+(r.vl||0)*VP/1000+r.cat.reduce((a,c)=>a+c[2]*[2.5,2.5,3,3.5][c[1]],0)+2.5*Math.max(0,r.acq-nc)};
  const shorter=r=>{const f=TABS&&TABS.list.find(x=>x.k==='fs');if(!f||f.res===r)return false;return work(r)<work(f.res)-0.5};
  const SHB='<span class="bdpb bshort" title="Less work than the Fewest steps route, counted the same way: a DNA Digivolve 1, training up to a Mega 2, a catch 2.5 to 3.5.">shorter</span>';
  const tabsHTML=()=>{const L=TABS.list,cur=TABS.cur,many=L.length>1;
@@ -3244,8 +3244,9 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    const swp=(r,d)=>r>=0&&SWI[r]>=0&&d>=SWT[r]?SWI[r]:r;
    const EV=KS.map(k=>(DEK[k]||[]).filter(e=>KI[e.k]!=null).map(e=>({j:KI[e.k],lo:e.lo,hi:e.hi,dp:e.dp})));
    const STI=KS.map(k=>ST[k]),UN=new Uint16Array(4*M1),UND=new Uint16Array(4*M1);for(let st=0;st<4;st++)for(let m=0;m<M1;m++){UN[st*M1+m]=UNL(st,m);UND[st*M1+m]=UNLx(st,m,st)}const RMk=new Map(),RM=(ki,d,m)=>{const z=(ki*D1+d)*M1+m;let v=RMk.get(z);if(v==null){v=reachMask(KS[ki],d,m);RMk.set(z,v)}return v};
-   // training an Ultimate to EL 31 for its Mega form is a lot of work, so it counts as about 2 DNA Digivolves
-   const EC=KS.map(k=>!o.reach&&ST[k]===3?2001:1);
+   // a level-up is the 10 levels of training to the next stage (EL 1-11, 11-21, 21-31), counted like other training (TW a level).
+   // So digivolving and staying cost the same when the Digimon is trained past that level anyway. Best stats keeps its old count (Mega 2001).
+   const EC=KS.map(k=>o.reach?1:PEN?(ST[k]===3?2001:1):1+10*TW),ECH=PEN?EC:KS.map(()=>1);
    // Optimize stats: extra cost for forms with weak growth grades in the stats that matter (GRC), see PEN below
    const GRC=PEN?KS.map(k=>PEN.gr*PEN.g(k)):null;
    // a DNA that still needs more DNA Digivolves after it counts less: the last ones decide the final stats most
@@ -3254,7 +3255,11 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    // extra work for a DNA parent: Ultimate / Mega moves it still has to learn are lost (VP each), and training it to its Max level (TW a level,
    // from its Level if it's one of yours, else from the first level of its stage; not counted when its Max level isn't known, or in Best stats)
    const TWON=!PEN&&!o.reach,HLV=new Map(),SB=[1,11,21,31];
-   const XC=(id,ki,m,u,s)=>{let x=0;if(VMASK&&!o.reach){const l=(s>>SKW)&VMASK;if(l&(1<<VU))x+=VP;if(l&(1<<VM))x+=VP}if(TWON&&!u){const b=HLV.has(id)?HLV.get(id):SB[STI[ki]];if(m>b)x+=(m-b)*TW}return x};
+   // and a tiny extra (5) for keeping a parent un-digivolved past its digivolve level, so on a tie the route digivolves
+   // (more HP/MP and its new moves) and only says "keep it as X" when the DNA result really needs it
+   const CEV=new Uint8Array(N*D1);KS.forEach((k,ki)=>EV[ki].forEach(e=>{for(let d=e.lo;d<=Math.min(e.hi,D1-1);d++)CEV[ki*D1+d]=1}));
+   const XC=(id,ki,d,m,u,s)=>{let x=0;if(VMASK&&!o.reach){const l=(s>>SKW)&VMASK;if(l&(1<<VU))x+=VP;if(l&(1<<VM))x+=VP}if(TWON&&!u){const b=HLV.has(id)?HLV.get(id):SB[STI[ki]];if(m>b)x+=(m-b)*TW}
+    if(!o.reach&&!u){const st=STI[ki];if(st<3&&m>=EVL[st]&&CEV[ki*D1+d])x+=5}return x};
    // "Not this one": Digimon the player left out of this route (only for this search)
    const XSI=OV.xs&&OV.xs.length?(()=>{const a=new Uint8Array(N);OV.xs.forEach(k=>{if(KI[k]!=null)a[KI[k]]=1});return a})():null;
    const best=new Map(),how=new Map(),top=new Map();H.length=0;
@@ -3266,7 +3271,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     const NC=CAP+1,DR=KS.map(()=>[]);for(let i=0;i<N;i++){if(!isD[i])continue;const S=new Set();for(let j=0;j<N;j++){if(!isD[j])continue;const a=RTi[i*N+j],b=RTi[j*N+i];if(a>=0){S.add(a);if(SWI[a]>=0)S.add(SWI[a])}if(b>=0){S.add(b);if(SWI[b]>=0)S.add(SWI[b])}}DR[i]=[...S]}
     const ORD=KS.map((k,i)=>i).sort((a,b)=>ST[KS[b]]-ST[KS[a]]);
     const dist=isG=>{const D=new Float64Array(N*NC).fill(INF),SM=new Float64Array(N*(NC+1)).fill(INF);
-     const pass=d=>{let ch=false;for(const x of ORD){let v=isG(x)?0:INF;for(const e of EV[x])if(d>=e.lo&&d<=e.hi){const t=D[e.j*NC+d]+EC[e.j];if(t<v)v=t}
+     const pass=d=>{let ch=false;for(const x of ORD){let v=isG(x)?0:INF;for(const e of EV[x])if(d>=e.lo&&d<=e.hi){const t=D[e.j*NC+d]+ECH[e.j];if(t<v)v=t}
        if(isD[x]){const dn=d<CAP?d+1:CAP;for(const r of DR[x]){const t=(d<CAP?SM[r*(NC+1)+dn]:D[r*NC+CAP])+1000;if(t<v)v=t}}
        if(v<D[x*NC+d]){D[x*NC+d]=v;ch=true}}return ch};
      for(let d=CAP;d>=0;d--){if(d==CAP){for(let k=0;k<12&&pass(d);k++);}else pass(d);for(let x=0;x<N;x++){const a=D[x*NC+d],b=SM[x*(NC+1)+d+1];SM[x*(NC+1)+d]=a<b?a:b}}return D};
@@ -3291,12 +3296,15 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     TL.push(m,sk,mk);h.done=1;GS+=41.6;if(++pops>200000){if(DL===HARD)TO=true;break}if((pops&255)==0){if(performance.now()-IDLE>SAFE){SAFEHIT=true;TO=true;HARD=-1;break}if(VNOW()>DL){if(DL===HARD)TO=true;break}}
     if(RCH){if(c>3999)break;if(RCH[ki]==null||c<RCH[ki])RCH[ki]=c}
     else if((ANYR||ki==tki)&&m>=N0&&(mk&RQM)==RQM&&((sk&RQS)==RQS||((((sk&SKM)|((sk>>SKW)&RM(ki,d,m)))&RQS)==RQS))&&(!QX||qc)){goal=id;break}
-    const st=ST[KS[ki]];let evd=false;if(st<3&&m>=EVL[st])for(const e of EV[ki])if(d>=e.lo&&d<=e.hi){evd=true;{const uu=UN[STI[e.j]*M1+m]|LA[e.j][m],Hd=sk>>SKW;push(enc(e.j,d,m,mk,((sk&SKM)|LA[e.j][m]|(Hd&uu))|((Hd&~uu)<<SKW),u,qc),c+EC[e.j]+(PEN?GRC[e.j]*FW(e.j,d):0),{t:'evo',from:id,dp:e.dp})}}
+    const st=ST[KS[ki]];let evd=false;if(st<3&&m>=EVL[st])for(const e of EV[ki])if(d>=e.lo&&d<=e.hi){evd=true;{const uu=UN[STI[e.j]*M1+m]|LA[e.j][m],Hd=sk>>SKW,nid=enc(e.j,d,m,mk,((sk&SKM)|LA[e.j][m]|(Hd&uu))|((Hd&~uu)<<SKW),u,qc);
+      // a level-up costs only the levels still missing to reach it: one of yours already past that level digivolves for free and keeps its level
+      let ecc=EC[e.j];if(TWON){const b=HLV.has(id)?HLV.get(id):SB[st];ecc=1+Math.max(0,EVL[st]-b)*TW;if(HLV.has(id)&&!HLV.has(nid))HLV.set(nid,Math.max(b,EVL[st]))}
+      push(nid,c+ecc+(PEN?GRC[e.j]*FW(e.j,d):0),{t:'evo',from:id,dp:e.dp})}}
     // you choose when to digivolve: any Champion, Ultimate or Mega can be a DNA parent at any level (the steps say to keep it un-digivolved)
     if(isD[ki]){const f=nF++;fI[f]=id;fC[f]=c;fD[f]=d;fM[f]=m;fMk[f]=mk;fSk[f]=sk;fU[f]=u;fQ[f]=qc;BYK[ki].push(f);if(qc)BYQ[ki].push(f);
      const pk=PK[ki];for(let pi=0;pi<pk.length;pi++){const k2=pk[pi],L=QM&&!qc?BYQ[k2]:BYK[k2],r10=RTi[ki*N+k2],r20=k2!=ki?RTi[k2*N+ki]:-1;
       for(let li=0;li<L.length;li++){const q=L[li],mk2=fMk[q];if(mk&mk2)continue;
-      const m2=fM[q],u2=fU[q],q2=fQ[q],nd=Math.min(CAP,Math.max(d,fD[q])+1),r1=swp(r10,nd),r2=swp(r20,nd),ns=(sk|fSk[q])&SKM,nmk=mk|mk2,cc=c+fC[q]+1000+XC(id,ki,m,u,sk)+XC(fI[q],k2,m2,u2,fSk[q]);let hi=m>m2?m:m2,lo=m>m2?m2:m,nu=u|u2,nq=0;
+      const m2=fM[q],u2=fU[q],q2=fQ[q],nd=Math.min(CAP,Math.max(d,fD[q])+1),r1=swp(r10,nd),r2=swp(r20,nd),ns=(sk|fSk[q])&SKM,nmk=mk|mk2,cc=c+fC[q]+1000+XC(id,ki,d,m,u,sk)+XC(fI[q],k2,fD[q],m2,u2,fSk[q]);let hi=m>m2?m:m2,lo=m>m2?m2:m,nu=u|u2,nq=0;
       // Main: two Main lines never combine, and the Main's line has to stay the higher-level parent (or the same level)
       if(MQ&&qc&&q2)continue;
       if(QX&&(qc||q2)){

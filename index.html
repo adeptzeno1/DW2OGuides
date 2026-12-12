@@ -2082,11 +2082,13 @@ const NICE=n=>n==='SakuyamonMM'?'Sakuyamon MM':n;
 const TYN=Object.fromEntries(ALL.map(d=>[d.n,tyOf(d)]));
 const dty=n=>{const a=AL[n]||n;return TYN[a]!=null?TYN[a]:(DT[n]!=null?DT[n]:DC[n])};
 const STG=['Rookie','Champion','Ultimate','Mega'];
-const tr=(n,dp,d=0)=>{const k=DE[n]||[],ch=k.length>1;return `<li${dp&&dp!='0+'?' class="ch"':''}>${dp?(dp=='0+'?'<span class="dpa">any DP</span> ':`<span class="dpb">DP ${dp}</span> `):''}<span class="nm"><b class="t${dty(n)}" data-n="${n.toLowerCase()}">${IC[dty(n)]}${NICE(n)}</b><span class="stg s${d}">${STG[d]||''}</span></span>${k.length?'<ul'+(ch?' class="fork"':'')+'>'+k.map(c=>tr(c[0],c[1],d+1)).join(ch?'<li class="or"><span>or</span></li>':'')+'</ul>':''}</li>`};
+const FUSTREE={Piedmon:'Pierrotmon',MetalSeadramon:'M-Seadramon'},fusOf=n=>Object.keys(FUS).filter(x=>FUS[x].f===(FUSTREE[n]||n));
+const trF=n=>fusOf(n).map(x=>`<li><span class="dpa">Fusion</span> <span class="nm"><b class="t${dty(FUS[x].f)}" data-n="${x.toLowerCase()}">${IC[dty(FUS[x].f)]}${x}</b><span class="stg s3">Mega</span></span></li>`).join('');
+const tr=(n,dp,d=0)=>{const k=DE[n]||[],ch=k.length>1,fz=trF(n);return `<li${dp&&dp!='0+'?' class="ch"':''}>${dp?(dp=='0+'?'<span class="dpa">any DP</span> ':`<span class="dpb">DP ${dp}</span> `):''}<span class="nm"><b class="t${dty(n)}" data-n="${n.toLowerCase()}">${IC[dty(n)]}${NICE(n)}</b><span class="stg s${d}">${STG[d]||''}</span></span>${k.length?'<ul'+(ch?' class="fork"':'')+'>'+k.map(c=>tr(c[0],c[1],d+1)).join(ch?'<li class="or"><span>or</span></li>':'')+'</ul>':fz?'<ul>'+fz+'</ul>':''}</li>`};
 document.getElementById('dt').innerHTML=[...RK,...XRK].map(d=>{const t=dty(d.n),ks=(DE[d.n]||[]).map(c=>c[0]);return `<details class="fam fd"><summary><span class="dg t${t}" data-dg="${d.n}"><b>${IC[t]}${d.n}</b></span><span class="stg s0">Rookie</span><span class="fdk" data-nolink>${ks.length?'&rarr; '+ks.join(', '):''}</span></summary><div class="tg"><ul class="tree nr">${tr(d.n,'')}</ul></div></details>`}).join('');
 const dq=document.getElementById('dq');
 dq.oninput=()=>{const q=dq.value.trim().toLowerCase();document.querySelectorAll('#dt .fam').forEach(c=>{let h=0;c.querySelectorAll('b[data-n]').forEach(b=>{const m=q&&b.dataset.n.includes(q);b.classList.toggle('hit',!!m);if(m)h++});c.style.display=(!q||h)?'':'none';c.open=!!(q&&h)})};
-ac(dq,Object.keys({...DT,...DC}).sort().map(n=>({n:n,t:dty(n),l:''})));
+ac(dq,[...Object.keys({...DT,...DC}),...Object.keys(FUS)].sort().map(n=>({n:n,t:dty(FUS[n]?FUS[n].f:n),l:''})));
 function setTop(t){CT=t;document.getElementById('bank').hidden=t!='bank';if(t=='bank'&&window.DWB)DWB.render();document.getElementById('pdna').hidden=t!='dna';document.getElementById('dv').hidden=t!='dv';document.getElementById('qv').hidden=t!='qv';document.getElementById('mv').hidden=t!='mv';document.getElementById('wk').hidden=t!='wk';document.getElementById('bc').hidden=t!='bc';document.getElementById('mp').hidden=t!='mp';if(t=='mp'&&window.mpShow)mpShow();document.getElementById('pn').hidden=t!='pn';document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
 function showDv(){setTop('dv')}
 
@@ -2323,7 +2325,8 @@ function renderDg(raw){
  const fu=FUS[name]||FUS[tn];if(fu&&!pars.length)dv+=`<div class="prow"><span class="dpa">Fusion</span> <b class="t${dty(fu.f)}">${IC[dty(fu.f)]}${NICE(fu.f)}</b> <small>Lv 31+ and ${fu.i} at the Digivolver${fu.c?'. Chaos: Quality +10 (up to 110), passed on to its DNA children':''}. For DNA it counts as ${fu.f}.</small></div>`;
  else dv+=pars.length?pars.map(x=>`<div class="prow">${x.dp=='0+'?'<span class="dpa">any DP</span>':'<span class="dpb">DP '+x.dp+'</span>'} <b class="t${dty(x.p)}">${IC[dty(x.p)]}${NICE(x.p)}</b></div>`).join(''):'<div class="dr"><small>'+(st===0?'A starting Rookie, nothing digivolves into it.':'No digivolution parent listed.')+'</small></div>';
  dv+='<div class="dsub" style="margin-top:12px">Digivolves into</div>';
- dv+=kids.length?`<div class="tg"><ul class="tree nr">${tr(tn,'',st==null?0:st)}</ul></div>`:'<div class="dr"><small>'+(tn||st!=null?'No further digivolutions.':'No digivolution data.')+'</small></div>';
+ const fz=tn?fusOf(tn):[];if(fz.length)dv+=fz.map(x=>`<div class="prow"><span class="dpa">Fusion</span> <span class="dg t${dty(x)}" data-dg="${x}"><b>${x}</b></span> <small>Lv 31+ and ${FUS[x].i} at the Digivolver</small></div>`).join('');
+ dv+=kids.length?`<div class="tg"><ul class="tree nr">${tr(tn,'',st==null?0:st)}</ul></div>`:fz.length?'':'<div class="dr"><small>'+(tn||st!=null?'No further digivolutions.':'No digivolution data.')+'</small></div>';
  /* moves */
  let m='';
  if(!mv.length)m='<div class="dr"><small>No moves listed for this Digimon in the skill list.</small></div>';

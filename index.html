@@ -3772,6 +3772,10 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // stats of a Digimon raised from a fresh Level 1 Rookie (26 / 25 / 24 / 24 / 13), for one whose real stats aren't known
   const estAt=(k,L)=>{const st=ST[k],g=GR(k);return SS.egrow({st:SS.BASE1,l0:1,l1:Math.max(L,SL[st]),r0:0,dv:[0,st>=1?11:0,st>=2?21:0,st>=3?31:0],cls:g,clsR:[g,g,g,g]},QD)};
   // expected stats along a route: every Digimon trained to its Max level (digivolving at EL 11 / 21 / 31) before its DNA
+  // training EXP: the total EXP to reach each level. Exact (learned in game) up to Lv 34; Lv 35-41 follow the same 10-level window formula (fitted on Lv 32-34, so an estimate).
+  // Above Lv 41 the EXP isn't known yet: those levels count at the Lv 41 rate, only to compare routes (the real cost is higher).
+  const XPC=(()=>{const t=[0,0];for(let L=2;L<=41;L++){const w=L<=11?[1,4,1]:L<=21?[11,100,10]:L<=31?[21,1200,30]:[31,4540,60],n=L-w[0];t[L]=t[L-1]+w[1]+w[2]*n*(n+1)}return t})(),
+   xpAt=L=>L<=1?0:L<=41?XPC[L]:XPC[41]+(L-41)*11140;
   const score=pl=>{const how=pl.how,M={};let cat=0;
    const fin=x=>{if(M[x])return M[x];const path=[];let r=x;while(how[r]&&how[r].t==='evo'){path.unshift(r);r=how[r].from}
     const pr=P(r),rk=pr[0],r0=ST[rk],h=how[r]||{t:'have'},hv=have[r];let st0,l0,q=QD,qk=false,e=0,ex=[];
@@ -3791,7 +3795,9 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     const c={st:st0,l0,l1:L,r0,dv,cls:clsR[r0],clsR};
     return M[x]={st:L>l0?SS.egrow(c,q):st0.slice(),L,Lr,q,qk,e,ex,c}};
    const G=fin(pl.goal);let nE=0;pl.order.forEach(s=>{if(pl.how[s].t==='evo')nE+=pl.need[s]||1});
-   return {st:G.st,ml:G.Lr,q:G.q,qk:G.qk,e:G.e,ex:[...new Set(G.ex)],c:G.c,cat:pl.acq,dna:pl.dna,evo:nE,M}};
+   // training EXP for every Digimon the route trains (each copy counts), except the final one: that's your goal, not extra work
+   let xp=0,xu=false;Object.keys(M).forEach(x=>{if(x===pl.goal)return;const m=M[x];if(m.L>m.c.l0){xp+=(pl.need[x]||1)*(xpAt(m.L)-xpAt(m.c.l0));if(m.L>41)xu=true}});
+   return {st:G.st,ml:G.Lr,q:G.q,qk:G.qk,e:G.e,ex:[...new Set(G.ex)],c:G.c,cat:pl.acq,dna:pl.dna,evo:nE,xp,xu,M}};
   // show the fastest route now, then look for better stats
   show(PL0);SPART=true;out.insertAdjacentHTML('afterbegin',`<div class="bcl bwait bsmwait">${SPIN}Finding the Best stats route <span class="bbeta">BETA</span>&hellip; ${STOPB}</div>`);
   if(QNOTE){const sm=out.querySelector('.bcsum');if(sm)sm.insertAdjacentHTML('afterend',QNOTE)}
@@ -3810,14 +3816,15 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   if(!fs){SPART=false;show(PL0);return}
   const rat=(a,i)=>a.st[i]/Math.max(1,fs.st[i]),bal=a=>[0,1,2,3,4].reduce((t,i)=>t+rat(a,i),0)/5;
   const PSC={bal:a=>bal(a),atk:a=>rat(a,2)+.05*bal(a),as:a=>(rat(a,2)+rat(a,4))/2+.05*bal(a),def:a=>rat(a,3)+.05*bal(a),spd:a=>rat(a,4)+.05*bal(a),hp:a=>(rat(a,0)+rat(a,1))/2+.05*bal(a),ml:a=>a.ml/Math.max(1,fs.ml)+.05*bal(a)}[PRIO];
-  const val=a=>PSC(a)+a.q/100000-a.dna/1e7;
-  let best=null;const fv=val(fs);cands.forEach(c=>{const v=val(c.sc);if((BNEW||v>fv+(PRIO==='ml'?0.01:0.015))&&(!best||v>best.v))best={...c,v}});
+  // a route's worth: its stats, less a price for the extra training it needs (per 10,000 EXP), so extra work has to earn real gains. valR: stats only (Max stats)
+  const LAM=0.001,valR=a=>PSC(a)+a.q/100000-a.dna/1e7,val=a=>valR(a)-LAM*(a.xp-fs.xp)/1e4;
+  let best=null;const fv=val(fs),GAIN=PRIO==='ml'?0.01:0.005,okR=c=>BNEW||(c.v>fv+0.002&&PSC(c.sc)>PSC(fs)+GAIN);cands.forEach(c=>{const v=val(c.sc);if(okR({...c,v})&&(!best||v>best.v))best={...c,v}});
   const SIX=PIX.length&&PIX.length<5?PIX:[0,1,2,3,4];
   // Best stats route options: the top route, a near-equal one with less work, and one with a clearly different stat balance (only when they exist)
   SMALT=null;SMCUR=null;
-  {const WOR=cands.map(c=>({...c,v:val(c.sc)})).filter(c=>BNEW||c.v>fv+(PRIO==='ml'?0.01:0.015)).sort((a,b)=>b.v-a.v);
-   if(WOR.length>1){const t=WOR[0],wk=c=>c.sc.dna+2.5*c.sc.cat,ALT=[{k:'top',n:'Top stats',c:t}];
-    const less=WOR.filter(c=>c!==t&&c.v>=t.v-0.03&&wk(c)<=wk(t)-1).sort((a,b)=>wk(a)-wk(b)||b.v-a.v)[0];if(less)ALT.push({k:'less',n:'Less work',c:less});
+  {const WOR=cands.map(c=>({...c,v:val(c.sc)})).filter(okR).sort((a,b)=>b.v-a.v);
+   if(WOR.length>1){const t=WOR[0],wk=c=>c.sc.xp/20000+c.sc.dna,ALT=[{k:'top',n:'Best',c:t}];
+    const less=WOR.filter(c=>c!==t&&c.v>=t.v-0.03&&wk(c)<=wk(t)*0.85-1).sort((a,b)=>wk(a)-wk(b)||b.v-a.v)[0];if(less)ALT.push({k:'less',n:'Less work',c:less});
     const up=c=>Math.max(...SIX.map(i=>c.sc.st[i]/Math.max(1,t.sc.st[i])-1));
     const bl=WOR.filter(c=>c!==t&&c!==less&&c.v>=t.v-0.04&&up(c)>=0.05).sort((a,b)=>up(b)-up(a))[0];if(bl)ALT.push({k:'bal',n:'Different balance',c:bl});
     if(ALT.length>1){SMALT=ALT;const pk=SMPICK&&SMPICK.t===T.value&&ALT.find(x=>x.k===SMPICK.k);if(pk)best={...pk.c};SMCUR=(ALT.find(x=>x.c.sig===best.sig)||ALT[0]).k}}}
@@ -3874,7 +3881,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // The partner is a fresh one (a catch or a spare Digimon of yours), a twin (a second copy of the fodder built the same way: same DP, same stats),
   // or a copy of an earlier round. Twins and copies have to be built again, so they cost more catches.
   const NM5r=['HP','MP','Attack','Defense','Speed'];
-  const fstat=(pl,sc,si)=>{const sl=slotsOf(pl,sc.M)[si];const f=sl&&sc.M[sl.fp];return f?{st:f.st.map(Math.round),L:f.L,dp:+P(sl.fp)[1]}:null};
+  const fstat=(pl,sc,si)=>{const sl=slotsOf(pl,sc.M)[si];const f=sl&&sc.M[sl.fp];return f?{st:f.st.map(Math.round),L:f.L,dp:+P(sl.fp)[1],fin:sc.st.map(Math.round),xp:sc.xp}:null};
   const cntEvo=pl=>{let n=0;pl.order.forEach(s=>{if(pl.how[s].t==='evo')n+=pl.need[s]||1});return n};
   const roundTry=(S,si,part,val)=>{const pl=S.pl,sl=slotsOf(pl,S.sc.M)[si];if(!sl)return null;const fy=sl.fp,Py=P(fy),ky=Py[0],dy=+Py[1],my=+Py[2];if(Py[5]==='1')return null;
    let kz,dz,mz,zn0;if(part.z){const z=part.z;kz=z.k;dz=z.d;mz=z.m}else{const pid=part.id===-1?fy:S.vers[part.id];if(!pid)return null;const q=P(pid);if(q[5]==='1')return null;kz=q[0];dz=+q[1];mz=+q[2];zn0=pid}
@@ -3903,8 +3910,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     if(!nx.length)break;nx.sort((a,b)=>b.v-a.v);const keep=nx.slice(0,4);const bt=nx.find(x=>x.kind==='t'),bf=nx.find(x=>x.kind==='f');
     [bt,bf].forEach(x=>{if(x&&!keep.includes(x))keep.push(x)});beam=keep;all.push(...keep)}
    const top=all.reduce((m,x)=>x.v>m.v?x:m,S0);
-   // close to the best (within 0.3%) for less work wins: fewer catches, then fewer level-ups
-   const ok=all.filter(x=>x.v>=top.v-0.003).sort((a,b)=>(a.pl.acq-b.pl.acq)||(a.n-b.n)||(b.v-a.v));return ok[0]||top};
+   // close to the best (within 0.3%) for less work wins: less training, then fewer catches
+   const ok=all.filter(x=>x.v>=top.v-0.003).sort((a,b)=>(a.sc.xp-b.sc.xp)||(a.pl.acq-b.pl.acq)||(a.n-b.n)||(b.v-a.v));return ok[0]||top};
   const fodderPlan=function*(B,val,FMAX){restS2(B.st);let cur={pl:B.pl,F:new Set(),sc:B.sc,st:B.st};const info=[],pre=[];
    for(let si=0;si<2;si++){const sl=slotsOf(cur.pl,cur.sc.M)[si];if(!sl)break;const kt=P(sl.tr)[0],kx=P(sl.x)[0],nd0=+P(sl.x)[1],kf0=P(sl.fp)[0];
     const C=[];dnaK.forEach(Y=>{const r=sl.side==='a'?(RT[kt]&&RT[kt][Y]):(RT[Y]&&RT[Y][kt]);if(r&&(r===kx||swK(r,nd0)===kx))C.push(Y)});
@@ -3956,38 +3963,35 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
         let m=x.CL[st];for(const lv of stepsOf(st,x.CL[st])){if(lv>=x.CL[st])break;const CL=x.CL.slice();CL[st]=lv;const r=reband(x,CL);if(r&&r.v>=x.v-0.01){m=lv;break}}mins.push(m)}return mins};
   let FPLAN=null,CH=[],B0=best?{pl:best.pl,st:best.st,sc:best.sc}:{pl:PL0,st:base,sc:fs};
   if(FDV!=='0'&&!SAFEHIT){HARD=Math.max(HARD,VNOW()+4000);PHASE='extra';
-   try{const top=yield* fodderPlan(B0,val,FMAX);restS2(B0.st);
-    if(top){const pts=[{...top,v:val(top.sc),CL:CLM}];
+   try{const top=yield* fodderPlan(B0,val,FMAX);restS2(B0.st);const v0=val(B0.sc);let worth=null,pts=[];
+    if(top){pts=[{...top,v:val(top.sc),CL:CLM}];
      // plans with Rookie catches at lower levels, and the same plans without fodder rounds (fewer catches)
      const RB=stepsOf(0,CLM[0]);RB.forEach(b=>{const CL=[b,CLM[1],CLM[2]];[true,false].forEach(rd=>{if(b===CLM[0]&&rd)return;try{const r=bandPlan(B0,top,CL,rd);if(r)pts.push(r)}catch(e){}})});
-     const v0=val(B0.sc),ok=pts.filter(x=>x.v>v0+0.004);
-     if(ok.length){FPLAN={base:B0.sc};
-      const sig=x=>x.pl.order.join(';')+'#'+x.pl.acq,uniq=[];ok.forEach(x=>{if(!uniq.some(y=>sig(y)===sig(x)&&y.v>=x.v))uniq.push(x)});
-      const vT=Math.max(...uniq.map(x=>x.v)),gS=vT-v0,by=(a,b)=>(a.pl.acq-b.pl.acq)||(b.v-a.v)||(a.CL[0]-b.CL[0]);
-      // results within 0.5% count as the same: then fewer catches, then a lower catch level wins
-      const strong=uniq.filter(x=>x.v>=vT-0.005).sort((a,b)=>(a.pl.acq-b.pl.acq)||(a.CL[0]-b.CL[0])||(b.v-a.v))[0];
-      const quick=uniq.filter(x=>x.v-v0>=0.6*gS).sort(by)[0];
-      const mid=uniq.filter(x=>x.v-v0>=0.9*gS&&x.pl.acq<strong.pl.acq&&x!==quick).sort(by)[0];
-      const near=(a,b)=>Math.abs(a.v-b.v)<0.01;
-      if(quick&&quick!==strong&&!near(quick,strong))CH.push({x:quick,n:'Quick'});if(mid&&mid!==strong&&mid!==quick&&!near(mid,strong)&&!(quick&&near(mid,quick)))CH.push({x:mid,n:'Balanced'});CH.push({x:strong,n:'Strong'});
-      // the lowest catch level at each stage that still gives (almost) the same result
-      CH.forEach(c=>c.mins=minsOf(c.x));
-      FPLAN.pts=ok;
-     }}}catch(e){if(window.console)console.warn(e)}restS2(base);TO=false}
+     const ok=pts.filter(x=>x.v>v0+0.004);
+     // Worth it: the best stats for the training they need; near-equal ones (within 0.3%): less training, then fewer catches, then a lower catch level
+     if(ok.length){const vT=Math.max(...ok.map(x=>x.v));worth=ok.filter(x=>x.v>=vT-0.003).sort((a,b)=>(a.sc.xp-b.sc.xp)||(a.pl.acq-b.pl.acq)||(a.CL[0]-b.CL[0]))[0]}}
+    // Max stats: the same search on stats alone, offered only when it's clearly stronger than Worth it
+    let mx=null;if(!SAFEHIT&&VNOW()<HARD-500){HARD=Math.max(HARD,VNOW()+3000);try{const tr=yield* fodderPlan(B0,valR,FMAX);restS2(B0.st);if(tr)mx={...tr,v:val(tr.sc),CL:CLM}}catch(e){}}
+    const W=worth||{pl:B0.pl,st:B0.st,F:null,sc:B0.sc,info:null,CL:CLM,v:v0};
+    if(mx&&(PSC(mx.sc)<PSC(W.sc)+0.01||mx.sc.xp<=W.sc.xp))mx=null;
+    if(worth||mx){FPLAN={base:B0.sc,pts};CH.push({x:W,n:'Worth it'});if(mx)CH.push({x:mx,n:'Max stats'});
+     // the lowest catch level at each stage that still gives (almost) the same result
+     CH.forEach(c=>c.mins=minsOf(c.x))}
+   }catch(e){if(window.console)console.warn(e)}restS2(base);TO=false}
   SPART=false;
   const conf=a=>{const w=[...(a.ex||[]).slice(0,6)];if(!a.qk)w.push('Quality isn&rsquo;t known for every step, so 50 is assumed there');if(a.cat)w.push(`a catch&rsquo;s Quality is random, so ${CQ} is assumed`);const t=w.length?'Estimated: '+w.join('; '):'Every stat comes from your DigiBank or the catch table';return a.e===0&&a.qk?['Exact inputs','bsc0',t]:a.e<=2?['Mostly exact','bsc1',t]:['Estimate','bsc2',t]};
-  const fmt=v=>Math.round(v).toLocaleString('en-US'),NMS=['HP','MP','Attack','Defense','Speed'],SH=['HP','MP','Atk','Def','Spd'],SI=PIX.length&&PIX.length<5?PIX:[0,1,2,3,4];
+  const fmt=v=>Math.round(v).toLocaleString('en-US'),xpS=v=>{const a=Math.abs(v);return a>=1e6?(Math.round(a/1e5)/10)+'M':a>=1000?Math.round(a/1000)+'k':String(Math.round(a))},NMS=['HP','MP','Attack','Defense','Speed'],SH=['HP','MP','Atk','Def','Spd'],SI=PIX.length&&PIX.length<5?PIX:[0,1,2,3,4];
   let FS=null;try{FS=SS.sum(fs.c,fs.q)}catch(e){}
-  // the choices shown under Best stats: Quick / Balanced / Strong fodder plans, or the one Best stats route
+  // the choices shown under Best stats: Worth it and Max stats fodder plans, or the one Best stats route
   const PLANS=CH.length?CH.map(c=>({pl:c.x.pl,st:c.x.st,F:c.x.F,sc:c.x.sc,info:c.x.info,CL:c.x.CL,mins:c.mins,n:c.n})):best?[{pl:best.pl,st:best.st,F:null,sc:best.sc,n:'Best',CL:CLM,mins:(()=>{try{restS2(best.st);const m=minsOf({pl:best.pl,sc:best.sc,st:best.st,F:new Set(),v:val(best.sc),CL:CLM});restS2(base);return m}catch(e){restS2(base);return null}})()}]:[];
-  // shown first: Balanced; without one, Strong unless it needs many more catches than Quick
-  const DEF=(()=>{if(!CH.length)return 0;const b=PLANS.findIndex(p=>p.n==='Balanced');if(b>=0)return b;const st=PLANS.length-1;return PLANS[st].pl.acq<=12||PLANS.length===1?st:0})();
+  // shown first: Worth it
+  const DEF=0;
   // the line under each Best stats route option: the top one against the fewest-steps route, the others against the top one
   const altTxt=a=>{const t=SMALT[0].c.sc,c=a.c.sc,pc=(x,y)=>Math.round((x/Math.max(1,y)-1)*100),sg=v=>(v>=0?'+':'&minus;')+Math.abs(v);
-   if(a.k==='top')return `${c.dna} DNA &middot; ${c.cat} to get`;
+   if(a.k==='top')return `${c.dna} DNA &middot; ${xpS(c.xp)} EXP &middot; ${c.cat} to get`;
    const st=SI.map(i=>[i,pc(c.st[i],t.st[i])]).filter(x=>x[1]).map(([i,v])=>`${sg(v)}% ${SH[i]}`),dd=c.dna-t.dna,dc=c.cat-t.cat;
-   return [...st,dd?`${sg(dd)} DNA`:'',dc?`${sg(dc)} to get`:''].filter(Boolean).join(' &middot; ')||'about the same'};
-  const bar=(w,txt)=>`<div class="bsm"><div class="bsmt" role="tablist" aria-label="Route"><button type="button" role="tab" class="qbtn${w==='f'?' on':''}" data-sm="f" aria-selected="${w==='f'}">Fewest steps</button>${PLANS.length?`<button type="button" role="tab" class="qbtn${w!=='f'?' on':''}" data-sm="b${w==='f'?DEF:w.slice(1)}" aria-selected="${w!=='f'}">Best stats <span class="bbeta">BETA</span></button>`:''}</div>${w!=='f'&&SMALT?`<div class="bsmch bsmrt" role="group" aria-label="Route"><span class="bcl" style="align-self:center">Routes:</span>${SMALT.map(a=>`<button type="button" class="qbtn${a.k===SMCUR?' on':''}" data-smr="${a.k}" aria-pressed="${a.k===SMCUR}"><b>${a.n}</b> <span class="bcl">${altTxt(a)}</span></button>`).join('')}</div>`:''}${w!=='f'&&PLANS.length>1?`<div class="bsmch" role="group" aria-label="Plan"><span class="bcl" style="align-self:center">Plans:</span>${PLANS.map((p,i)=>`<button type="button" class="qbtn${'b'+i===w?' on':''}" data-sm="b${i}" aria-pressed="${'b'+i===w}"><b>${p.n}</b> <span class="bcl">${(()=>{const d=Math.round(p.sc.st[SI.length===5?2:SI[0]]-fs.st[SI.length===5?2:SI[0]]);return `${d>=0?'+':'&minus;'}${Math.abs(d)} ${SH[SI.length===5?2:SI[0]]} &middot; ${p.pl.acq} to get${p.mins&&p.mins[0]>1?` &middot; Rookies Lv ${p.mins[0]}+`:''}`})()}</span></button>`).join('')}</div>`:''}${txt}</div>`;
+   const dx=c.xp-t.xp;return [...st,dd?`${sg(dd)} DNA`:'',Math.abs(dx)>=1000?`${dx>=0?'+':'&minus;'}${xpS(dx)} EXP`:'',dc?`${sg(dc)} to get`:''].filter(Boolean).join(' &middot; ')||'about the same'};
+  const bar=(w,txt)=>`<div class="bsm"><div class="bsmt" role="tablist" aria-label="Route"><button type="button" role="tab" class="qbtn${w==='f'?' on':''}" data-sm="f" aria-selected="${w==='f'}">Fewest steps</button>${PLANS.length?`<button type="button" role="tab" class="qbtn${w!=='f'?' on':''}" data-sm="b${w==='f'?DEF:w.slice(1)}" aria-selected="${w!=='f'}">Best stats <span class="bbeta">BETA</span></button>`:''}</div>${w!=='f'&&SMALT?`<div class="bsmch bsmrt" role="group" aria-label="Route"><span class="bcl" style="align-self:center">Routes:</span>${SMALT.map(a=>`<button type="button" class="qbtn${a.k===SMCUR?' on':''}" data-smr="${a.k}" aria-pressed="${a.k===SMCUR}"><b>${a.n}</b> <span class="bcl">${altTxt(a)}</span></button>`).join('')}</div>`:''}${w!=='f'&&PLANS.length>1?`<div class="bsmch" role="group" aria-label="Plan"><span class="bcl" style="align-self:center">Plans:</span>${PLANS.map((p,i)=>`<button type="button" class="qbtn${'b'+i===w?' on':''}" data-sm="b${i}" aria-pressed="${'b'+i===w}"><b>${p.n}</b> <span class="bcl">${(()=>{const d=PRIO==='ml'?p.sc.ml-fs.ml:Math.round(p.sc.st[SI.length===5?2:SI[0]]-fs.st[SI.length===5?2:SI[0]]);const dx=p.sc.xp-fs.xp;return `${d>=0?'+':'&minus;'}${Math.abs(d)} ${PRIO==='ml'?'Max level':SH[SI.length===5?2:SI[0]]} &middot; ${dx>=0?'+':'&minus;'}${xpS(dx)} EXP &middot; ${p.pl.acq} to get${p.mins&&p.mins[0]>1?` &middot; Rookies Lv ${p.mins[0]}+`:''}`})()}</span></button>`).join('')}</div>`:''}${txt}</div>`;
   if(!PLANS.length){const cf=conf(fs);
    const TXT=`<div class="bsmc"><b>Best stats</b> <span class="bbeta">BETA</span> <span class="bsmp">${PNM}</span> <span class="bsconf ${cf[1]}" title="${cf[2]}" tabindex="0">${cf[0]}</span><br>${BNEW?'No way to build a new one was found, so this is the fewest-steps route. ':''}The fewest-steps route already ends with the best ${PRIO==='bal'?'overall stats':PNM} I could find${cands.length?` (compared with ${cands.length} other route${cands.length==1?'':'s'})`:''}.${NOCAT&&!cands.length?' Without catches, no other route was found.':''}${FS?` At ${SLV&&SLV<fs.ml?`EL ${SLV} (Max level ${fs.ml})`:`Max level EL ${fs.ml}`} it has about ${NMS.map((n,i)=>`${fmt(FS[i])} ${n}`).join(', ')}.`:''}${fs.ex.length?`<br><small>Estimated from: ${fs.ex.slice(0,6).map(E_).join(', ')}${fs.ex.length>6?' and more':''}.${fs.qk?'':' Quality isn&rsquo;t known for the final Digimon, so Quality 50 is assumed.'}</small>`:(fs.qk?'':`<br><small>Quality isn&rsquo;t known for the final Digimon, so Quality 50 is assumed.</small>`)}</div>`;
    show(PL0);markCLv(CLFM);out.insertAdjacentHTML('afterbegin',bar('f',TXT));return}
@@ -3998,7 +4002,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    const items=p.info.map(it=>{const s0=sl[it.si];if(!s0)return '';const f=s0.fp,fm=M[f]||{},g=growOf(CNAME[P(f)[0]]||P(f)[0])||'BBBBB',gl='Growth '+SI.map(i=>`${SH[i]} ${g[i]}`).join(' &middot; ');
     const cat={},own=[];const w=(x,n)=>{const h=pl.how[x];if(!h)return;if(h.t==='catch'){const k=P(x)[0];cat[k]=(cat[k]||0)+n;return}if(h.t==='have'){own.push(DISP(P(x)[0]));return}if(h.t==='evo')w(h.from,n);else{w(h.a,n);w(h.b,n)}};w(f,1);
     const fl=[...[...new Set(own)].map(n=>`your ${E_(n)}`),...Object.keys(cat).map(k=>`${cat[k]>1?cat[k]+' ':/^[AEIOU]/i.test(DISP(k))?'an ':'a '}${DISP(k)} you catch`)],from=fl.length>1?fl.slice(0,-1).join(', ')+' and '+fl[fl.length-1]:fl.join('');
-    return `<li>For the <b>${DISP(it.kx)}</b> DNA with ${MAINON?'your Main line':'the main line'} (<b>${DISP(P(s0.tr)[0])}</b>): use <span class="dg" data-dg="${DISP(P(f)[0])}"><b>${DISP(P(f)[0])}</b></span> <span class="bsmp">${gl}</span>${from?`, built from ${from}`:''}${it.n?`, with <b>${it.n} fodder round${it.n>1?'s':''}</b>`:''}. ${(()=>{const l=it.hist&&it.hist[it.hist.length-1];return l&&l.kp?`<b>Keep it as ${l.kp}</b>: train it ${fm.L&&+P(f)[2]>fm.L?`to EL ${fm.L}`:'to its Max level'} without digivolving it. `:''})()}${fm.st?`About ${SI.map(i=>`${Math.round(fm.st[i])} ${NM5[i]}`).join(', ')}, Max level ${fm.L} when used.`:''}${it.hist&&it.hist.length>1?`<details class="bfrd"><summary>Round by round</summary><div class="bfrw"><table class="bsmtb bfrt"><thead><tr><th>Round</th><th>Partner</th>${SI.map(i=>`<th>${SH[i]}</th>`).join('')}<th>Max EL</th><th>DP</th><th>To get</th></tr></thead><tbody>${it.hist.map((h,k)=>`<tr><td>${k||'Start'}</td><td>${k?h.lab:'the fodder before any rounds'}</td>${SI.map(i=>`<td>${h.st?h.st[i]:''}</td>`).join('')}<td>${h.L||''}</td><td>${h.dp!=null?h.dp:''}</td><td>${h.acq}</td></tr>`).join('')}</tbody></table></div><p class="bcl">Stats are the fodder&rsquo;s own at its Max level. &ldquo;To get&rdquo; counts every Digimon the whole route needs you to catch or get.</p></details>`:''}</li>`}).join('');
+    return `<li>For the <b>${DISP(it.kx)}</b> DNA with ${MAINON?'your Main line':'the main line'} (<b>${DISP(P(s0.tr)[0])}</b>): use <span class="dg" data-dg="${DISP(P(f)[0])}"><b>${DISP(P(f)[0])}</b></span> <span class="bsmp">${gl}</span>${from?`, built from ${from}`:''}${it.n?`, with <b>${it.n} fodder round${it.n>1?'s':''}</b>`:''}. ${(()=>{const l=it.hist&&it.hist[it.hist.length-1];return l&&l.kp?`<b>Keep it as ${l.kp}</b>: train it ${fm.L&&+P(f)[2]>fm.L?`to EL ${fm.L}`:'to its Max level'} without digivolving it. `:''})()}${fm.st?`About ${SI.map(i=>`${Math.round(fm.st[i])} ${NM5[i]}`).join(', ')}, Max level ${fm.L} when used.`:''}${it.hist&&it.hist.length>1?`<details class="bfrd"><summary>Round by round</summary><div class="bfrw"><table class="bsmtb bfrt"><thead><tr><th>Round</th><th>Partner</th>${SI.map(i=>`<th>${SH[i]}</th>`).join('')}<th>Training</th><th>To get</th></tr></thead><tbody>${it.hist.map((h,k)=>`<tr><td>${k||'Start'}</td><td>${k?h.lab:'the fodder before any rounds'}</td>${SI.map(i=>`<td>${h.fin?h.fin[i]:''}</td>`).join('')}<td>${h.xp!=null?xpS(h.xp)+' EXP':''}</td><td>${h.acq}</td></tr>`).join('')}</tbody></table></div><p class="bcl">Stats are the <b>final ${DISP(P(pl.goal)[0])}</b>&rsquo;s at its Max level after each round, so you can see what a round really adds. Training is the EXP the whole route needs (except the final Digimon); &ldquo;To get&rdquo; counts every Digimon it needs you to catch or get.</p></details>`:''}</li>`}).join('');
    const bv=FPLAN.base,dl=NMS.map((n,i)=>[n,Math.round(p.sc.st[i]-bv.st[i])]).filter(x=>x[1]&&(PIX.includes(NMS.indexOf(x[0]))||PRIO==='bal'||PRIO==='ml'));
    // what holds the result back
    const hold=[];{const s0=sl[0];if(s0){const ft=M[s0.fp],tr=M[s0.tr];if(ft&&tr&&ft.L>=tr.L-1){const tw=(p.info||[]).some(it=>(it.hist||[]).some(h=>/twin|copy/.test(h.lab||'')));hold.push(`${MAINON?'Your Main&rsquo;s line':'The main line'} (Max level ${tr.L}) caps the fodder: the fodder can&rsquo;t go above it in the DNA. A main line with a higher Max level adds more than better fodder.${tw?'':' That&rsquo;s also why the fodder rounds use fresh partners, not twins: fresh partners reach the cap with the fewest catches, and twins can&rsquo;t go past it.'}`)}}
@@ -4006,17 +4010,17 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    // what you get if you can only find lower-level Rookies than this plan asks for
    const RB=stepsOf(0,CLM[0]),need=p.mins&&p.mins[0],WI=need?RB.filter(b=>b<need).map(b=>{const bs=(FPLAN.pts||[]).filter(x=>x.CL[0]===b).sort((a,b2)=>(b2.v-a.v)||(a.pl.acq-b2.pl.acq))[0];return bs?{b,x:bs}:null}).filter(x=>x&&!(val(x.x.sc)>=val(p.sc)-0.005&&x.x.pl.acq<=p.pl.acq)):[];
    const wi=WI.length?`<div class="bcl"><b>Can&rsquo;t find Rookies at Level ${need}+?</b> ${WI.map(({b,x})=>{const d=Math.round(x.sc.st[SI.length===5?2:SI[0]]-fs.st[SI.length===5?2:SI[0]]);return `Level ${b}${(()=>{const n=stepsOf(0,CLM[0]).find(z=>z>b);return n&&n-1>b?'&ndash;'+(n-1):''})()}: ${d>=0?'+':'&minus;'}${Math.abs(d)} ${NMS[SI.length===5?2:SI[0]]} with ${x.pl.acq} to get`}).join(' &middot; ')}.</div>`:'';
-   return `<div class="bfplan"><b>Fodder plan</b> <span class="bbeta">BETA</span>${lvTxt(p)?` <span class="bsmp">Catch ${lvTxt(p)}</span>`:''}<ul>${items}</ul>${wi}${hold.length?`<div class="bcl bhold"><b>What&rsquo;s holding it back:</b> ${hold.join(' ')}</div>`:''}<div class="bcl">${dl.length?`The fodder adds about ${dl.map(([n,v])=>`${v>0?'+':'&minus;'}${Math.abs(v)} ${n}`).join(', ')}${p.sc.ml!==bv.ml?` and ${p.sc.ml>bv.ml?'+':'&minus;'}${Math.abs(p.sc.ml-bv.ml)} Max level`:''} to the final Digimon. `:''}Fodder steps are marked <span class="brole brlf">Fodder</span> below. A <b>twin</b> is a second copy of the fodder built the same way, so both parents have the same DP and similar stats: it keeps far more stats each round than a fresh catch, but needs more catches.${MAINON?' Fodder is never trained above your Main&rsquo;s level in the DNA, so the Main keeps passing on its Quality.':''}</div></div>`};
+   return `<div class="bfplan"><b>Fodder plan</b> <span class="bbeta">BETA</span>${lvTxt(p)?` <span class="bsmp">Catch ${lvTxt(p)}</span>`:''}<ul>${items}</ul>${wi}${hold.length?`<div class="bcl bhold"><b>What&rsquo;s holding it back:</b> ${hold.join(' ')}</div>`:''}<div class="bcl">${dl.length?`The fodder adds about ${dl.map(([n,v])=>`${v>0?'+':'&minus;'}${Math.abs(v)} ${n}`).join(', ')}${p.sc.ml!==bv.ml?` and ${p.sc.ml>bv.ml?'+':'&minus;'}${Math.abs(p.sc.ml-bv.ml)} Max level`:''} to the final Digimon. `:''}Fodder steps are marked <span class="brole brlf">Fodder</span> below. A <b>twin</b> is a second copy of the fodder built the same way, so both parents have the same DP and similar stats: it keeps far more stats each round than a fresh catch, but needs more catches and much more training.${MAINON?' Fodder is never trained above your Main&rsquo;s level in the DNA, so the Main keeps passing on its Quality.':''}</div></div>`};
   const mkTXT=p=>{const b=p.sc,cf=conf(b);let BS=null;try{BS=SS.sum(b.c,b.q)}catch(e){}const F2=FS||fs.st,B2=BS||b.st;
    const dd=(x,y,u)=>{const d=Math.round(y-x);return d?`${d>0?'+':'&minus;'}${Math.abs(d)} ${u}`:''};
    const gain=[SLV?'':dd(fs.ml,b.ml,'Max level'),...NMS.map((n,i)=>dd(F2[i],B2[i],n)),dd(fs.q,b.q,'Quality')].filter(Boolean);
-   const more=[b.dna-fs.dna?`${Math.abs(b.dna-fs.dna)} ${b.dna>fs.dna?'more':'fewer'} DNA`:'',b.evo-fs.evo?`${Math.abs(b.evo-fs.evo)} ${b.evo>fs.evo?'more':'fewer'} level-up${Math.abs(b.evo-fs.evo)==1?'':'s'}`:'',b.cat-fs.cat?`${Math.abs(b.cat-fs.cat)} ${b.cat>fs.cat?'more':'fewer'} to get`:''].filter(Boolean);
+   const more=[b.dna-fs.dna?`${Math.abs(b.dna-fs.dna)} ${b.dna>fs.dna?'more':'fewer'} DNA`:'',b.evo-fs.evo?`${Math.abs(b.evo-fs.evo)} ${b.evo>fs.evo?'more':'fewer'} level-up${Math.abs(b.evo-fs.evo)==1?'':'s'}`:'',b.cat-fs.cat?`${Math.abs(b.cat-fs.cat)} ${b.cat>fs.cat?'more':'fewer'} to get`:'',Math.abs(b.xp-fs.xp)>=1000?`about ${fmt(Math.round(Math.abs(b.xp-fs.xp)/1000)*1000)} ${b.xp>fs.xp?'more':'less'} training EXP`:''].filter(Boolean);
    const row=(n,a,c,hi)=>{const d=Math.round(c-a);return `<tr${hi?' class="bsmhi"':''}><td>${n}</td><td>${typeof a==='number'?fmt(a):a}</td><td>${typeof c==='number'?fmt(c):c}</td><td class="${d>0?'qxup':d<0?'qxdn':''}">${typeof a==='number'&&d?(d>0?'+':'&minus;')+Math.abs(d):''}</td></tr>`};
-   const tbl=`<table class="bsmtb"><thead><tr><th></th><th>Fewest steps</th><th>Best stats</th><th></th></tr></thead><tbody>${row('Max level',fs.ml,b.ml,PRIO==='ml')}${NMS.map((n,i)=>row(n,F2[i],B2[i],PIX.includes(i)&&PRIO!=='bal')).join('')}${row('Quality',fs.q,b.q)}${row('DNA Digivolves',fs.dna,b.dna)}${row('Level-ups',fs.evo,b.evo)}${row('Digimon to get',fs.cat,b.cat)}</tbody></table>`;
+   const tbl=`<table class="bsmtb"><thead><tr><th></th><th>Fewest steps</th><th>Best stats</th><th></th></tr></thead><tbody>${row('Max level',fs.ml,b.ml,PRIO==='ml')}${NMS.map((n,i)=>row(n,F2[i],B2[i],PIX.includes(i)&&PRIO!=='bal')).join('')}${row('Quality',fs.q,b.q)}${row('DNA Digivolves',fs.dna,b.dna)}${row('Level-ups',fs.evo,b.evo)}${row('Training EXP',fmt(fs.xp),fmt(b.xp))}${row('Digimon to get',fs.cat,b.cat)}</tbody></table>`;
    const bn=BNEW?`<div class="bcl bsmn"><b>Build a new one:</b> Digimon you already have on ${DISP(tk)}&rsquo;s line aren&rsquo;t used${val(b)<fv-0.002?`, and <b>the one you can level up now ends stronger</b> than this new build`:''}.</div>`:'';
-   const one=PLANS.length===1&&p.info&&p.info.length?`<div class="bcl bsmn">One plan: plans with more catches added less than 1%, so this is the one worth doing.</div>`:'';
+   const one=PLANS.length===1&&p.info&&p.info.length?`<div class="bcl bsmn">One plan: more fodder rounds would add too little for the extra training, so this is the one worth doing.</div>`:'';
    return `<div class="bsmc">${one}<span class="bsmp">Best means: ${PNM}${SLV?` at Lv ${SLV}`:''}</span> <span class="bsconf ${cf[1]}" title="${cf[2]}" tabindex="0">${cf[0]}</span>${bn}<br>${gain.length?gain.join(', '):'Slightly better stats'}${more.length?` &middot; ${more.join(', ')}`:''}.`+fcard(p)+
-    `<details class="bsmd"><summary>Compare the two routes</summary>${tbl}<p class="bcl">Average stats when the final Digimon reaches its Max level, with every Digimon in the chain trained to its Max level first and digivolving at EL 11, 21 and 31.${b.ex.length?` Estimated from: ${b.ex.slice(0,6).map(E_).join(', ')}${b.ex.length>6?' and more':''}. Add their stats in your DigiBank for exact numbers.`:''}${b.qk?'':' Quality isn&rsquo;t known for every step, so Quality 50 is assumed there.'}${b.cat?` Catches use a fresh catch&rsquo;s stats at their level${lvTxt(p)?` (${lvTxt(p)})`:''}. A catch&rsquo;s Quality is random until you catch it, so Quality ${CQ} is assumed.`:''}</p>${b.cat?`<p class="bcl">Caught what this route asks for? Add them to your DigiBank, then <button type="button" class="qbtn" data-k="smre">Recheck with my DigiBank</button></p>`:''}</details></div>`};
+    `<details class="bsmd"><summary>Compare the two routes</summary>${tbl}<p class="bcl">Average stats when the final Digimon reaches its Max level, with every Digimon in the chain trained to its Max level first (fodder only to the end of its stage&rsquo;s growth) and digivolving at EL 11, 21 and 31. Training EXP counts every Digimon the route trains except the final one: exact up to Lv 34, estimated for Lv 35&ndash;41${b.xu||fs.xu?'. EXP above Lv 41 isn&rsquo;t known yet, so those levels count at the Lv 41 rate here (the real number is higher)':''}.${b.ex.length?` Estimated from: ${b.ex.slice(0,6).map(E_).join(', ')}${b.ex.length>6?' and more':''}. Add their stats in your DigiBank for exact numbers.`:''}${b.qk?'':' Quality isn&rsquo;t known for every step, so Quality 50 is assumed there.'}${b.cat?` Catches use a fresh catch&rsquo;s stats at their level${lvTxt(p)?` (${lvTxt(p)})`:''}. A catch&rsquo;s Quality is random until you catch it, so Quality ${CQ} is assumed.`:''}</p>${b.cat?`<p class="bcl">Caught what this route asks for? Add them to your DigiBank, then <button type="button" class="qbtn" data-k="smre">Recheck with my DigiBank</button></p>`:''}</details></div>`};
   const TXTS=PLANS.map(mkTXT);
   // put the catch level right where players look: the "get" cards and the shopping list
   const markCL=p=>{if(p&&p.mins)markCLv(p.mins)};

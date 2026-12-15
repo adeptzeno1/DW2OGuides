@@ -3855,17 +3855,38 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // Build a new one: leave out Digimon that are already on the target's line (they could just level up into it), so the route makes a fresh, stronger copy
   const BNEW=!!(document.getElementById('bcnew')||{}).checked,LINE=new Set([tk]);if(BNEW){let ch=true;while(ch){ch=false;Object.keys(DEK).forEach(k=>{if(!LINE.has(k)&&(DEK[k]||[]).some(e=>LINE.has(e.k))){LINE.add(k);ch=true}})}PENS.unshift({rk:0,ch:0,weak:0,gr:0,far:1,cm:1})}
   const sdOf=sd=>BNEW?sd.filter(x=>!(x[2]&&x[2].t==='have'&&LINE.has(String(x[0]).split('|')[0]))):sd;
-  if(fs)for(const PX of PENS){if(SAFEHIT||VNOW()>HARD-300)break;restS2(base);PX.g=gcost;let pl=null;
-   for(let it=0;it<6;it++){const cs=NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX).map(x=>[x[0],Math.round(x[1]*PX.cm),x[2]]);const R2=yield* run(sdOf(seeds).concat(cs),{pen:PX,dl:Math.min(HARD,VNOW()+1800)});TO=false;if(!R2.goal){pl=null;break}
+  // one candidate search: PX = its penalties, sx changes the starting Digimon (yours), dl = its time limit
+  // (gs: extra work per growth grade step in the stats you picked, for catches and for yours)
+  // (PX null: a plain Fewest steps search)
+  const tryP=function*(PX,sx,dl){restS2(base);if(PX)PX.g=gcost;let pl=null;
+   for(let it=0;it<6;it++){const cs=NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX).map(x=>[x[0],Math.round(x[1]*(PX?PX.cm:1)+(PX&&PX.gs?PX.gs*gcost(P(x[0])[0]):0)),x[2]]);const R2=yield* run(sx(sdOf(seeds)).concat(cs),PX?{pen:PX,dl:Math.min(HARD,VNOW()+dl)}:{dl:Math.min(HARD,VNOW()+dl)});TO=false;if(!R2.goal){pl=null;break}
     pl=plan(R2);const over=overOf(pl);if(!over.length)break;const rp=repair(pl,true);if(rp){pl=rp;break}if(!grow(over)){pl=null;break}}
-   const sig=pl&&pl.order.join(';');if(pl&&!overOf(pl).length&&(!NOCAT||!pl.acq)&&sig!==PL0.order.join(';')&&!cands.some(c=>c.sig===sig)){try{const pc=capL(pl);cands.push({pl:pc,sig,st:snapS2(),sc:score(pc)})}catch(e){}}}
+   const sig=pl&&pl.order.join(';');if(pl&&!overOf(pl).length&&(!NOCAT||!pl.acq)&&sig!==PL0.order.join(';')&&!cands.some(c=>c.sig===sig)){try{const pc=capL(pl);cands.push({pl:pc,sig,st:snapS2(),sc:score(pc),px:PX})}catch(e){}}};
+  if(fs)for(const PX of PENS){if(SAFEHIT||VNOW()>HARD-300)break;yield* tryP(PX,x=>x,1800)}
   restS2(base);TO=false;
   if(!fs){SPART=false;show(PL0);return}
   const rat=(a,i)=>a.st[i]/Math.max(1,fs.st[i]),bal=a=>[0,1,2,3,4].reduce((t,i)=>t+rat(a,i),0)/5;
   const PSC={bal:a=>bal(a),atk:a=>rat(a,2)+.05*bal(a),as:a=>(rat(a,2)+rat(a,4))/2+.05*bal(a),def:a=>rat(a,3)+.05*bal(a),spd:a=>rat(a,4)+.05*bal(a),hp:a=>(rat(a,0)+rat(a,1))/2+.05*bal(a),ml:a=>a.ml/Math.max(1,fs.ml)+.05*bal(a)}[PRIO];
   // a route's worth: its stats, less a price for the extra training it needs (per 10,000 EXP), so extra work has to earn real gains. valR: stats only (Max stats)
   const LAM=0.001,valR=a=>PSC(a)+a.q/100000-a.dna/1e7,val=a=>valR(a)-LAM*(a.xp-fs.xp)/1e4;
-  let best=null;const fv=val(fs),GAIN=PRIO==='ml'?0.01:0.005,okR=c=>BNEW||(c.v>fv+0.002&&PSC(c.sc)>PSC(fs)+GAIN);cands.forEach(c=>{const v=val(c.sc);if(okR({...c,v})&&(!best||v>best.v))best={...c,v}});
+  const fv=val(fs),GAIN=PRIO==='ml'?0.01:0.005,okR=c=>BNEW||(c.v>fv+0.002&&PSC(c.sc)>PSC(fs)+GAIN);
+  // Best stats' own extra searches. In the searches above your Digimon are free and catches cost more, so a route that
+  // catches a stronger Digimon instead of using one of yours rarely came up. These only add routes; the ranking still picks.
+  // (time left before the 20-second safety stop; these extra searches never use the time the fodder plans need)
+  const LEFT=()=>SAFE-(performance.now()-IDLE),XB=9000;
+  if(!BNEW&&!SAFEHIT&&LEFT()>XB+1000){HARD=Math.max(HARD,VNOW()+4000);
+   const ownS=x=>x[2]&&x[2].t==='have'&&have[x[0]]&&!have[x[0]].mn&&!have[x[0]].mu;
+   // 1) yours cost about as much as catching them, and Digimon with weak growth in the stats you picked count as a bit more work
+   const OWNP={...PENS[0],cm:1,gs:PIX.length?400:0};
+   if(LEFT()>XB+1000)yield* tryP(OWNP,sd=>sd.map(x=>ownS(x)?[x[0],(CW[ST[P(x[0])[0]]]||2500)+OWNP.gs*gcost(P(x[0])[0]),x[2]]:x),1200);
+   // 2) leave out, once each, the Digimon of yours that the best route so far uses (not your Main or a Must use)
+   const top=cands.map(c=>({c,v:val(c.sc)})).sort((a,b)=>b.v-a.v)[0],src=top&&top.v>fv?top.c.pl:PL0;
+   const used=src.order.filter(x=>src.how[x]&&src.how[x].t==='have'&&have[x]&&!have[x].mn&&!have[x].mu);
+   // (first as a plain Fewest steps search without it, then with the best route's stat settings)
+   for(const u of used.slice(0,3)){if(SAFEHIT||VNOW()>HARD-300||LEFT()<XB+1000)break;yield* tryP(null,sd=>sd.filter(x=>x[0]!==u),1200)}
+   for(const u of used.slice(0,3)){if(SAFEHIT||VNOW()>HARD-300||LEFT()<XB+1000)break;yield* tryP(top&&top.c.px||PENS[0],sd=>sd.filter(x=>x[0]!==u),1200)}
+   restS2(base);TO=false}
+  let best=null;cands.forEach(c=>{const v=val(c.sc);if(okR({...c,v})&&(!best||v>best.v))best={...c,v}});
   const SIX=PIX.length&&PIX.length<5?PIX:[0,1,2,3,4];
   // Best stats route options: the top route, a near-equal one with less work, and one with a clearly different stat balance (only when they exist)
   SMALT=null;SMCUR=null;
@@ -3974,8 +3995,16 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const minsOf=x=>{const mins=[];for(let st=0;st<3;st++){const has=x.pl.order.some(s=>x.pl.how[s].t==='catch'&&ST[P(s)[0]]===st);if(!has){mins.push(null);continue}
         let m=x.CL[st];for(const lv of stepsOf(st,x.CL[st])){if(lv>=x.CL[st])break;const CL=x.CL.slice();CL[st]=lv;const r=reband(x,CL);if(r&&r.v>=x.v-0.01){m=lv;break}}mins.push(m)}return mins};
   let FPLAN=null,CH=[],B0=best?{pl:best.pl,st:best.st,sc:best.sc}:{pl:PLB,st:base,sc:fs};
+  // other starting routes for the fodder: once its fodder is planned a weaker route can end stronger than the top one
+  // (e.g. one that uses one of yours, or doesn't). Tried: the runner-up and the fewest-steps route.
+  const bsig=best&&best.pl.order.join(';'),ALTS=[];
+  if(best&&!SMPICK){const ru=cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.sig!==bsig&&okR(c)&&c.v>=best.v-0.08).sort((a,b)=>b.v-a.v)[0];
+   if(ru)ALTS.push({pl:ru.pl,st:ru.st,sc:ru.sc,v:ru.v});if(PLB.order.join(';')!==bsig)ALTS.push({pl:PLB,st:base,sc:fs,v:fv,few:1})}
   if(FDV!=='0'&&!SAFEHIT){HARD=Math.max(HARD,VNOW()+4000);PHASE='extra';
-   try{const top=yield* fodderPlan(B0,val,FMAX);restS2(B0.st);const v0=val(B0.sc);let worth=null,pts=[];
+   try{let top=yield* fodderPlan(B0,val,FMAX);restS2(B0.st);
+    for(const A of ALTS){if(SAFEHIT||VNOW()>HARD-1000||LEFT()<7000)break;HARD=Math.max(HARD,VNOW()+3000);const A0={pl:A.pl,st:A.st,sc:A.sc};let ta=null;try{ta=yield* fodderPlan(A0,val,FMAX)}catch(e){}
+     const vA=ta?val(ta.sc):A.v,vB=top?val(top.sc):val(B0.sc);if(ta&&vA>vB+0.002){B0=A0;top=ta;best=A.few?null:{pl:A.pl,st:A.st,sc:A.sc,v:A.v}}restS2(B0.st)}
+    const v0=val(B0.sc);let worth=null,pts=[];
     if(top){pts=[{...top,v:val(top.sc),CL:CLM}];
      // plans with Rookie catches at lower levels, and the same plans without fodder rounds (fewer catches)
      const RB=stepsOf(0,CLM[0]);RB.forEach(b=>{const CL=[b,CLM[1],CLM[2]];[true,false].forEach(rd=>{if(b===CLM[0]&&rd)return;try{const r=bandPlan(B0,top,CL,rd);if(r)pts.push(r)}catch(e){}})});

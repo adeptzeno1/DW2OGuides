@@ -89,7 +89,9 @@ td.gl{background:rgba(245,170,0,.38)!important}th.gl{background:rgba(245,170,0,.
 .pnv>summary b{font-size:16px}.pnd{font-size:12.5px;color:var(--mut)}.pnt{font-size:11px;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--bd);border-radius:999px;padding:1px 8px;color:var(--mut)}
 .pnv[open]{padding-bottom:10px}.pnv h5{margin:8px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.pnv h5.new{color:rgb(var(--v))}.pnv h5.fix{color:rgb(var(--d))}.pnv h5.chg{color:#d4a72c}
 .pnv ul{margin:0;padding-left:20px}.pnv li{margin:3px 0;font-size:14px}.pnv li ul{margin-top:3px}.pnp{margin:0 0 6px;font-size:14px}
-.pnt2{border-collapse:collapse;font-size:13.5px;min-width:260px}.pnt2 th,.pnt2 td{border:0;border-bottom:1px solid var(--bd);padding:4px 10px;text-align:left;background:transparent!important;position:static}.pnt2 td+td,.pnt2 th+th{text-align:right;font-variant-numeric:tabular-nums}.pnt2 thead th{font-size:12px;color:var(--mut)}.pnt2 tr.sep td{color:var(--mut);font-size:12px;padding-top:10px}
+.pnt2{border-collapse:collapse;font-size:13.5px;min-width:260px;display:block;max-width:100%;overflow-x:auto}
+.pnt2 th,.pnt2 td{white-space:normal}
+@media (max-width:560px){.pnt2 th,.pnt2 td{padding:4px 6px!important}}.pnt2 th,.pnt2 td{border:0;border-bottom:1px solid var(--bd);padding:4px 10px;text-align:left;background:transparent!important;position:static}.pnt2 td+td,.pnt2 th+th{text-align:right;font-variant-numeric:tabular-nums}.pnt2 thead th{font-size:12px;color:var(--mut)}.pnt2 tr.sep td{color:var(--mut);font-size:12px;padding-top:10px}
 .dmg{margin:10px 0}.dmg .dgrid{padding:0}
 .dspw{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:14px;align-items:start}.dspw .wkw{max-width:260px}
 @media (max-width:640px){.dspw{grid-template-columns:1fr}.dspw .wkw{max-width:220px;margin:0 auto}}
@@ -929,14 +931,481 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <div class="wkc" id="wkd"></div>
 <details class="fam" id="wkx" style="margin-top:10px"><summary><b>Full matchup table</b></summary><div class="wrap" style="max-height:none;margin-top:8px"><table id="wkm"></table></div><p class="note">Rows are the attacking element and columns are the target&rsquo;s specialty. Green is x1.2, red is x0.8 and blank is x1.0.</p></details>
 <div class="note"><p>The move lists use damaging moves from the Digimon Moves tab, strongest first. Fighting on a floor of the move&rsquo;s element adds another x1.2. If a Digimon isn&rsquo;t on any list, its specialty hasn&rsquo;t been confirmed yet.</p></div><p class="bcl qsrc">Sources: <a href="https://gopherproxy.meulie.net/tilde.pink/0/~bencollver/gamefaqs/text/ps/digimon-world-2/digimon-world-2-faqs-64683.txt" target="_blank" rel="noopener" data-nolink>MetalKid&rsquo;s Digimon World 2 FAQ</a> (GameFAQs), <a href="https://www.wikimon.net/Digimon_World_2" target="_blank" rel="noopener" data-nolink>Wikimon: Digimon World 2</a>, <a href="https://strategywiki.org/wiki/Digimon_World_2/Terms" target="_blank" rel="noopener" data-nolink>StrategyWiki: Digimon World 2 Terms</a>. The damage formula and the DW2 Online battle rules come from in-game datamining and testing, and the patch notes.</p></div>
-<div id="pn" hidden><div class="pnsw" role="tablist"><button type="button" data-p="N" class="on">Patch Notes</button><button type="button" data-p="T">Tips</button></div><div id="pnN"><div class="how"><b>Patch Notes</b><p>DW2 Online patch notes, newest first. Hotfixes are merged into the update they fixed, so nothing is listed twice.</p></div>
+<div id="pn" hidden><div class="pnsw" role="tablist"><button type="button" data-p="N" class="on">Patch Notes</button><button type="button" data-p="T">Tips</button></div><div id="pnN"><div class="how"><b>Patch Notes</b><p>DW2 Online patch notes, newest first, shortened from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>. Hotfixes are merged into the update they fixed. When a later patch changed something again, the older entry says so in <i>italics</i>, so the newest value is always the one to trust.</p></div>
 <div class="pnl">
-<details class="pnv" open><summary><b>1.2.4</b><span class="pnt">Server, Digimon joining</span></summary>
+<details class="pnv" open><summary><b>2.0.6</b><span class="pnd">Dec 2026</span><span class="pnt">Digimon Trader, EXP past Lv 61, Mastery</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Digimon Trader</b> (Digimon Center, back wall next to Jijimon): one trade a day, the same offer for every tamer. It changes at 00:00 UTC.
+<ul><li>Bring a Digimon of the asked species (any level, quality or origin) and get one a rank higher: a Champion for a Rookie (Lv 11&ndash;20, 40% of days), an Ultimate for a Champion (Lv 21&ndash;30, 45%) or a Mega for an Ultimate (Lv 31&ndash;36, 15%).</li>
+<li>The new Digimon has quality 60&ndash;94 (never Perfect), the stats of a caught Digimon of its level, and its own moves plus one extra move from its wild line. It joins your Digi-Lab and can be sold on the Digimon Exchange until you level it. The same Digimon isn&rsquo;t offered twice within 14 days.</li>
+<li>You can&rsquo;t hand over a Digimon that is in your party, a favourite, in the Yard, listed on the Exchange, in a co-op line, holding Digi-Cores, or your last Digimon.</li>
+<li>Never offered or asked for: Omnimon, Diaboromon, Baihumon, Gallantmon CM, Sakuyamon MM, RustTyrannomon and the Veemon line.</li></ul></li>
+<li><b>Overflow Buffer</b>, the first <b>Unique RAM</b> (1% of Rare RAM drops at item level 36+): when every party Digimon is at its max level, the EXP of a won battle goes to your carried Digimon instead, reduced by the part&rsquo;s roll (most roll 41&ndash;50% reduced, about 30% is very rare) and shared evenly. No carried Digimon gets more than a party Digimon would have. Downside: Carried Digimon &minus;4 (you carry 8). Also Loot, Rare and Material find +8%.
+<ul><li>Unique parts can&rsquo;t be crafted (no tune, reroll, upgrade, remove or Glitched craft) but can be salvaged, locked, put in a loadout and sold. They show in orange; the Market has a Unique filter.</li></ul></li>
+<li><b>Unique Digi-Cores:</b> <b>Chain Reaction</b> (Crimson): Transcendent Sword deals 20% less damage, but if it defeats its target it hits a random foe once more for free (once per action). <b>Pinpoint</b> (Amber): Duo ScissorClaw hits 1 random foe for &times;3 damage and costs 65 MP; that foe still gets its DEF down. One Unique Core per Digimon; off in PvP and co-op.</li></ul>
+<h5 class="chg">EXP</h5><ul>
+<li>Digimon past Lv 61 need 2% more EXP for each level past 61 (before: 65,535 for every level from 62 to 99). Foes past Lv 61 give 4% more EXP for each level past 61 (before: the same EXP from Lv 62 up). Foes above Lv 99 give Lv 99 EXP. Levels up to 61 are unchanged.</li></ul>
+<table class="pnt2"><thead><tr><th>Level</th><th>EXP to level</th><th>Mega foe EXP</th></tr></thead><tbody>
+<tr><td>62</td><td>66,845</td><td>4,323</td></tr><tr><td>70</td><td>77,331</td><td>5,653</td></tr><tr><td>80</td><td>90,439</td><td>7,316</td></tr><tr><td>90</td><td>103,545</td><td>8,978</td></tr><tr><td>98</td><td>114,031</td><td>10,308</td></tr><tr><td>99+</td><td>114,031</td><td>10,475</td></tr>
+<tr class="sep"><td colspan="3">Before: 65,535 per level and 4,157 per Mega foe at every level from 62</td></tr></tbody></table>
+<h5 class="chg">Domain Mastery</h5><ul>
+<li>Mastery nodes no longer make domains harder: every notable and keystone lost its harder line and every keystone lost its minus line. Only <b>Easy Access</b> keeps one, now &ldquo;The Digi-Beetle uses 2x EP&rdquo; (before 3x and 50% more mines).</li>
+<li>Notables go back to their earlier, smaller rewards: Threat Engine 8%, Corrupted Signal 10%, Ascension 15%, Crown Data 15%, Prism 5%, Chip Magnet 10%, Toy Chest 9%, Model Kit 9%, Kindred Call 5%, Mentor 8%, Scrapper 9%, Deep Pockets 8%.</li>
+<li>Nodes you took stay taken; no refund or reset.</li></ul>
+<h5 class="chg">Balance</h5><ul>
+<li><b>Domain bosses:</b> the Boss HP and Enemy HP mods now add together on the boss (+45% and +45% = +90%; before they multiplied to +110%).</li>
+<li><b>Darkweb:</b> enemies outside the boss fight get half the domain&rsquo;s Enemy HP mod; the boss fight still gets all of it.</li>
+<li><b>Extra floors +</b> adds at most 2 floors (T1 2, T2 1). Domain items you already have keep their value.</li>
+<li><b>Tinker boons</b>: the 6 common boons roll about 20% higher at every tier. Existing boons keep their value.</li></ul>
+<table class="pnt2"><thead><tr><th>Boon (T1 / T2 / T3 / T4 / T5)</th><th>Now</th></tr></thead><tbody>
+<tr><td>More EXP +%</td><td>28&ndash;32 / 22&ndash;26 / 18&ndash;21 / 14&ndash;17 / 10&ndash;13</td></tr>
+<tr><td>Reserve EXP %</td><td>14&ndash;18 / 12&ndash;13 / 10&ndash;11 / 7&ndash;9 / 5&ndash;6</td></tr>
+<tr><td>Loot, Rare and Material find +%</td><td>18&ndash;22 / 14&ndash;17 / 11&ndash;13 / 7&ndash;10 / 4&ndash;6</td></tr>
+<tr><td>Free step chance %</td><td>17&ndash;20 / 13&ndash;16 / 10&ndash;12 / 7&ndash;9 / 4&ndash;6</td></tr></tbody></table>
+<h5 class="fix">Changes and fixes</h5><ul>
+<li>Digi-Beetle Workbench: L2 / R2 switch the loadout in the parts list, L3 changes the sort. Ctrl + A and Select no longer tick Unique parts for bulk salvage. The Market sell list shows Unique parts above Rare parts.</li>
+<li>Web client: paste into chat with Ctrl + V, and clicking a chat tab works.</li>
+<li>Panic Wave&rsquo;s Confusion attacks buff no longer wears off before it confuses a foe; it stays until used up.</li>
+<li>An enemy Giga Cannon cast with too little MP now hits with at least 60 Power (before 1).</li></ul></details>
+
+<details class="pnv"><summary><b>2.0.5</b><span class="pnd">Dec 2026</span><span class="pnt">Digi-Beetle station, Giga Cannon, Panic Wave</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Digi-Beetle station:</b> Equipment and Crafting are two tabs of one window (L1 / R1). Crafting has a search box (part name, Rare name or mod), slot filters, and an &ldquo;Always show mod ranges&rdquo; tick box (V or Start).</li>
+<li><b>New craft options</b> on the selected mod: <b>Replace one mod</b> (300 Binary Shards, 25 Circuit Boards, 10 Microprocessors) and <b>Replace all but one</b> (450 / 35 / 15).</li>
+<li><b>Part locks:</b> a locked part can&rsquo;t be salvaged or listed on the Market (L, R3 or right click). <b>Bulk salvage:</b> Select (L3), tick parts, Ctrl + A ticks everything that can be salvaged; equipped, loadout, starting and locked parts can&rsquo;t be ticked.</li>
+<li><b>Unique Digi-Cores:</b> <b>Feedback Loop</b> (Violet): Giga Cannon restores 10% of max MP when it defeats its target. <b>Glass Jaw</b> (Azure): take &times;2 damage this round when using Beast King Fist; the counter returns the doubled hit (no counter if knocked out).</li></ul>
+<h5 class="chg">Giga Cannon</h5><ul>
+<li>All its MP goes into <b>one hit on 1 random foe</b> (before: 60-Power shots at random foes while the MP lasted). Power = 60 for each MP cost spent, so without an MP cost cut Power equals the MP spent. One 300-Power hit does the same as five 60-Power shots on that foe.</li>
+<li>It can now be countered and interrupted, and extra MP is lost if the hit defeats the foe. Per-hit bonuses (poisoned +10, Digi-Core on-hit lines) count once. Crimson Overdrive boosts the whole hit with one charge. A confused Digimon casts it at 1 MP cost only (60 Power).</li>
+<li>Limits: PvP and enemies spend at most 3&times; the cost (180 Power). In endgame zone boss fights your side spends at most 600 MP. Endgame zones: Abyss, Miasma, Sanctum, Trinity, Zwart and Armageddon (not the Infinity Tower). Omnimon Zwart&rsquo;s Mirror copy still fires up to 8 shots.</li></ul>
+<h5 class="chg">Panic Wave (Confusion attacks)</h5><ul>
+<li>The buff is now used up after the action in which it confuses a foe (before: every hit confused, every action, until it wore off).</li>
+<li>A one-foe skill confuses that foe. On several foes each rolls on its own: 50% each on 2 foes, 33% each on 3, so about 1 foe per action. If nobody is confused you keep the buff, and hitting an already confused or immune foe doesn&rsquo;t use it. Same rules for enemies and PvP.</li></ul>
+<h5 class="chg">Blood Knights</h5><ul>
+<li>Teams have 10% more max HP, cast fewer support skills (Hunter and elite teams at most 2 per battle, commanders 3) and only on their strongest attacker, can cast Panic Wave, and often attack your lowest-HP Digimon. Their name no longer shows on the plate or in the battle feed.</li></ul>
+<h5 class="fix">Changes and fixes</h5><ul>
+<li>Digivolver shows &ldquo;MAX&rdquo; on Digimon at their max level. New Digi-Beetle station sounds. Gamepad reaches the Crafting search box.</li>
+<li>Fixed the Crafting list not scrolling with the mouse wheel and holding the D-pad not moving through parts.</li></ul></details>
+
+<details class="pnv"><summary><b>2.0.4</b><span class="pnd">Dec 2026</span><span class="pnt">Rank rewards, Toy Train, digivolve anywhere</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Guard Team rank rewards</b> (rank 2 to 10): every rank up puts Toy Trains and 2 Rare parts in your storage. Toy Trains: 1 at ranks 2&ndash;3, 2 at 4&ndash;5, 3 at 6&ndash;7, 4 at 8&ndash;10.
+<ul><li>The Rare parts are a Battery, Tires, Bug Sweeper or Mine Sweeper at the level of the clear that gave the rank; at ranks 5, 7 and 8 one is a Sweeper for the next hazard level. They can be traded and sold.</li>
+<li>Several ranks at once give each reward. Commissions and the World Boss count. Each rank pays once (no promotion replays), and ranks reached before 2.0.4 give nothing.</li></ul></li>
+<li><b>Toy Train:</b> Gift Level 100 (like a Toy Boat) and works on all Digimon, Megas too. Only from rank rewards; can&rsquo;t be traded, sold or thrown away.</li>
+<li><b>Digivolve from the Digimon window</b>, in the city and in domains: a DIGIVOLVE button appears when the shown Digimon can digivolve (also in the right click menu; Storage Digimon in the city only). Same level and DP rules as the Digivolver. Not during battle; in a domain HP and MP keep their share and a Digimon at 0 HP can&rsquo;t digivolve; in the city it fills HP and MP. In co-op you can digivolve your own Digimon between battles.</li>
+<li>The after-battle toast now lists party Digimon too and is titled READY TO DIGIVOLVE. DNA, Fuse and Combine are still done at the Digivolver.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>A wild party on a Darkweb platform now starts its battle when your Digi-Beetle is on the ramp next to it.</li>
+<li>Clockmon no longer offers the old best-clear-45 job on the Darkweb path (rank 10 needs best clear 50).</li></ul></details>
+
+<details class="pnv"><summary><b>2.0.3</b><span class="pnd">Dec 2026</span><span class="pnt">Gallantmon CM, Escape chance, pilot mods</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Gallantmon CM</b> (Mega, Virus, Fire) comes with the Guilmon Hunt Event (Thu 2026-12-17, 15:00 UTC). WarGrowlmon digivolves into him at 30+ DP; WarGrowlmon now gives Megidramon at 15&ndash;29 DP and Gallantmon below 15.
+<ul><li>Best level-up growth in every stat. In DNA he works the same as Gallantmon, and two Guilmon-line Megas give a WarGrowlmon.</li>
+<li>From the event start he can appear as a <b>wild Mega</b> in domains, as rare as Phoenixmon or Rosemon. He needs 900 Happiness for one heart from level 35, so with the gift cap of 11 he joins with 2 hearts at most.</li>
+<li>During the event, digivolving WarGrowlmon into him gives 250 hunt points (Megidramon 100).</li></ul></li>
+<li><b>Quo Vadis</b> (Gallantmon CM): Fire, one foe, 120 Power, 40 MP. Finisher: double damage on a foe under 15% HP (5% on a boss).</li>
+<li><b>Crimson Overdrive</b> (Gallantmon CM, self, 40 MP, once per battle): his next 3 damaging hits deal 20% more damage (each foe hit counts as one hit) and he takes 20% less damage for 3 rounds. Stacks with stat ups (with Armor Coating 1.8&times; on those hits). Only Gallantmon CM can know it: DNA children don&rsquo;t inherit it and the Skill Teacher doesn&rsquo;t teach it.</li>
+<li><b>Escape chance +%</b>, a new part mod on every part that rolls mods: a failed Run gets a second roll at this chance (all parts add up, max 100%). It doesn&rsquo;t open a Run the game refuses (bosses, Blood Knights, No escape domains, endgame zones). In a Party the leader&rsquo;s parts count. The Run command now shows your chance, e.g. &ldquo;Run 78%&rdquo;.
+<ul><li>On a part: T1 7&ndash;8%, T2 5&ndash;6%, T3 4%, T4 3%, T5 1&ndash;2%. On a pilot: T1 25&ndash;30%, T2 19&ndash;24%, T3 13&ndash;18%, T4 8&ndash;12%, T5 4&ndash;7%.</li></ul></li>
+<li><b>Pilot mods:</b> the Auto Pilot and PowerPilot now roll mods (Escape chance as main mod, also Max HP, Max EP, Damage taken and Bits; Glitched pilots can roll EXP +2&ndash;12%). Only pilots found or crafted after 2.0.3. Radars still roll none.</li></ul>
+<h5 class="chg">Balance</h5><ul>
+<li><b>Royal Saber</b> (Gallantmon) no longer deals double damage to a low-HP foe; Quo Vadis has the Finisher now.</li>
+<li><b>Giga Cannon</b> in endgame zone boss fights: at most 10 shots per action. Omnimon Zwart&rsquo;s Mirror copy fires up to 8. <i>(Replaced in 2.0.5: Giga Cannon is now one hit.)</i></li>
+<li><b>Darkweb drops:</b> a domain item drop inside a Darkweb run turns into a Darkweb item 5% of the time (before 25%). The summit boss still gives one 50% of the time, and runs of level 42+ outside the Darkweb still convert at 25%.</li></ul>
+<h5 class="fix">Changes and fixes</h5><ul>
+<li>Everyone online sees a chat line when someone wins the GAIA&rsquo;s Slots jackpot. The Guard Commission window shows &ldquo;+N&rdquo; run progress on Defeat and Walk tasks.</li>
+<li>Fixed First Strike (Digi-Core trait) not always letting you act first in turn 1, the Darkweb summit losing sync on Android and the web client, and a few Darkweb and event window display bugs.</li></ul></details>
+
+<details class="pnv"><summary><b>2.0.2</b><span class="pnd">Dec 2026</span><span class="pnt">Hacked toys, Darkweb catches, trails</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Hacked toys:</b> Digimon can now join in the Darkweb. Hacked Tank (C) fills 1/3 heart, Hacked Boat (B) 2/3 and Hacked Plane (A) 1 heart on any Digimon, so 3 Hacked Planes give 3 hearts even on rare species.
+<ul><li>Any enemy you beat in a Darkweb run can drop one (more on higher tiers; a Darkweb item&rsquo;s More toys bonus helps). Guardromon&rsquo;s training run drops none.</li>
+<li>They only work on normal enemy parties in a Darkweb run, and normal toys still don&rsquo;t work there. Join chance and join level work as in other domains. Gift limit of 11 per party. Tradeable (Market Gifts tab).</li></ul></li>
+<li><b>Darkweb catches:</b> an Ultimate or Mega that joins in the Darkweb has 20% higher stats than one from any other domain at the same level (never above the full stats of its level). In a normal domain, Ultimates and Megas above level 38 join with cut stats. Rookies and Champions join with full stats everywhere. Quality rolls the same.
+<table class="pnt2"><thead><tr><th>Level (HP / MP / ATK / DEF / SPD)</th><th>Darkweb catch</th><th>Normal catch</th></tr></thead><tbody>
+<tr><td>60</td><td>439 / 426 / 232 / 234 / 96</td><td>366 / 355 / 193 / 195 / 80</td></tr>
+<tr><td>80</td><td>496 / 478 / 274 / 277 / 100</td><td>413 / 399 / 228 / 231 / 83</td></tr>
+<tr><td>99</td><td>520 / 500 / 295 / 298 / 101</td><td>435 / 418 / 246 / 249 / 84</td></tr></tbody></table></li>
+<li><b>Trails:</b> a look behind your tamer (Trail) or Digi-Beetle (Beetle trail). Tower Shop: Data Stream and Ion Exhaust (best floor 150, 500 Tower Shards each).</li></ul>
+<h5 class="chg">Darkweb and balance</h5><ul>
+<li>You can no longer run from Blood Knight battles.</li>
+<li>Darkweb enemies drop Core disks more often (4.5% at level 41 up to 9% at 95, before 3&ndash;6%), with more Overwrite, Append, Upload, Delete and Glitch Byte.</li>
+<li>Append on a Rare Digi-Core costs 6 Microprocessors (before 2).</li></ul>
+<h5 class="fix">Changes and fixes</h5><ul>
+<li>Battle Loot shows the Digi-Cores you found. The Equipment tab groups slots into Card, Tamer and Beetle. The Market Domain tab has an All / Darkweb choice. Faster profile card and auras.</li>
+<li>Fixed socketed Digi-Cores taking ATK, DEF and SPD away after each battle (fixed in 2.0.1, lost stats returned). Fixed Sakuyamon MM joining with only Amethyst Wind (she now joins with Talisman of Light and Amethyst Mandala). Several Darkweb stuck-run and reconnect fixes.</li></ul></details>
+
+<details class="pnv"><summary><b>2.0</b><span class="pnd">Dec 2026</span><span class="pnt">Darkweb, Digi-Cores, Armageddemon, RustTyranomon</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>The Darkweb</b> (Guard Team rank 10, entrance in the Core Zone off the Main Gate): runs from level 42 to 99, a climb over 2&ndash;5 layers of platforms with a summit boss. Tiers Normal, Hard, Harder and Corrupted. Every Darkweb item has a sure bonus of up to +200% (e.g. toys or EXP). Solo or Party (everyone needs rank 10 and the training run). If all your Digimon fall, the run and the item are gone. Full guide: dw2o.cc/darkweb/
+<ul><li>Clear Guardromon&rsquo;s training run first; then Darkweb items drop in your domain runs. Abyss, Trinity and Zwart bosses can drop one; the Trinity boss and Omnimon Zwart always do.</li>
+<li><b>Blood Knight</b> tamers hunt you on the map: beat them for Crimson Tokens and Blood Knight parts.</li>
+<li>Each layer can hold a <b>Core Cache</b> (1 Core disk; every run has 1, sometimes 2). Lucky chest % can give a second disk.</li>
+<li><b>Beast King Fist</b>&rsquo;s counter deals 100% of the damage taken in the Darkweb (150% elsewhere), 75% against Blood Knights.</li></ul></li>
+<li><b>Armageddemon</b>, the final boss (level 75, HP 5,906, ATK 1,204), alone in the <b>Armageddon Domain</b> (level 95, solo). Tinker makes it from 30 <b>Keramon Data</b> (each summit clear: Hard 1, Harder 3, Corrupted 6). He always drops 1 Armageddon Shard, 3 Digi-Cores (2 Rare, 1 Unique or Rare), Core disks, Microprocessors, 3 Glitched domain items, stat chips and materials.</li>
+<li><b>Armageddemon fusion</b> (Digivolver, Fuse tab): Diaboromon Lv 31+ and 1 Armageddon Shard. He is a Virus Mega (Darkness), gets +20 ATK and +20 DEF at once, grows one growth class better than Diaboromon, and from Lv 42 his next 10 level ups grow ATK and DEF like Lv 38&ndash;41. Learns <b>Ultimate Flare</b> (Darkness, all foes, 90 Power, 60 MP).</li>
+<li><b>Digi-Cores:</b> 4 Core slots on every Digimon, opening at level 42, 60, 80 and 99. Cores drop only in the Darkweb; Rare find on your parts raises their rarity. Datamon crafts them at the Core Table with Core disks. <b>Unique Cores</b> change a skill (first 4: Terra Kernel, Multicast, Lone Wolf, Shear Kernel); one per Digimon. Cores don&rsquo;t count in ranked PvP or tournaments. Details: dw2o.cc/cores/</li>
+<li><b>RustTyranomon</b> (Mega, Virus, Machine): M-Tyrannomon digivolves into him at any DP. Wild Mega in domains (rare in parties, common as a boss). Learns <b>Rust Breath</b> (Fire, all foes, 55 Power, 66 MP, lowers every foe&rsquo;s DEF for 4 rounds). Wild Megas can use Rust Breath as their extra skill.</li>
+<li><b>MetalMamemon&rsquo;s shop</b> (Core Zone, Crimson Tokens): one of 13 Blood Knight Digi-Beetle skins each week (400, changes Monday 00:00 UTC), the Core disks Patch and Upload (4 each), and the Beetle auras Data Orbit and Crimson Haze (200).</li>
+<li><b>Profile card</b> rework with a Stats tab (domain, loot, Tower, Darkweb numbers), Core slots on party Digimon, new Background and Frame slots, 8 Tower Shop looks and 56 story-character profile pictures (one every 5 Tamer Lv).</li>
+<li><b>Guilmon Hunt Event</b> (2026-12-17 to 12-22, 15:00 UTC): rewards now come from your own points (5: title + picture, 250: title + picture, 800: Guilmon Banner, 1,000: Hazard Ember aura, 2,000: Royal Aegis aura); the 300,000 goal no longer locks the board. New looks for Hazard Ember and Royal Aegis.</li></ul>
+<h5 class="chg">Balance</h5><ul>
+<li>Against the big endgame bosses (Abyss, Miasma, Sanctum, Trinity and Zwart bosses), <b>Horn Buster</b> and <b>MP Destroyer</b> now cut the boss&rsquo;s next hit by 50% (before 70%), <b>Electro-Shocker</b> and <b>Life Shield</b> by 20% (before 40%). Every other enemy still takes the full cut.</li>
+<li>Domain enemies above level 50 have more Speed, growing with level (Mega enemy at 70: 127, before 118; at 99: 201, before 151). Levels 100&ndash;104 get less, 105+ unchanged. Digimon you catch keep their old Speed.</li></ul>
+<h5 class="fix">Changes and fixes</h5><ul>
+<li>Chat links keep their card open on click or tap; clicking the card shows value ranges. Domain Connector search by level (20, Lv. 20 or L20).</li>
+<li>Broken Digi-Beetle parts are now repaired when you leave a domain, on every loadout.</li></ul></details>
+
+<details class="pnv"><summary><b>1.6.6</b><span class="pnd">Dec 2026</span><span class="pnt">Guilmon Hunt, Guilmon line, Beetle loadouts</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Guilmon Hunt Event</b> (Thu 2026-12-17 to Tue 2026-12-22, 15:00 UTC; Events window, N): the server hunts for 300,000 points. While it runs, a lone level 1 Guilmon waits on one floor of every domain run (never the Infinity Tower).
+<ul><li>Points: recruit a Guilmon 1 (Perfect 25), DNA child that is a Guilmon 1, digivolve into Growlmon 5, WarGrowlmon 25, Gallantmon 50, a WarGrowlmon into Megidramon 100. Wild Growlmon, WarGrowlmon and Gallantmon give no recruit points; DNA children only count for a stage above both parents. (2.0.3 adds Gallantmon CM: 250.)</li>
+<li>Toy Planes at 250 and 500 own points; title Digital Hazard for digivolving a WarGrowlmon into Megidramon. Prank Boxes work on a Guilmon-led party, and Gold Hawk and Blue Falcon tamers can buy them for 500 bits during the event.</li>
+<li><i>The board-lock and best-250 / 100 / 25 rewards from this patch were replaced in 2.0: rewards now come from your own points.</i></li></ul></li>
+<li><b>The Guilmon line</b> (all Virus) opens with the event and stays: Guilmon (Rookie, Fire) &rarr; Growlmon (Champion, Fire) &rarr; WarGrowlmon (Ultimate, Machine) &rarr; Gallantmon (Mega, Fire) at DP 0&ndash;14, or Megidramon at DP 15+ <i>(15&ndash;29 since 2.0.3; 30+ gives Gallantmon CM)</i>. All four can appear wild.
+<ul><li>DNA of two Guilmon-line Digimon gives the line one stage below the lower parent: Growlmon with Growlmon, WarGrowlmon or Gallantmon &rarr; Guilmon; WarGrowlmon with WarGrowlmon or Gallantmon &rarr; Growlmon; two Gallantmon &rarr; WarGrowlmon. Megidramon isn&rsquo;t part of this rule.</li>
+<li>DNA that gives Goburimon gives Guilmon at child DP 5+, D-Tyrannomon gives Growlmon at 10+, SkullGreymon gives WarGrowlmon at 15+.</li>
+<li>Own skills: Rock Breaker (Guilmon, one foe, 40 Power, 8 MP, None), Plasma Blade (Growlmon, one foe, 65, 16 MP, Nature), Radiation Blade (WarGrowlmon, all foes, 55, 32 MP, Machine), Royal Saber (Gallantmon, one foe, 120, 40 MP, None). <i>Royal Saber&rsquo;s low-HP Finisher was removed in 2.0.3.</i></li></ul></li>
+<li><b>3 Digi-Beetle loadouts</b>: switch in the station or the Domain Connector (1 / 2 / 3, L2 / R2), in the city only. A part can be in several loadouts; a part in any loadout can&rsquo;t be listed or salvaged. A switch is refused if you carry more Digimon than the new loadout holds. Skin and name are shared.</li>
+<li><b>Christmas Main Gate</b> (1 Dec to 6 Jan, by your device date) and <b>the Yard</b> on the city map (kept by Centarumon; features not open yet).</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>PvP:</b> Full HP Cure and Full Recovery can&rsquo;t be used in PvP battles.</li>
+<li>M-Garurumon walkers chase your Digi-Beetle. Big models (Gundramon, Megidramon) take much less CPU. Events send chat lines 15 and 1 minute before they start.</li>
+<li>Amethyst Mandala&rsquo;s ward doesn&rsquo;t block Rot: Rot is only cleared when it&rsquo;s cast. Guard clears Rot at the end of the round.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>DNA-made Digimon now get the event title when they digivolve into the event Digimon (Renamon Hunt titles were given out). Fixed sounds repeating in the hub, pet naming keys, and web client freezes.</li></ul></details>
+
+<details class="pnv"><summary><b>1.6.4</b><span class="pnd">Dec 2026</span><span class="pnt">Web client, 22 part mods, no mod caps</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Web client</b> at dw2o.cc/play (Chrome, Edge, Firefox, Safari) on PCs, Macs, phones and tablets, same account and server. The first start downloads about 440 MB once. On iPhone / iPad: Safari &gt; Share &gt; Add to Home Screen. The installed game is still the fastest.</li>
+<li><b>22 new Digi-Beetle part mods</b>; every part that rolls mods now has 8&ndash;11 possible mods (before 4 or 5). New: Bits, EXP, Stat chip find, Toy find, duplicate toy / stat chip / material drops, Lucky chest, Coloured chest odds, Chest bits, Fragment find, Domain level up chance, Threat rewards, Domain item find, Part rarity, Domain item rarity, Glitched duplicate, Gift keeper, Gift accept, Twin Roll, Self repair and Floor heal. Gift join chance now also rolls on Hand and Arm parts. Cannon damage no longer rolls on Z / R Cannons. Only parts found or crafted after this update get the new mods.</li></ul>
+<table class="pnt2"><thead><tr><th>Mod (T1 / T2 / T3 / T4 / T5)</th><th>Parts</th><th>Values</th></tr></thead><tbody>
+<tr><td>Bits +%</td><td>Body, Battery, Shooter Gun, Z Cannon</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>EXP +%</td><td>Body, Engine, RAM, R Cannon</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Stat chip find +%</td><td>Arm, Z Cannon</td><td>12&ndash;15 / 9&ndash;11 / 6&ndash;8 / 4&ndash;5 / 2&ndash;3</td></tr>
+<tr><td>Toy find +%</td><td>RAM, Shooter Gun, R Cannon</td><td>12&ndash;15 / 9&ndash;11 / 6&ndash;8 / 4&ndash;5 / 2&ndash;3</td></tr>
+<tr><td>Duplicate toy drops %</td><td>Arm, Bug Sweeper</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Duplicate stat chip drops %</td><td>Hand, Bug Sweeper, R Cannon</td><td>6&ndash;8 / 5 / 4 / 3 / 2</td></tr>
+<tr><td>Duplicate material drops %</td><td>Tool box, Bug Sweeper</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Lucky chest %</td><td>Battery, Tool box, Tires, Hand</td><td>6&ndash;8 / 5 / 4 / 3 / 2</td></tr>
+<tr><td>Coloured chest odds +%</td><td>Hand, Tool box, Battery</td><td>25&ndash;30 / 19&ndash;24 / 13&ndash;18 / 8&ndash;12 / 4&ndash;7</td></tr>
+<tr><td>Chest bits +%</td><td>Hand, Tires</td><td>15&ndash;20 / 11&ndash;14 / 8&ndash;10 / 5&ndash;7 / 2&ndash;4</td></tr>
+<tr><td>Fragment find +%</td><td>Z Cannon, Bug Sweeper</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Domain level up chance %</td><td>Tool box, Arm, R Cannon</td><td>10&ndash;12 / 8&ndash;9 / 6&ndash;7 / 4&ndash;5 / 2&ndash;3</td></tr>
+<tr><td>Threat rewards +%</td><td>Body, Engine, Mine Sweeper, Z Cannon</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Domain item find +%</td><td>Body, Z Cannon, Mine Sweeper</td><td>6&ndash;8 / 5 / 4 / 3 / 2</td></tr>
+<tr><td>Part rarity +%</td><td>Z Cannon, Mine Sweeper, Bug Sweeper</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Domain item rarity +%</td><td>Hand, R Cannon</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Glitched duplicate %</td><td>Mine Sweeper, Body</td><td>4&ndash;5 / 3 / 2 / 2 / 1</td></tr>
+<tr><td>Gift keeper / Gift accept chance %</td><td>RAM, Shooter Gun</td><td>8&ndash;10 / 6&ndash;7 / 4&ndash;5 / 3 / 2</td></tr>
+<tr><td>Twin Roll chance %</td><td>RAM, Shooter Gun</td><td>5 / 4 / 3 / 2 / 1</td></tr>
+<tr><td>Self repair chance %</td><td>Engine, Battery, Tool box, Tires, Mine Sweeper</td><td>13&ndash;15 / 10&ndash;12 / 7&ndash;9 / 4&ndash;6 / 2&ndash;3</td></tr>
+<tr><td>Floor heal %</td><td>Body, Engine, Battery, Tires</td><td>5 / 4 / 3 / 2 / 1</td></tr></tbody></table>
+<h5 class="chg">Balance</h5><ul>
+<li><b>Part mods have no cap</b>: the total of all equipped parts counts in full (before e.g. Loot / Material / Rare find 75%, Reserve EXP 15%, Damage taken 50%, Free step 40%, Break resist 75%, Glitched domain chance 5%). Damage taken and Damage floor harm stop at 100%.</li>
+<li>Reserve EXP from parts and the Reserve EXP domain mod no longer share a 30% cap. Event bonuses to EXP, bits, Loot, Material and Rare find add on top with no cap.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Fixed the Domain Connector asking again and again to open some domain items, duplicate Market mod filters, and Bug Zapper shots not counting for Bug Free.</li></ul></details>
+
+<details class="pnv"><summary><b>1.6.3</b><span class="pnd">Dec 2026</span><span class="pnt">Megidramon, Core Zone</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Megidramon</b> (Mega, Virus, Darkness): Megadramon digivolves into Megidramon at DP 10+ and into Machinedramon at DP 0&ndash;9 (before it had no Mega). Wild in domains.</li>
+<li><b>Megiddo Flame</b> (Megidramon): Fire, all foes, 95 Power, 90 MP. Foes weak to Fire (Nature) take 25% more, on top of the usual Fire bonus; the feed shows &ldquo;Scorched&rdquo;.</li>
+<li><b>Core Zone</b> behind the Main Gate&rsquo;s left door (Datamon, Clockmon, MetalMamemon, Guardromon), built for Digi-Cores (added in 2.0).</li>
+<li>Setting <b>Foil looks off</b> (F1 &gt; Display) for slow devices. The radar look is saved to your account. Kyubimon is 15% bigger.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Party healing items in co-op no longer get used up without healing. Early Bird (pet line) no longer misses its daily find. A tool box with the best Bag slots roll (+10) now gives 30 bag slots (before 28). Hand level +1 now shows the right Disarm chests level.</li></ul></details>
+
+<details class="pnv"><summary><b>1.6.1</b><span class="pnd">Dec 2026</span><span class="pnt">Endgame boss bits, Zwart Mirror</span></summary>
+<h5 class="chg">Balance</h5><ul>
+<li><b>Endgame domain bosses pay fixed bits</b> (Threat, mods and Mastery don&rsquo;t change it): Miasma 10,000, Sanctum 25,000, Abyss 25,000, Trinity 50,000, Zwart 50,000.</li>
+<li><b>Omnimon Zwart&rsquo;s Mirror</b> copies the move of a random player Digimon from the previous round (before: the last move of the round).</li>
+<li>Death Wish (achievement) needs a cleared domain of Threat 25+ (before 35).</li></ul>
+<h5 class="fix">Changes and fixes</h5><ul>
+<li>Jijimon&rsquo;s nursery naming and menu fixes. Wild Digimon now use the newer lines&rsquo; skills as extra skills (e.g. Darkness Wave, Der Blitz, Fox Tail Inferno, Talisman). Achievements All Rare, Named, First Craft and Master Crafter can now be earned. Market &ldquo;Sending...&rdquo; now times out after 20 seconds.</li></ul></details>
+
+<details class="pnv"><summary><b>1.6.0</b><span class="pnd">Dec 2026</span><span class="pnt">Gundramon, promotion replays</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Gundramon</b> (Mega, Virus, Machine): Gigadramon digivolves into him at any DP. Wild in domains (20% less common than other Virus Megas) and can lead a boss party.</li>
+<li><b>Der Blitz</b> (Gundramon): Machine, one foe, 90 Power, 30 MP; 30% more damage when the target&rsquo;s Defense is raised (more raises still 30%; Guard doesn&rsquo;t count).</li>
+<li><b>Promotion replays</b>: replay cleared promotion missions at your Guard Team leader for 100% battle EXP (first try 50%). EXP only: no loot, bits, Merit, best clear level, Commissions, achievements, events or Mastery. Solo, free, as often as you want. Missions: Pro Modem 18, Expert Web 25, Elite Laser 31, Commander Giga 38, Chief Mega 44, Master ROM 50.</li>
+<li><b>Streamer mode</b> (F1 &gt; Sound): only the original music in the Tamer&rsquo;s Club.</li>
+<li>Run is greyed out during boss fights (escaping a boss always failed).</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.12</b><span class="pnd">Nov 2026</span><span class="pnt">Cleared runs saved again</span></summary>
+<h5 class="fix">Fixes</h5><ul>
+<li>Since the Chicken Run Event started, many cleared runs weren&rsquo;t saved (no Merit, Commission progress, Mastery points, best clear level or Pet Find; Digimon, items, bits and loot were kept). Fixed from now on; past runs stay as they were.</li>
+<li>Fixed the Domain Connector doing nothing after a cleared run, getting stuck after login, and custom looks showing as base looks in full rooms (1.5.11).</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.10</b><span class="pnd">Nov 2026</span><span class="pnt">Radar window</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Radar window</b> (H, the Esc menu, the menu wheel or Settings &gt; Display): pick the radar style (Classic, Dark, Floor or Own), plate colour and opacity, walked / not walked colours, mark colours (You, Enemies, Chests, Mines, Exit), blink on or off, trap tile look (Normal, Bright, Outline) and mine glow. Free, applies at once. The radar is back to the Classic blue and green by default.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Tamers with a custom look no longer show without a head or body, invisible, or with wrong textures in full rooms.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.9</b><span class="pnd">Nov 2026</span><span class="pnt">Tamer customization</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Tamer editor</b> at the Look Change NPC (Tamer&rsquo;s Club): pick a body and mix head, torso, arms, legs and feet from all 35 looks, 24 free colours each for hair, skin, top, bottom and shoes, height &minus;5% to +5% and head size &minus;10% to +10%. A body or part change costs 3,000 bits (before 5,000); colours or shape only cost 500.</li>
+<li>Element grounds in battle show their own colour again (skill power on element tiles was always right).</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.8</b><span class="pnd">Nov 2026</span><span class="pnt">Tamer&rsquo;s Club, domain looks, DP DNA</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Tamer&rsquo;s Club</b> becomes a night club with shared DJ music for everyone in the room (Settings &gt; Display &gt; Room mood to turn the look off).</li>
+<li><b>New domain looks</b> from level 11: each level range has 4&ndash;6 looks and every floor after the first rolls one. Battle grounds follow the floor; element tiles tint it (fire red, water blue, darkness violet, machine grey, nature green). Art from the DW2 Alternative project.</li>
+<li><b>DNA by DP:</b> a DNA child has the higher parent&rsquo;s DP + 1. DNA that gives Devimon gives BlackGatomon at child DP 10+, and Myotismon gives LadyDevimon at 15+. From the Renamon Hunt: Gabumon gives Renamon at 5+, Wizardmon gives Kyubimon at 10+, Piximon gives Taomon at 15+.</li>
+<li><b>Renamon Hunt</b> points: recruit a Renamon 1 (Perfect 25), DNA child Renamon 1, Kyubimon 5, Taomon 25, Sakuyamon 50, Sakuyamon MM 100. DNA children only earn points for stages above both parents.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li>A successful escape takes about 0.75 seconds (before about 2).</li>
+<li>Guard Team promotion missions give 50% less battle EXP (after every other bonus). <i>Replays added in 1.6.0 give 100%.</i></li>
+<li>Teal chests give a Binary Shard, Circuit Board or Microprocessor, 1 in 3 each, at every domain level (before mostly Binary Shards).</li>
+<li>New looks for Diamond Storm and softer Amethyst Wind pillars. Several baby pets are bigger in the city.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.7</b><span class="pnd">Nov 2026</span><span class="pnt">Renamon line skills, co-op EXP, join chance</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Talisman of Light</b> (Taomon): one foe, 75 Power, 20 MP. A hit removes one raised stat of the foe (DEF first, then ATK, then SPD). It doesn&rsquo;t remove Invincibility, Invisibility, Hung On Death or element rays, and an Amethyst Mandala ward blocks it.</li>
+<li><b>Amethyst Wind</b> (Sakuyamon): all foes, 85 Power, 70 MP, no extra effect.</li>
+<li><b>Amethyst Mandala</b> (Sakuyamon MM, all allies, 100 MP): cures Poison, Paralysis, Confusion, Seal and Rot (the only skill that clears Rot), gives lowered ATK, DEF and SPD back, then wards each ally. The ward blocks the next status or stat-down (and Talisman of Light), lasts 3 rounds (2 in PvP), and damage still goes through.</li>
+<li><b>Renamon line DNA</b> (all Data): two of the line give the line one stage below the lower parent (Kyubimon with Kyubimon or higher &rarr; Renamon, Taomon with Taomon or higher &rarr; Kyubimon, two Megas &rarr; Taomon).</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Co-op EXP:</b> a Digimon gets full EXP only if the highest Digimon in the battle line (any tamer) is at most 5 levels above it; each level more takes 10% off, down to 20%. It gets the lower of this and the enemy-level cut. Solo is unchanged.</li>
+<li><b>Join chance:</b> wild Digimon up to 10 levels above your best Digimon in the battle are no longer harder to recruit, and join chance counts from the level the Digimon would join at, not its wild level.</li>
+<li>Guard Commissions ask for domain level 50 at most (before up to 105). World Boss 50% and 25% chests now give 1 chip, 2 Circuit Boards and 15 Merit. Pet Finds no longer find Anti-Dote, AntiFreeze or Anti-Mixup. Won Tower floors give your pet EXP.</li>
+<li>Tournament matches with no result replay with a shorter ready window.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>DNA of H-Kabuterimon with a Data Mega now gives a Data Digimon: MegaSeadramon with Rosemon or Gryphonmon, MetalMamemon with P-Mamemon, SaberLeomon, Baihumon or M-Garurumon (before M-Kabuterimon).</li>
+<li>Many pet, recruit-page, tournament and World Boss chest fixes; pets now work on a gamepad.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.6</b><span class="pnd">Nov 2026</span><span class="pnt">Charged boss attacks</span></summary>
+<h5 class="chg">Balance</h5><ul>
+<li>Charged boss attacks in the Abyss, Miasma, Sanctum, Trinity and Zwart Domains now hit through Invincibility, Hung On Death and Kongou. Guard still halves them.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.5</b><span class="pnd">Nov 2026</span><span class="pnt">Darkness line DNA, co-op fix</span></summary>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Darkness line DNA</b> (BlackGatomon, LadyDevimon, Beelzemon, BeelStarmon): two Champions give Gazimon, a lower parent that is an Ultimate gives BlackGatomon, two Megas give LadyDevimon. With a Digimon outside the line nothing changes.</li>
+<li>Amethyst Mandala costs 100 MP (before 48). Darkside Attack&rsquo;s no-heal also stops the Data leech of Infinity Tower Guardians for that round.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Co-op runs no longer end after a won battle (&ldquo;game restarted&rdquo;). Endgame and Tower arenas show their looks again on the GPU renderer. Each charging Trinity boss gets its own warning row.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.4</b><span class="pnd">Nov 2026</span><span class="pnt">Pets, Chicken Run, Renamon Hunt</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Chicken Run Event</b> (30 Nov to 4 Dec): help Jijimon by winning a domain battle with a Birdramon, Saberdramon or Kokatorimon in the enemy party (level 11&ndash;30 domains) and bring the egg back for an Event Digi-Egg, 3 Pet Food and a Birdramon profile picture. One per account; still possible after the event.</li>
+<li><b>Pets</b> (Jijimon&rsquo;s Pet Nursery, Digimon Center): a Digi-Egg hatches into one of 31 baby Digimon (equal chances) that follows you in the city and never digivolves. Pets never fight or change battles, EXP or stats; they only find things.
+<ul><li>Feed it (Pet Food from Jijimon), pet it and play with it every day to grow the bond. It never runs away or dies. It gains levels from care and your won domain battles, with no cap, and hatches with its own quality (Perfect pets shine).</li>
+<li><b>Pet Find:</b> after a cleared domain run (never the Tower, PvP or a failed run) your pet may bring one extra find of its kind. Items: Botamon, Koromon, Jyarimon, Gigimon, Chibomon, DemiVeemon. Bits: Punimon, Tsunomon, Zerimon, Gummymon, Conomon, Kokomon. Materials: Yuramon, Tanemon, Pabumon, Motimon. Stat chips: Kuramon, Tsumemon, Pichimon, Bukamon, Pagumon. Toys: Poyomon, Tokomon, Pusurimon, Pusumon, Yokomon. Rare items: YukimiBotamon, Nyaromon, Dodomon, Dorimon, Wanyamon.</li>
+<li>Each pet has 2 rolled lines (T3 to T1; quality raises them up to double for a Perfect pet), and rare Golden pets a Jackpot line: Shiny Nose (5 / 10 / 15% loot chance), Big Mouth and Lucky Paw (2.5 / 5 / 7.5%), Piggy Bank (10 / 20 / 30% bits), Hoarder, Treasure Snout, Chip Muncher and Toy Box (12.5 / 25 / 37.5%), Early Bird (the first 1 / 2 / 3 cleared runs each day always find), Jackpot (2% chance to find a full floor chest).</li></ul></li>
+<li><b>Renamon Hunt Event</b> (4 to 8 Dec): Renamon &rarr; Kyubimon &rarr; Taomon &rarr; Sakuyamon, or Sakuyamon MM from a Taomon with 20+ DP. All can appear wild afterwards, Sakuyamon MM rarely. Digivolving into Sakuyamon MM during the event gave the title Moon Shrine Keeper.</li>
+<li>Prank Boxes work on a party led by the Digimon of the running hunt.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li>Main hub channels hold 30 tamers (before 50); Tamer&rsquo;s Club channels 100.</li>
+<li>Chaos Shards and Crimson Tokens can&rsquo;t be sold to the lobby vendor.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.3</b><span class="pnd">Nov 2026</span><span class="pnt">Performance, Copy stats</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Performance:</b> far less CPU and GPU work per picture (e.g. a battle with Nova Blast went from 4.35 to 0.13 ms), so phones, laptops and Steam Deck run steadier and cooler. Game speed is unchanged.</li>
+<li>Settings &gt; Display: <b>Frame rate</b> (Monitor, 60, 120, 144, Unlimited) and <b>Anti-aliasing</b> (Off, 2x, 4x; GPU renderer only). New PC installs pick their Resolution scale at the first start.</li>
+<li><b>Copy stats</b> and <b>Copy all</b> in a Digimon&rsquo;s right click menu (Digimon window, U): your Digimon as text (name, species, stage, type, level, max level, DP, HP, MP, ATK, DEF, SPD, quality, EXP, chips, parents and skills), e.g. to import into the DigiBank on this site. Exchange listings aren&rsquo;t included.</li>
+<li>Each city room has its own channels of up to 50 tamers, and you join the one with the most Party members and friends.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>A tamer who leaves during a co-op battle no longer ends it for everyone (their Digimon Guard; the run ends after that battle). Several co-op pick and achievement fixes.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.2</b><span class="pnd">Nov 2026</span><span class="pnt">Co-op fixes, Data Drop bets</span></summary>
+<h5 class="chg">Changes</h5><ul>
+<li>In co-op battles only the leader&rsquo;s Digi-Beetle has the cannon; results go on by themselves after 5 seconds and the skill learn window closes after 10.</li>
+<li>Data Drop balls can be 10, 100 or 1,000 bits (biggest drop 100,000 bits). Still pays back 95% over time.</li>
+<li>Chat on the co-op pick screen (T).</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Co-op runs no longer end in the first round, enemy parties no longer battle twice, and past leaders can join later runs.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.1</b><span class="pnd">Nov 2026</span><span class="pnt">Co-op domain runs, Data Drop</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Co-op domain runs</b> for a Party of 2 or 3 tamers: one Digi-Beetle, one line of 3 Digimon (3 tamers pick 1 each; with 2 the leader picks 2), and each tamer commands their own Digimon.
+<ul><li>Invite by clicking a tamer or from the Friends window. The leader opens a domain (only their item is used), everyone clicks Ready within 30 seconds, picks within 60, and the leader sets the order and locks the line. Not for Ironman tamers, the Infinity Tower or promotion missions.</li>
+<li>The leader drives and the run uses the leader&rsquo;s Digi-Beetle, domain mods and Mastery (other tamers&rsquo; Mastery does nothing). In battle all tamers pick at once (30-second clock; no pick = Guard). Only the leader can Run. Items come from your own bag and can be used on any line Digimon.</li>
+<li><b>Loot:</b> every tamer rolls their own battle drops and boss clear chest and gets full bits; floor chests, recruits, Chaos Shards, Crimson Tokens and endgame boss loot go to the leader. Everyone gets the domain clear (Mastery point, Merit).</li>
+<li><b>EXP:</b> full when the enemies are at most 5 levels above your Digimon, then 10% less per level down to 20%. <i>Since 1.5.7 the highest Digimon in the line counts too.</i></li>
+<li>When one tamer leaves, the run ends for everyone (a tamer who lost the connection keeps half of each stack). No way back in after a disconnect.</li></ul></li>
+<li><b>Data Drop</b>: GAIA&rsquo;s plinko cabinet in the Tamer&rsquo;s Club (bits only). Pick a risk (Low, Mid, High) and 1&ndash;100 balls; pays back 95% over time, no jackpot.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Vulcan&rsquo;s Hammer</b> 55 Power (before 45). <b>Darkness Wave</b> costs 30 MP (before 40) and deals more damage to foes with more ATK than your Digimon.</li>
+<li>The Infinity Tower shows Next floor / Return after every floor boss. Ironman tamers can&rsquo;t bet in the Digi Derby, and their Slots jackpot pays a fixed 500&times; the bet per line.</li></ul></details>
+
+<details class="pnv"><summary><b>1.5.0</b><span class="pnd">Nov 2026</span><span class="pnt">Omnimon Zwart, more fragments</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Omnimon Zwart</b>, an endgame boss (level 70, HP 3,934, ATK 915), alone at the end of the <b>Zwart Domain</b> (level 70). Tinker joins 10 <b>Zwart Shards</b> into one; every wild Omnimon you beat (Vaccine Megas in level 31+ domains) has a 1 in 10 chance to drop a Shard. He always drops 1 Zwart Blade, 3 Microprocessors, 3 Glitched domain items, 1&ndash;4 Rare domain items, stat chips, materials and HPDriver-3s. Shards and Blades are tradeable.</li>
+<li><b>Omnimon Zwart fusion</b> (Digivolver, Fuse tab): Omnimon Lv 31+ and 1 Zwart Blade. Vaccine Mega; +40 HP, +40 MP, +10 ATK and +10 DEF at once; grows one growth class better than Omnimon. The class only matters up to Lv 41, so fuse at Lv 31.</li></ul>
+<h5 class="chg">Balance</h5><ul>
+<li><b>Miasma fragments</b> (Rot, Plague, Venom) drop from 4% of domain boss wins at level 10+ (before 2%); <b>Sanctum fragments</b> (Light, Faith, Heaven) from 3% at level 15+ (before 2%). Tinker joins one of each into the domain. Abyss fragments unchanged.</li>
+<li>Jijimon is now in the Digimon Center.</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.8</b><span class="pnd">Nov 2026</span><span class="pnt">Chaos fuse at Lv 31</span></summary>
+<h5 class="chg">Chaos Digimon</h5><ul>
+<li>Chaos fusions (C-WarGreymon, C-Pierrotmon, C-Seadramon, Chaosdramon) need Lv 31 (before 36). Items unchanged: 5 Chaos Shards per Chaos Mega, 2 Chaos Cannon Muzzles for Chaosdramon.</li>
+<li>The Chaos form gets its better growth class for 10 Mega level ups, Lv 32&ndash;41 (before 5), and its +10 quality counts from Lv 32 (before 37) and keeps counting after 41.</li>
+<li><b>How Chaos growth works:</b> a Chaos line levels up as if its quality were 10 higher (up to 110): quality 80 gives the best roll 41% of the time and a +8% bonus, 90 gives 45.5% and +9%. The Chaos form also grows one growth class better than the Digimon it was fused from. The class only matters up to Lv 41; from 42 every class gains the same. None of it works before the fuse, so fuse at Lv 31. By Lv 99 a Chaos line fused at 31 gains about 14% more ATK than WarGreymon.</li></ul>
+<h5 class="fix">Changes and fixes</h5><ul>
+<li>Smooth frames (F9) no longer stretch or tear models, and the busy hub draws faster with them on. Discord / Google logins turn Remember me on.</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.7</b><span class="pnd">Nov 2026</span><span class="pnt">Discord and Google login</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Log in with Discord or Google</b>, and link them to your existing account (tamer screen &gt; Account &gt; Link) so a lost password doesn&rsquo;t lock you out. One of each per account; a verified email is needed. Never give the 6-digit code to anyone: staff never ask for it.</li>
+<li>You are removed from the game after 45 minutes without input (before 30).</li>
+<li>Zen Recovery (brings lowered stats back) and Recovery Power (cures Confusion, Poison and Stun) can be wild extra skills again; neither heals HP and they no longer count as heals.</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.6</b><span class="pnd">Nov 2026</span><span class="pnt">Wild extra skills tuned</span></summary>
+<h5 class="chg">Balance</h5><ul>
+<li>Wild extra skills can never be revives, Full Recovery, Full HP Cure or Beast King Fist, and wild Digimon outside a boss party never get heals (Mega Heal, HP Recovery). A domain boss party has at most 1 heal in total, counting their own skills.</li>
+<li>Big skills (100+ Power or 80+ MP, e.g. Terra Force, Transcend Sword, Mega Fire) and Invincibility / Invisibility only come on a 1 in 25 roll, Panic Wave on a 1 in 5 roll.</li>
+<li>Digimon keep their own skills (a wild Leomon still uses Beast King Fist). Recruits, Rookies, endgame and World bosses, the Tower and PvP are unchanged.</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.5</b><span class="pnd">Nov 2026</span><span class="pnt">Faster high domains, wild skills, Max heals</span></summary>
+<h5 class="chg">Domains</h5><ul>
+<li>Domain Digimon above level 35 have <b>less HP and more ATK</b>, growing with level (level 60: 79% HP and 161% ATK; level 80: 69% and 210%; level 99: 63% and 256%). Boss leaders lose less HP (level 99: 79%). Above level 99, HP, MP and DEF grow at the 35&ndash;99 pace. DEF, SPD, EXP, bits, loot and recruits are unchanged; endgame domains, the World boss, the Tower and PvP too.</li>
+<li>Damage comes from the attacker&rsquo;s ATK against the target&rsquo;s DEF; level itself doesn&rsquo;t count. So high battles are shorter but more dangerous: you still need DEF, heals and guards.</li></ul>
+<h5 class="new">New</h5><ul>
+<li><b>Wild extra skills:</b> wild Champions, Ultimates and Megas bring 1 extra skill each battle (mostly from the same Specialty), boss party leaders 2. Support skills come mostly in the first rounds. <i>Tuned in 1.4.6.</i></li>
+<li><b>Max heals:</b> Max HP Driver, Max MP Driver and Max Driver (all your Digimon to full) drop rarely from battles and chests, more in higher domains, and are tradeable. Max HP Disk (3,000 bits) and Max MP Disk (4,000) heal one Digimon to full, sold only at the lobby vendor.</li>
+<li>Digi-Eggs now drop.</li>
+<li><b>Toys give more Happiness</b>: Toy Car 20, Toy Truck 30, Toy Tank 60, Toy Boat 100, Toy Plane 200 (vendor gifts unchanged).</li>
+<li>The server holds 2,000 tamers.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Double Impact no longer makes a foe it missed counter. Boss heal and debuff limits now count for the boss itself. DNA Digivolve no longer gets stuck when a parent is in storage.</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.4</b><span class="pnd">Nov 2026</span><span class="pnt">Digi Derby</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Digi Derby</b> (Derby Geko, top of the Tamer&rsquo;s Club): a server-wide race every 5 minutes with the 8 Digimon World 3 partners. Bets are open for 3:45; each runner shows its form (55&ndash;90% per try) and odds. Most hits in 5 tries wins; ties take up to 3 photo finish rounds. Bet 100&ndash;100,000 bits per race on one or more runners; the house takes 5% of the pool.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Enemy Devidramon and Tsukaimon no longer use Friendly Fire.</li>
+<li>DNA of H-Kabuterimon with a Data Mega gave a Champion (an original-game bug); it gave M-Kabuterimon here. <i>Changed again in 1.5.7: it now gives a Data Digimon.</i></li>
+<li>A Champion or Ultimate from DNA with BeelStarmon can no longer learn Darkness Aura (Megas only).</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.2</b><span class="pnd">Nov 2026</span><span class="pnt">Recruit stats, Item Exchange order book</span></summary>
+<h5 class="chg">Recruit stats</h5><ul>
+<li>Ultimate and Mega recruits join with <b>lower stats from level 39</b> (HP, MP, ATK, DEF, SPD): 100% up to 38, then &minus;6% every 5 levels to 58, then &minus;1% every 2 levels down to 56% at 99. Rookie and Champion recruits, join chances, join levels and Happiness are unchanged; Digimon you already had keep their stats.</li></ul>
+<table class="pnt2"><thead><tr><th>Join level</th><th>Stats kept</th></tr></thead><tbody>
+<tr><td>38 and below</td><td>100%</td></tr><tr><td>40</td><td>98%</td></tr><tr><td>45</td><td>92%</td></tr><tr><td>50</td><td>86%</td></tr><tr><td>55</td><td>80%</td></tr><tr><td>60</td><td>75%</td></tr><tr><td>70</td><td>70%</td></tr><tr><td>80</td><td>65%</td></tr><tr><td>90</td><td>60%</td></tr><tr><td>99</td><td>56%</td></tr></tbody></table>
+<ul><li>Why: a recruit got the stats of the domain enemy at its join level, while a raised Digimon almost stops growing past level 41, so recruits and recruit DNA shortcuts beat raised Digimon. A recruit now ends about 5&ndash;10% under the middle raised Mega of its level. <i>Since 2.0.2, Darkweb catches get 20% higher stats.</i></li></ul>
+<h5 class="chg">Market and domains</h5><ul>
+<li><b>Item Exchange:</b> no buyer fee (before 1,000 bits). Listings that match another tamer&rsquo;s opposite trade at the same ratio trade at once. New <b>order book</b> (Order book on a card, C or Square) for Materials, Consumables and Gifts. A SOLD box shows when a listing sells while you&rsquo;re online. The Digimon Exchange keeps its fee and level tax.</li>
+<li><b>Domain stash</b> holds 1,500 domain items (before 1,000); drops still land up to 1,750, then turn into bits (100 + 2 per domain level). You can&rsquo;t buy domain items while at 1,500+.</li>
+<li>PvP matches can have up to 200 spectators. BeelStarmon learns Darkness Aura at her next level up with Fly Bullet.</li>
+<li>A toast shows when a carried Digimon can digivolve (Lv 11, 21 or 31).</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Giga Cannon fired more than 3 shots in PvP (now 3). A confused Digimon using Double Impact or Fly Bullet now hits the side the confusion picked. The Domain Log max is 54 (the Infinity Tower no longer counts).</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.1</b><span class="pnd">Nov 2026</span><span class="pnt">Bits in Empty chests</span></summary>
+<h5 class="chg">Changes and fixes</h5><ul>
+<li>Empty floor chests hold 100, 150, 200, 250 or 300 bits 30% of the time (any domain level).</li>
+<li>Double Impact and Fly Bullet can be countered. Fixed a server freeze and the empty Tab modifier list.</li></ul></details>
+
+<details class="pnv"><summary><b>1.4.0</b><span class="pnd">Nov 2026</span><span class="pnt">Lighter server, Tower fast climb</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Server upgrade:</b> 77% less memory per tamer, battles start without waiting for the server, and login and reconnect take about half the time for far-away players. Idle tamers in a city rest on the server after 5 minutes (nothing is lost).</li>
+<li><b>Infinity Tower fast climb:</b> after a floor boss (floors 1&ndash;49) pick Next floor (party fully healed) or Return. Each floor is now one room with the boss room above it.</li>
+<li>A recruit joins at least at the first level of its stage: Champion 11, Ultimate 21, Mega 31, never above its wild level.</li>
+<li>The Digivolver shows favourites; favourites can&rsquo;t be DNA parents.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Fly Bullet hits the foe you picked. Double Impact and Fly Bullet can be interrupted. The Skill Teacher no longer charges for skills learned free at the next level ups (shown as &ldquo;Lv up&rdquo;), and new Digimon can&rsquo;t relearn wild-form skills they never knew.</li></ul></details>
+
+<details class="pnv"><summary><b>1.3.6</b><span class="pnd">Nov 2026</span><span class="pnt">Join levels, Digimon Exchange, Chaos growth</span></summary>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Join levels:</b> the caps of 1.3.4 and 1.3.5 are gone. A recruit joins at its own level, up to the level of the highest domain you have cleared (at least 10, at most 99), with the stats of that level. Its level cap is still 2&ndash;4 above its join level.</li>
+<li><b>Digimon Exchange:</b> only pure Digimon (no DP, no DNA parents) can be listed, and a Digimon above level 11 can only be bought by a tamer who has cleared a domain of at least its level. New hover card for listings.</li>
+<li><b>Chaos Digimon:</b> a Chaos digivolve gives +30 max HP and MP like every digivolve (no more one-time +10% to all stats), and a Chaos line gains stats as if its quality were 10 higher (up to 110, shown in purple). Perfect foil, rust look, DNA quality and the Exchange filter use the quality without the 10.</li>
+<li><b>Endgame bosses:</b> Beast King Fist returns 70% less damage when it counters the charged attack of an Abyss, Miasma, Sanctum or Trinity boss. The last Trinity boss alive charges every 4 rounds. NeoCrimson no longer Guards.</li>
+<li>A battle you come back to through the run resume (the game closed or crashed inside it) pays nothing, and a second one in the same run ends it. A short disconnect with the game still open still gives 5 minutes to return.</li>
+<li><b>Gazimon Hunt</b> extended to 4 days with rewards at the end (top 250: title, top 10: Shadow Haze aura).</li>
+<li>New <b>Trading</b> chat room (TRADE, /trade, one line per 30 seconds). Item Exchange name search.</li></ul></details>
+
+<details class="pnv"><summary><b>1.3.5</b><span class="pnd">Nov 2026</span><span class="pnt">Join level caps, Tower borders</span></summary>
+<h5 class="chg">Changes</h5><ul>
+<li>Recruits of every stage got a join level cap (Rookie 11&ndash;14, Champion 21&ndash;24, Ultimate 30, Mega 32&ndash;35). <i>Removed again in 1.3.6.</i></li>
+<li>Tower Shop card borders start at floor 50: Cyan circuit 50, Data lattice 75, Violet prism 100, Gold crest 150, Crimson flame 200. Owned borders stay.</li></ul></details>
+
+<details class="pnv"><summary><b>1.3.4</b><span class="pnd">Nov 2026</span><span class="pnt">Infinity Tower, rusted look</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Infinity Tower</b> (Tamer Lv 10+, talk to Andromon next to Carol in the Main Gate): an endless climb of boss floors, the same for every tamer. Floor 1 is Lv 10, 100 is Lv 59, 200 is Lv 109. No Mastery, no items, no event Digimon; no EXP, drops, Merit or Mastery points. Each floor&rsquo;s first clear pays bits and account-bound Tower Shards (up to 50,000 bits and 90 Shards on Guardian floors from 200). Losing keeps your best floor.
+<ul><li><b>Guardians</b> on every 10th floor act twice a round and carry a mechanic: Firewall (one Specialty gets through weakly), Skill seal, Overclock (attack grows each round), Data leech (heals and drains MP) or Countdown (a party hit at 0; Guard halves it). Other floors have a boss with 1 escort.</li>
+<li>Tower Board (top 100, all time), milestone titles (25, 50, 100, 150, 200, then every 100), and the Tower Shop for looks (name colour, card borders, backgrounds, hub aura), shown from the new Equipment tab on your profile card.</li></ul></li>
+<li><b>Rusted look</b> for quality 0 Digimon. New tamers&rsquo; first partner starts at quality 50.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>PvP confusion</b> wears off faster: the first action is confused, the second shakes it off half the time, the third is always clear, and the Digimon can&rsquo;t be confused again that round and the next.</li>
+<li>Recruited Megas joined at level 32&ndash;35. <i>Removed in 1.3.6: recruits now join at their own level up to your best clear.</i></li>
+<li>Achievement Full Tank asks for 1,300 max EP. Damage numbers of 1,000+ show every digit.</li></ul></details>
+
+<details class="pnv"><summary><b>1.3.3</b><span class="pnd">Nov 2026</span><span class="pnt">Friday Weekly Tournament, watch matches</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Watch tournament matches</b> live from the bracket (up to 32 watchers; 200 since 1.4.2).</li>
+<li><b>Friday Weekly Tournament</b>: every Friday at 16:00 UTC (sign-up from 15:00), 32 slots, Mega only, cancelled with fewer than 4 tamers.</li>
+<li>Tournament medals on the PvP tab of your profile card; big brackets you can move and zoom.</li></ul>
+<h5 class="chg">PvP</h5><ul>
+<li>The pick clock is 45 seconds (before 30). Interrupts in PvP are your Yes / No choice (10 seconds, no answer = No). New pick bar and round tag.</li>
+<li>A defeated Digimon no longer interrupts in domain battles. Gazimon Hunt recruits didn&rsquo;t count for recruit Commissions.</li></ul></details>
+
+<details class="pnv"><summary><b>1.3.2</b><span class="pnd">Nov 2026</span><span class="pnt">Emojis, Commission Merit</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Emojis in chat</b>: an emoji board, :name: codes and plain smileys like :) (up to 10 per line).</li>
+<li><b>Guard Commissions</b> for domains below Lv 10 pay less Merit (about 40% at Lv 1, full at Lv 10), and from 3,000 lifetime Merit your commission level also follows your Merit.</li>
+<li>Skill learn window shows Learned / New and lets you take a skill out again. The Skill Teacher works with the mouse. Reserve Digimon learn their digivolve skill.</li>
+<li>Prank Box (Gazimon Hunt): a Level D gift worth 20 Happiness that only a Gazimon-led party takes.</li>
+<li>Tamer titles always show over name tags. The Digi-Beetle station has a Starter off switch.</li></ul></details>
+
+<details class="pnv"><summary><b>1.3.0</b><span class="pnd">Nov 2026</span><span class="pnt">Darkness line, skill memory, GAIA&rsquo;s Slots</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Gazimon Hunt Event</b> and the <b>darkness line</b> (all Virus, wild at half the usual rate): Gazimon with 3+ DP &rarr; BlackGatomon (Champion) &rarr; LadyDevimon (Ultimate) &rarr; Beelzemon at DP 0&ndash;9 or BeelStarmon at DP 10+ (Megas). BlackGatomon grows MP and SPD, BeelStarmon MP and ATK.
+<ul><li><b>Darkness Wave</b> (LadyDevimon): Darkness, one foe, 60 Power, 40 MP <i>(30 MP since 1.5.1)</i>, poisons 1 time in 3, +1% damage per 1% the foe&rsquo;s ATK is above hers (up to +50%).</li>
+<li><b>Double Impact</b> (Beelzemon): Machine, 2 different random foes, 90 Power, 60 MP.</li>
+<li><b>Fly Bullet</b> (BeelStarmon): Darkness, one foe, 90 Power, 30 MP, 1 hit in 10 deals double damage.</li>
+<li><b>Darkness Aura</b> (BeelStarmon): all allies attack with Darkness for a while, 24 MP.</li></ul></li>
+<li><b>Skill memory:</b> every skill a Digimon knew, was offered or swapped out is kept. <b>Wizardmon</b> (Skill Teacher, next to the DNA room in each team HQ) teaches one back for 1 Microprocessor; forgetting and swapping are free. Skills above the Digimon&rsquo;s stage stay locked.</li>
+<li><b>GAIA&rsquo;s Slots</b> (Tamer&rsquo;s Club, bits only): 5 reels, 1&ndash;20 lines, 10&ndash;1,000 bits per line, pays back 95%, free spins, and a server jackpot.</li>
+<li><b>RichP-Sukamon:</b> about 1 item-domain run in 300 has one; it drops exactly one item (Glitched domain, fragment, stat chip, Toy Tank / Boat / Plane or a Glitched Rare part), no bits or EXP.</li>
+<li>A dropped connection holds your run for 5 minutes, and after a crash the run goes on from the last floor checkpoint.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Stat caps:</b> HP and MP up to 1,200; ATK, DEF and SPD up to 2,000.</li>
+<li>DNA asks again when the child&rsquo;s quality would be lower than the better parent&rsquo;s. World boss chests hold a Rare domain item, and the top 25% get a Microprocessor. Chat Digimon links (right click in the U window).</li>
+<li>Generated domain bosses above level 40 have less HP and hit harder.</li>
+<li>Darkside Attack&rsquo;s no-heal also stops drain heals, full heals and type absorb.</li></ul></details>
+
+<details class="pnv"><summary><b>1.2.9</b><span class="pnd">Nov 2026</span><span class="pnt">Bits back, more battle loot</span></summary>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Bits:</b> domains of level 11+ pay halfway between 1.2.7 and 1.2.8 (full clear: Lv 20 14,100, Lv 30 19,500, Lv 40 36,800, Lv 50 49,800). Threat still +1% bits per point.</li>
+<li><b>Battle loot:</b> normal enemies drop items 2&ndash;4 times more often (per enemy: Lv 1 15%, 20 30%, 45 52%, 60 60%, 99 75%).</li>
+<li><b>Stat ups and downs last one round longer:</b> skill ups (Armor Coating, Defensive Ray, Zip Boom...) 5 rounds, downs and RayBombs 4 rounds, counting the round of use. Still +50% up, &minus;30% down (&minus;15% on bosses). The chip number is the rounds left including this one.</li>
+<li>Every skill shows its power and its real target (e.g. Super Shocker hits one random foe). Heals show the HP they give.</li>
+<li>Wizardmon&rsquo;s Thunder Ball counter hits only the attacker, as in the original game.</li></ul></details>
+
+<details class="pnv"><summary><b>1.2.8</b><span class="pnd">Nov 2026</span><span class="pnt">Gift cap, smaller parties, LVL Chip</span></summary>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Gifts</b> give their full flat Happiness on every party: E 10, D 20, C 40, B 80, A 160 <i>(domain toys give more since 1.4.5)</i>. Happiness per heart comes from the hardest Digimon in the party. Rare Megas (Omnimon, Baihumon, Diaboromon, I-dramon) need &times;1.75. A party takes <b>11 gifts at most</b> (&ldquo;Taken N/11&rdquo;). The Join % now includes Mastery join chance.</li>
+<li><b>Smaller parties</b> from domain level 13: 1 Digimon 10%, 2 Digimon 55%, 3 Digimon 35% (before 70%). Bosses unchanged.</li>
+<li><b>Bits</b> from level 11+ were cut hard and Threat gives +1% bits per point (before 2%). <i>Half of the cut came back in 1.2.9.</i></li>
+<li><b>LVL Chip</b>: +1 max level for one Digimon, up to 3 per Digimon, never above 99. Abyss, Miasma and Sanctum bosses: 50% chance one of their chip drops is a LVL Chip.</li>
+<li>World Boss participation chest: 2 Circuit Boards and 10 Merit for everyone who dealt damage.</li>
+<li>A confused Digimon using a counter skill attacks plainly. Revive Disk sells for 100 bits.</li></ul></details>
+
+<details class="pnv"><summary><b>1.2.6</b><span class="pnd">Nov 2026</span><span class="pnt">Storage, gifts by numbers, Merit, Boons 2.0</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Storage</b> tab in the Digimon window (U): one grid of 3D cards with sorts, stage filters, drag and drop and favourites. Size grows with Guard Team rank: 100 (Cadet, Beginner), 150 Amateur, 200 Rookie, 250 Normal, 300 Pro, 350 Expert and up.</li>
+<li><b>Favourites</b> can&rsquo;t be released, used as DNA parents, listed, assigned or fed to a boon.</li>
+<li><b>Gifts by numbers:</b> every gift works on every Digimon and adds Happiness by its level (E 10, D 20, C 40, B 80, A 160); each party needs a set Happiness per heart (higher stage, level and rarer species need more), up to 3 hearts. The take chance depends only on the leader&rsquo;s stage (Rookie 95%, Champion 90%, Ultimate and Mega 85%). Wrong type gifts are still refused; toys work on every type. Join %: Rookie 25 / 62 / 100% at 1 / 2 / 3 hearts, Champion 22 / 55 / 88%, Ultimate 19 / 47 / 75%, Mega 16 / 39 / 63%.</li>
+<li><b>Merit</b> from every Digimon you beat (Rookie and Champion 0.75, Ultimate and Mega 1) plus a clear bonus of 5 + level / 5; a lost run pays half.</li>
+<li><b>Commissions</b> pay more at higher floor levels, one free swap per slot per day, new Capture and DNA digivolve commissions. Quartermaster Supplies: EX Driver (120 Merit, from Rookie), DNA-UpChip and DnChip (300 Merit each, from Expert), 2 of each per week.</li>
+<li><b>Domain Boons 2.0:</b> reward boons 1.5&times; and rare boons 2&times; stronger, 6 new boons (Reserve EXP, Toy Plane chance, Lucky chest, duplicated toy / chip / material drops), More Bits retired, and <b>Overpay</b> (feed 2 or 3 times the price to roll 2 or 3 times and keep the best). <i>Common boons rolled 20% higher again in 2.0.6.</i></li>
+<li><b>Revive Disk:</b> brings a fainted Digimon back at 25% HP, domain only, outside battle.</li></ul>
+<h5 class="chg">Battle</h5><ul>
+<li><b>Stat ups and downs no longer stack:</b> one slot each for ATK, DEF and SPD, holding one up (+50%) or one down (&minus;30%, &minus;15% on bosses, never below 75%). Casting the same kind refreshes it; the opposite kind clears it. Parameter Patch removes downs, Re-Format removes ups. <i>Durations raised in 1.2.9 to 5 rounds for ups and 4 for downs.</i></li></ul>
+<h5 class="chg">Domains</h5><ul>
+<li>Floors per domain: 3 at level 1&ndash;10, 4 at 11&ndash;20, 5 at 21&ndash;30, 6 at 31&ndash;40, 7 at 41+. EX Driver drops from level 10. Chests can be empty (never the clear chest). Trinity loot lowered; Abyss NeoCrimson&rsquo;s Titan Laser always deals at least 250 (100 through Guard).</li>
+<li>Megas made by Digivolve or DNA learn the 3 skills of their wild form.</li></ul></details>
+
+<details class="pnv"><summary><b>1.2.4</b><span class="pnt">Server, Digimon joining</span></summary>
 <h5 class="new">New</h5><ul>
 <li><b>Room for more players:</b> the player cap is raised from 420 to 600.</li>
 <li><b>Smoother full servers:</b> server network work now runs on several threads.</li></ul>
 <h5 class="fix">Changes and fixes</h5><ul>
-<li><b>Digimon joining:</b> High-DP Digimon (DP 10+) need a stronger gift to join and join less often. Champions and Ultimates that need DP also join a bit harder.</li>
+<li><b>Digimon joining:</b> High-DP Digimon (DP 10+) need a stronger gift to join and join less often. Champions and Ultimates that need DP also join a bit harder. <i>Joining was reworked in 1.2.6 (gifts by Happiness) and 1.2.8 (11 gifts per party).</i></li>
 <li>Fixed a crash when typing in chat.</li>
 <li>Fixed a crash with soft HD rendering on some Windows PCs.</li>
 <li>Fixed PvP rematch sometimes never starting after both players pressed Rematch.</li>
@@ -962,7 +1431,8 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li>When all slots are full, you can pick a boon to reroll it. The new roll can be worse.</li>
 <li>Boons don&rsquo;t raise Threat or reduce pay. Tuning a domain keeps its boons. Boons aren&rsquo;t available on Glitched, Chaos Boss, Abyss, Miasma, Sanctum or Trinity domains.</li>
 <li>Domains with boons can&rsquo;t be sold on the Market. Party and Market Digimon can&rsquo;t be fed.</li>
-<li>Higher boon values unlock at domain levels 8, 18, 28 and 40.</li></ul></li>
+<li>Higher boon values unlock at domain levels 8, 18, 28 and 40.</li>
+<li><i>Boon values changed in 1.2.6 (Boons 2.0) and again in 2.0.6; the Boon mods list below is from 1.2.1.</i></li></ul></li>
 <li><b>Domain Merge</b> (Tinker &gt; Merge): merge 3 domains into 1 at no cost.
 <ul><li>Level: the highest input level +1 if all 3 are within 5 levels of each other, otherwise the highest input level. Max level: your best clear +1.</li>
 <li>Rare chance: 15% base, +10% per Rare input and +5% per Common input. The result is never Basic and takes its theme from one of the 3 inputs.</li>
@@ -976,7 +1446,7 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li><b>Other:</b> an Ironman Removal NPC in the Tamer&rsquo;s Club (free, cannot be undone). The Events window has Active and Ended tabs. World Boss end warnings at 60, 30 and 5 minutes. Race podium messages are orange. Palmon is back dancing in the Tamer&rsquo;s Club.</li>
 <li><b>Chaos DNA:</b> Chaos-fused lines and their DNA children carry the Chaos DNA icon. Re-fusing costs less and gives no extra stats.</li></ul>
 <h5 class="fix">Balance</h5><ul>
-<li><b>Trinity:</b> charges every 3 rounds. Member attack &times;1.40 and member HP +15%. KO&rsquo;d members skip their charge.</li>
+<li><b>Trinity:</b> charges every 3 rounds. Member attack &times;1.40 and member HP +15%. KO&rsquo;d members skip their charge. <i>Since 1.3.6 the last boss alive charges every 4 rounds.</i></li>
 <li>Maximum 1 fragment per Domain Boss victory.</li>
 <li>Attack buffs now always last at least 1 action.</li>
 <li><b>Twin Roll:</b> recruit quality is rolled twice and the better result counts.</li></ul>
@@ -991,7 +1461,7 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li>Mission chests correctly show &ldquo;No loot in missions&rdquo;.</li>
 <li>Gamepad support for Commissions (Assign) and Tinker.</li>
 <li>Steam Deck: pressing A no longer opens chat.</li></ul>
-<details class="fam"><summary><b>Boon mods</b></summary>
+<details class="fam"><summary><b>Boon mods</b> <i>(1.2.1 values, changed in 1.2.6 and 2.0.6)</i></summary>
 <p><b>Common (~10% each)</b></p><ul>
 <li>Free step chance: +3&ndash;5% up to +14&ndash;16%</li><li>EXP: +5&ndash;7% up to +15&ndash;18%</li><li>Bits: +10&ndash;14% up to +30&ndash;35%</li><li>Loot find: +2&ndash;3% up to +10&ndash;12%</li><li>Rare find: +2&ndash;3% up to +10&ndash;12%</li><li>Material find: +2&ndash;3% up to +10&ndash;12%</li></ul>
 <p><b>Uncommon (~5% each)</b></p><ul>
@@ -1019,13 +1489,13 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 
 <details class="pnv"><summary><b>1.0.23 &ndash; 1.0.25</b><span class="pnd">Nov 5, 2026</span><span class="pnt">400 players, Menu Wheel</span></summary>
 <h5 class="new">New</h5><ul>
-<li><b>Player cap raised to 400</b> (from 200).</li>
+<li><b>Player cap raised to 400</b> (from 200). <i>Raised again later; 2,000 since 1.4.5.</i></li>
 <li><b>Menu Wheel:</b> open game windows from one wheel. Set it up in F1 &gt; Controls: pick its gamepad button (Circle, L3, R3 or Off) and fill 8 slots with windows or leave them Empty, with a Default Slots button to reset. It also has a keyboard keybind under Interface. Windows opened from it work fully on a gamepad, and it never opens over another window.
 <ul><li>The Emote Wheel turns off by itself if it uses the same stick button.</li><li>Old keybinds using G are kept, so the new Menu Wheel key may start unassigned.</li></ul></li>
 <li><b>Inventory stash:</b> Take all on the gamepad.</li>
 <li><b>Mastery:</b> Bonuses on Start.</li>
 <li><b>Digimon Market listings expire after 72 hours.</b> Unsold Digimon go back to the seller.</li>
-<li><b>AFK kick</b> after 30 minutes without input, with a warning 5 minutes before. PvP matches aren&rsquo;t affected.</li></ul>
+<li><b>AFK kick</b> after 30 minutes without input, with a warning 5 minutes before. PvP matches aren&rsquo;t affected. <i>45 minutes since 1.4.7.</i></li></ul>
 <h5 class="fix">Fixes and changes</h5><ul>
 <li>Digi-Lab: Digimon past the first page can be reached again by scrolling. Going down or scrolling past the last row moves to the next page.</li>
 <li>ClearAgumon is see-through again in the Digimon window, Digiline, station and other model pictures.</li>
@@ -1036,15 +1506,15 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li>Smoother animation, with less stretching on feet and hands.</li>
 <li>Chest opening and battle rounds no longer wait on the server, so fewer stalls on high ping.</li>
 <li>Relogging in the same session no longer causes a desync. A refused resync now says why on the login screen.</li>
-<li>Global chat slowmode raised to 10 seconds.</li></ul></details>
+<li>Global chat slowmode raised to 10 seconds. <i>Global chat became language rooms in 1.2.1.</i></li></ul></details>
 
 <details class="pnv"><summary><b>1.0.22</b><span class="pnd">Nov 4, 2026</span><span class="pnt">Look Changer, Domain Tuning</span></summary>
 <h5 class="new">New</h5><ul>
-<li><b>Tamer&rsquo;s Club Look Changer:</b> a new NPC left of the Tamer&rsquo;s Club entrance. Pick from 35 tamer looks for 5,000 Bits per change. Other players see it right away.</li>
+<li><b>Tamer&rsquo;s Club Look Changer:</b> a new NPC left of the Tamer&rsquo;s Club entrance. Pick from 35 tamer looks for 5,000 Bits per change. Other players see it right away. <i>Since 1.5.9 it&rsquo;s a full tamer editor: 3,000 bits, or 500 for colours only.</i></li>
 <li><b>Tinker Domain Tuning:</b> a new Tune page next to Craft (switch with the top buttons or L1/R1). Sort domains by level or rarity.
 <ul><li><b>Reroll</b> (2 Binary Shards): rerolls all mods and the mod count on Common and Rare domains.</li><li><b>Upgrade</b> (5 Binary Shards): turns a Basic domain into Common (65%) or Rare (35%) with fresh mods.</li><li>Level and theme are kept and old mods are replaced. Glitched and unique domains (Abyss, Miasma, Sanctum, Trinity) can&rsquo;t be tuned.</li></ul></li>
 <li><b>Commissions anywhere:</b> press K or use the ESC menu to open the Commissions board anywhere in the city. Claiming and picking up still need the HQ clerk. The Domain Connector marks domains that count toward open team Commissions.</li></ul>
-<h5 class="chg">Changes</h5><ul><li><b>Reserve EXP mod</b> is much rarer and weaker: new rolls range from 2&ndash;3% up to 12&ndash;15%, capped at 15%.</li></ul>
+<h5 class="chg">Changes</h5><ul><li><b>Reserve EXP mod</b> is much rarer and weaker: new rolls range from 2&ndash;3% up to 12&ndash;15%, capped at 15%. <i>Part mods have no cap since 1.6.4.</i></li></ul>
 <h5 class="fix">Fixes</h5><ul>
 <li>Big model improvements: less polygon stretching, spikes and cracks.</li>
 <li>Ground textures no longer move under idle models.</li>
@@ -1062,84 +1532,124 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 
 <details class="pnv"><summary><b>Stat-down skills</b><span class="pnd">Oct 25, 2026</span><span class="pnt">balance</span></summary>
 <p class="pnp">Two Okuwamon in one party made most fights trivial, so stat-down skills that hit all enemies changed:</p><ul>
-<li><b>Last 3 rounds</b> instead of the whole battle.</li>
-<li><b>Don&rsquo;t stack:</b> hitting a stat that&rsquo;s already lowered only restarts the 3 rounds, so two Okuwamon do the same as one.</li>
+<li><b>Last 3 rounds</b> instead of the whole battle. <i>Downs last 4 rounds since 1.2.9.</i></li>
+<li><b>Don&rsquo;t stack:</b> hitting a stat that&rsquo;s already lowered only restarts the rounds, so two Okuwamon do the same as one.</li>
 <li><b>Bosses</b> take half the effect, and their stats never drop below 75% of normal.</li>
 <li><b>Cost more MP:</b> Duo Scissor Claw went from 36 to 60 MP, and Tidal Wave and the other all-enemy stat-down skills went up too.</li>
 <li><b>Single-target</b> stat-down skills are unchanged.</li>
 <li><b>Enemies</b> using these skills follow the same rules.</li></ul></details>
 </div>
-<p class="note">The Digimon Moves tab already uses these MP costs. Posted by Wyrelade on the DW2 Online Discord.</p></div>
-<div id="pnT" hidden><div class="how"><b>Tips</b><p>How DW2 Online works, grouped by topic.</p></div>
+<p class="note">1.2.6 to 2.0.6 are shortened from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>; the older entries were posted by Wyrelade on the DW2 Online Discord.</p></div>
+<div id="pnT" hidden><div class="how"><b>Tips</b><p>How DW2 Online works, grouped by topic. Checked against the patch notes up to 2.0.6.</p></div>
 <div class="pnl">
 <details class="pnv" open><summary><b>Starting out</b><span class="pnt">Character, faction</span></summary><ul>
-<li><b>One character per account.</b></li>
-<li><b>Your starter doesn&rsquo;t lock your faction.</b> You pick the faction separately, so you can start with Agumon and still join Black Sword.</li></ul></details>
+<li><b>One character per account.</b> Link a Discord or Google login (tamer screen &gt; Account) so a lost password doesn&rsquo;t lock you out.</li>
+<li><b>Your starter doesn&rsquo;t lock your faction.</b> You pick the faction separately, so you can start with Agumon and still join Black Sword.</li>
+<li>You can play the installed game (Windows, Linux, Android) or in a browser at dw2o.cc/play, with the same account.</li></ul></details>
 
-<details class="pnv"><summary><b>Your faction</b><span class="pnt">HQ, Merits, gifts</span></summary>
+<details class="pnv"><summary><b>Your faction</b><span class="pnt">HQ, Merits, rank</span></summary>
 <p class="pnp">Leave the Main Gate and your faction&rsquo;s headquarters is on the town map.</p><ul>
-<li><b>Gifts:</b> your faction decides which type of gifts you can buy from vendors. Toy gifts can&rsquo;t be bought: they only come from chests, drops and other players on the Marketplace.</li>
-<li><b>Merits</b> are the faction currency. You earn them from Commissions and by clearing Domain Items.</li></ul>
+<li><b>Gifts:</b> your faction decides which type of gifts you can buy from vendors. Toy gifts can&rsquo;t be bought: they only come from chests, drops, rank rewards and other players on the Marketplace.</li>
+<li><b>Merits</b> are the faction currency. Every Digimon you beat in a domain pays Merit, a clear adds a bonus, and a lost run still pays half. Commissions pay Merit too.</li></ul>
 <h5 class="new">In the headquarters</h5><ul>
-<li><b>Commissions:</b> a quest board. You don&rsquo;t need to accept anything; a message pops up when you finish one. Hand it in at the NPC so a new one appears. Rewards are Merits.</li>
-<li><b>Quartermaster:</b> sells for Merits. Always has your faction&rsquo;s C, B and A gifts. A Glitched Domain and Digi-Beetle gear at your Tamer level change daily.</li>
+<li><b>Commissions:</b> a quest board (also K, anywhere in the city). You don&rsquo;t need to accept anything; a message pops up when you finish one. Hand it in at the NPC so a new one appears. One free swap per slot per day. They ask for domain level 50 at most.</li>
+<li><b>Quartermaster:</b> sells for Merits. Always has your faction&rsquo;s C, B and A gifts. A Glitched Domain and Digi-Beetle gear at your Tamer level change daily. Supplies (2 of each per week): EX Driver from rank Rookie, DNA-UpChip and DnChip from rank Expert.</li>
 <li><b>Leaderboards:</b> faction rankings for domains cleared, highest domain level and Merits. Just for show, no rewards.</li>
-<li><b>Leader&rsquo;s Room:</b> shows your Team Rank and what you need to rank up. Your rank shows on your profile, unlocks profile icons and gives Mastery Points.</li></ul></details>
+<li><b>Leader&rsquo;s Room:</b> shows your Team Rank and what you need to rank up. Each rank gives a Mastery Point and more Storage (up to 350 slots at Expert), and every rank up from 2 to 10 pays Toy Trains and 2 Rare parts. Cleared promotion missions can be replayed here for 100% EXP (no loot).</li></ul></details>
 
-<details class="pnv"><summary><b>Domains</b><span class="pnt">Domain Items, Mastery</span></summary>
+<details class="pnv"><summary><b>Domains</b><span class="pnt">Domain Items, Threat, Mastery</span></summary>
 <p class="pnp">Use a Domain Item at the Domain Connector (Carol) to enter a randomly generated domain. You start with three permanent ones, one each of Vaccine, Data and Virus. Every other Domain Item is used up when you enter.</p><ul>
-<li><b>Losing a run:</b> if you run out of EP or HP, or lose a battle, you&rsquo;re sent back to the Main Gate but <b>keep all the loot</b> you found so far.</li>
-<li><b>Summary window:</b> after a run it shows your loot, battles won, EXP, Bits and Merits. You can salvage parts right there.</li></ul>
+<li><b>Floors:</b> 3 at level 1&ndash;10, then one more every 10 levels, 7 at level 41+.</li>
+<li><b>Losing a run:</b> if you run out of EP or HP, or lose a battle, you&rsquo;re sent back to the Main Gate but <b>keep all the loot</b> you found so far. (In the Darkweb a wipe loses the run and its item.)</li>
+<li><b>Summary window:</b> after a run it shows your loot, battles won, EXP, Bits and Merits. You can salvage parts right there.</li>
+<li><b>Stash:</b> holds 1,500 domain items. Drops still land up to 1,750; past that they turn into bits.</li></ul>
 <h5 class="new">What a Domain Item tells you</h5><ul>
 <li><b>Level:</b> the level of the wild and boss Digimon.</li>
 <li><b>Type:</b> the boss&rsquo;s type. Wild Digimon are mostly that type too, but not always.</li>
 <li><b>Rarity</b> (Basic, Common, Rare): the most affixes it can have.</li>
-<li><b>Affixes:</b> mostly negative effects on the run. They raise the Threat level.</li>
-<li><b>Threat level:</b> more Threat means more and better loot, EXP and Bits.</li></ul>
+<li><b>Affixes:</b> mostly negative effects on the run. They raise the Threat level. On the boss, the Boss HP and Enemy HP mods add together.</li>
+<li><b>Threat level:</b> more Threat means more and better loot, EXP and Bits (+1% bits per point).</li></ul>
 <h5 class="new">Getting more</h5><ul>
-<li>Chests, wild Digimon, and the Marketplace.</li>
-<li>Bosses always drop at least one.</li>
-<li><b>Glitched domains</b> are boss-floor runs with extra loot and EXP. The Quartermaster sells one each day, and some Mastery nodes make them drop more often.</li></ul>
+<li>Chests, wild Digimon, and the Marketplace. Bosses always drop at least one.</li>
+<li><b>Glitched domains</b> are boss-floor runs with extra loot and EXP. The Quartermaster sells one each day, and some Mastery nodes make them drop more often.</li>
+<li><b>Tinker:</b> Tune (reroll or upgrade a domain&rsquo;s mods), Merge (3 domains into 1) and Boons (feed spare Digimon for a good mod; overpay 2&times; or 3&times; to roll more times and keep the best).</li></ul>
 <h5 class="new">Mastery</h5><ul>
 <li>Each Domain Item is named after its type, using names from the original game. Two items with the same name are still different domains.</li>
 <li>Your <b>first clear</b> of each Domain Item gives 1 Mastery Point, and so does its Glitched version. Cleared ones have a <b>green tick</b> in the Domain Connector.</li>
 <li>Each <b>Team Rank</b> also gives 1 Mastery Point. You can have up to 56 points in total.</li>
-<li>Open the Mastery Tree with <b>M</b>. Clusters boost things like toy drops, Glitched domains and higher level domains, or make domains never have rock walls or spores blocking the way.</li>
+<li>Open the Mastery Tree with <b>M</b>. Clusters boost things like toy drops, Glitched domains and higher level domains. Since 2.0.6 no node makes domains harder; only Easy Access has a downside (2x EP).</li>
 <li>Your first reset is free; later ones cost resources and Bits. Plan it in the <b>Mastery Planner</b> tab.</li></ul></details>
+
+<details class="pnv"><summary><b>Recruiting</b><span class="pnt">Gifts, hearts, join level</span></summary><ul>
+<li>Shoot gifts at a wild party in battle. Each gift adds <b>Happiness</b> by its level: E 10, D 20, C 40, B 80, A 160. Domain toys give more: Toy Car 20, Truck 30, Tank 60, Boat 100, Plane 200; Toy Train 100 (works on Megas too).</li>
+<li>Each full Happiness bar is a <b>heart</b>, up to 3. Join chance at 1 / 2 / 3 hearts: Rookie 25 / 62 / 100%, Champion 22 / 55 / 88%, Ultimate 19 / 47 / 75%, Mega 16 / 39 / 63%. Mastery join chance adds to it.</li>
+<li>A party takes <b>11 gifts at most</b>. Higher stage, higher level and rarer Digimon need more Happiness per heart; Omnimon, Baihumon, Diaboromon and I-dramon need 1.75&times;.</li>
+<li>Wrong type gifts are refused (a Data gift on a Vaccine party). Toys work on every type.</li>
+<li><b>Join level:</b> a recruit joins at its own level, up to the level of the highest domain you have cleared (at least the first level of its stage). Its Max level is 2&ndash;4 above that.</li>
+<li><b>Ultimates and Megas above level 38 join with lower stats</b> (98% at 40, 75% at 60, 56% at 99). Raising your own with DNA ends stronger. Darkweb catches get 20% higher stats, and only Hacked toys work there.</li>
+<li>Twin Roll (part mod) and Perfect Bloodline (Mastery) roll a recruit&rsquo;s quality twice and keep the better one.</li></ul></details>
+
+<details class="pnv"><summary><b>Battle</b><span class="pnt">Stats, buffs, running</span></summary><ul>
+<li><b>Damage</b> comes from the attacker&rsquo;s ATK against the target&rsquo;s DEF; the level itself doesn&rsquo;t count. Above level 35 domain enemies have less HP but hit much harder, and above 50 they get more Speed.</li>
+<li><b>Ups and downs don&rsquo;t stack:</b> each Digimon has one slot each for ATK, DEF and SPD. An up is +50% for 5 rounds, a down &minus;30% for 4 rounds (&minus;15% on bosses, never below 75%). Casting the same kind refreshes it; the opposite kind clears it. The chip number is the rounds left.</li>
+<li><b>Endgame bosses</b> (Abyss, Miasma, Sanctum, Trinity, Zwart): their charged attacks go through Invincibility, Hung On Death and Kongou; Guard halves them.</li>
+<li><b>Running:</b> the Run command shows your chance (Escape chance mods give a failed run a second roll). You can&rsquo;t run from bosses, Blood Knights or No escape domains.</li>
+<li><b>Max heals:</b> Max HP / MP Disks at the lobby vendor (3,000 / 4,000 bits) fill one Digimon; Max Drivers (all Digimon) drop rarely.</li></ul></details>
+
+<details class="pnv"><summary><b>Quality and DNA</b><span class="pnt">Stats, Max level</span></summary><ul>
+<li><b>Quality</b> (0&ndash;100) decides how much your Digimon&rsquo;s stats grow, so higher is better. <b>95&ndash;100</b> have a foil shine and quality 0 looks rusted. A Chaos line grows as if it had 10 more (up to 110, shown in purple).</li>
+<li>You can&rsquo;t see a wild Digimon&rsquo;s Quality. It&rsquo;s set the moment it joins you.</li>
+<li>Stat caps: HP and MP 1,200; ATK, DEF and SPD 2,000.</li></ul>
+<h5 class="new">DNA Digivolution</h5><ul>
+<li><b>Max level</b> = higher parent&rsquo;s level + lower parent&rsquo;s level &divide; 5, rounded down. Example: 15 and 13 &rarr; 15 + 2 = 17. Which slot each goes in doesn&rsquo;t matter.</li>
+<li><b>Quality</b> comes from the <b>higher-level</b> parent, even if the other has more. Example: Lv 15 Q66 + Lv 12 Q87 &rarr; Q66. The Digivolver asks again when the child&rsquo;s quality would be lower.</li>
+<li>If both are the <b>same level</b>, the higher Quality is kept: Lv 15 Q66 + Lv 15 Q87 &rarr; Q87.</li>
+<li>The child&rsquo;s <b>DP</b> is the higher parent&rsquo;s DP + 1, and some results change with it (e.g. Devimon becomes BlackGatomon at DP 10+).</li>
+<li>Favourites can&rsquo;t be DNA parents. The <b>DNA Chain</b> tab uses these rules, and &ldquo;Prefer highest Quality&rdquo; plans around them.</li></ul></details>
+
+<details class="pnv"><summary><b>Digivolving and skills</b><span class="pnt">Digivolver, Skill Teacher</span></summary><ul>
+<li>You choose when to digivolve. Use the DIGIVOLVE button in the Digimon window, in the city or in a domain (not during a battle), or the Digivolver. DNA, Fuse and Combine are only at the Digivolver.</li>
+<li><b>Skill memory:</b> a Digimon keeps every skill it knew, was offered or swapped out. <b>Wizardmon</b> (Skill Teacher, next to the DNA room in your team HQ) teaches one back for 1 Microprocessor; forgetting and swapping are free.</li>
+<li>Megas made by digivolve or DNA learn the 3 skills of their wild form.</li></ul></details>
+
+<details class="pnv"><summary><b>Digi-Beetle parts</b><span class="pnt">Mods, crafting</span></summary><ul>
+<li>You start with basic parts. Parts come in <b>Basic, Common and Rare</b>; rarer parts can hold more mods. <b>Unique</b> parts (orange) can&rsquo;t be crafted.</li>
+<li><b>Mods affect the Digi-Beetle and your run&rsquo;s rewards</b>, never your Digimon&rsquo;s stats. &ldquo;+25% Max HP&rdquo; means the Beetle&rsquo;s HP. Mods cover things like trap and spore damage, Break Resist, finds, EXP, bits and chests. Each part can roll 8&ndash;11 kinds of mods, and since 1.6.4 there are no caps on the totals.</li>
+<li><b>Tiers:</b> T5 is the lowest and T1 the highest. Higher tiers give bigger percentages.</li>
+<li><b>Loadouts:</b> 3 sets of parts, switched in the station or the Domain Connector (city only).</li></ul>
+<h5 class="new">Crafting and salvage</h5><ul>
+<li>Craft in the Crafting tab of the Digi-Beetle station. Crafting uses materials and rerolls a mod&rsquo;s percentage; you can also replace one mod, or every mod but one.</li>
+<li>Hold <b>Alt</b> on a part to see each mod&rsquo;s range, e.g. T5 Break Resist 23% (19&ndash;25%), or tick &ldquo;Always show mod ranges&rdquo;.</li>
+<li><b>Salvage</b> parts you don&rsquo;t want (right click &gt; Salvage, or bulk salvage with Select) for materials based on rarity. Lock a part to keep it safe. This also works in the summary window after a run.</li>
+<li>Materials also come from chests, battles and the Marketplace.</li></ul></details>
+
+<details class="pnv"><summary><b>Marketplace</b><span class="pnt">Trading</span></summary><ul>
+<li><b>Item Exchange:</b> sellers set their own price and buying has <b>no fee</b>. A listing that matches someone&rsquo;s opposite trade at the same ratio trades at once, and the order book shows every offer.</li>
+<li><b>Digimon Exchange:</b> only <b>Fresh, pure</b> Digimon can be listed: never levelled, no DP and no DNA parents. A Digimon above level 11 can only be bought by a tamer who has cleared a domain of at least its level. It keeps a fee that goes up with the Digimon&rsquo;s stage.</li></ul></details>
+
+<details class="pnv"><summary><b>Co-op</b><span class="pnt">Party runs</span></summary><ul>
+<li>A Party of 2 or 3 tamers can run a domain together. The leader opens it, drives, and the run uses the leader&rsquo;s Digi-Beetle, domain and Mastery.</li>
+<li>Everyone rolls their own battle drops and clear chest and gets full bits. Floor chests, recruits and endgame boss loot go to the leader.</li>
+<li>EXP is cut for a Digimon more than 5 levels below the enemies or the strongest Digimon in the line (10% per level, down to 20%).</li>
+<li>When one tamer leaves, the run ends for everyone.</li></ul></details>
 
 <details class="pnv"><summary><b>Weekly World Boss</b><span class="pnt">Event</span></summary><ul>
 <li>Open it with the <b>Event</b> button in the bottom left of the Domain Connector, next to Masteries.</li>
 <li>One attack per day: deal as much damage as you can in 5 turns.</li>
-<li>When the server reaches a damage goal, everyone who joined in gets the same reward, no matter how much damage they did.</li></ul></details>
+<li>Everyone who dealt damage gets a participation chest (2 Circuit Boards and 10 Merit) in the weekly payout. Bigger damage shares get extra chests.</li></ul></details>
 
-<details class="pnv"><summary><b>Quality and DNA</b><span class="pnt">Stats, Max level</span></summary><ul>
-<li><b>Quality</b> (0&ndash;100) decides how much your Digimon&rsquo;s stats grow, so higher is better. <b>95&ndash;100</b> have a foil shine.</li>
-<li>You can&rsquo;t see a wild Digimon&rsquo;s Quality. It&rsquo;s set the moment it joins you.</li></ul>
-<h5 class="new">DNA Digivolution</h5><ul>
-<li><b>Max level</b> = higher parent&rsquo;s level + lower parent&rsquo;s level &divide; 5, rounded down. Example: 15 and 13 &rarr; 15 + 2 = 17. Which slot each goes in doesn&rsquo;t matter.</li>
-<li><b>Quality</b> comes from the <b>higher-level</b> parent, even if the other has more. Example: Lv 15 Q66 + Lv 12 Q87 &rarr; Q66.</li>
-<li>If both are the <b>same level</b>, the higher Quality is kept: Lv 15 Q66 + Lv 15 Q87 &rarr; Q87.</li>
-<li>The <b>DNA Chain</b> tab uses these rules, and &ldquo;Prefer highest Quality&rdquo; plans around them.</li></ul></details>
-
-<details class="pnv"><summary><b>Digi-Beetle parts</b><span class="pnt">Mods, crafting</span></summary><ul>
-<li>You start with basic parts. Parts come in <b>Basic, Common and Rare</b>; rarer parts can hold more mods.</li>
-<li><b>Mods only affect the Digi-Beetle</b>, never your Digimon. &ldquo;+25% Max HP&rdquo; means the Beetle&rsquo;s HP. Mods cover things like trap and spore damage, Break Resist and rare find chance.</li>
-<li><b>Tiers:</b> T5 is the lowest and T1 the highest. Higher tiers give bigger percentages.</li></ul>
-<h5 class="new">Crafting and salvage</h5><ul>
-<li>Craft at the Digi-Beetle mechanic NPC. Crafting uses materials and rerolls a mod&rsquo;s percentage.</li>
-<li>Hold <b>Alt</b> on a part to see each mod&rsquo;s range, e.g. T5 Break Resist 23% (19&ndash;25%).</li>
-<li><b>Salvage</b> parts you don&rsquo;t want (right click &gt; Salvage) for materials based on rarity. This also works in the summary window after a run.</li>
-<li>Materials also come from chests, battles and the Marketplace.</li></ul></details>
-
-<details class="pnv"><summary><b>Marketplace</b><span class="pnt">Trading</span></summary><ul>
-<li>Sellers set their own price, and the <b>buyer pays an extra Bits fee</b> to complete the sale.</li>
-<li><b>Digimon Marketplace:</b> only <b>Fresh</b> Digimon can be listed, meaning ones that have never been used in battle. The fee goes up with the Digimon&rsquo;s stage.</li></ul></details>
+<details class="pnv"><summary><b>Endgame</b><span class="pnt">Tower, Darkweb, fusions</span></summary><ul>
+<li><b>Infinity Tower</b> (Tamer Lv 10+, Andromon in the Main Gate): endless boss floors, the same for everyone. No Mastery or items; first clears pay bits and Tower Shards for the Tower Shop.</li>
+<li><b>Darkweb</b> (Guard Team rank 10, Core Zone off the Main Gate): clear Guardromon&rsquo;s training run first, then Darkweb items drop in your domain runs. It&rsquo;s the only place that drops <b>Digi-Cores</b>, gear for your Digimon (slots open at level 42, 60, 80 and 99).</li>
+<li><b>Fusions</b> (Digivolver, Fuse tab, Lv 31+): Chaos Megas with 5 Chaos Shards (Chaosdramon: 2 Chaos Cannon Muzzles), Omnimon Zwart with a Zwart Blade, Armageddemon from Diaboromon with an Armageddon Shard. Fuse at Lv 31: the better growth only counts up to Lv 41.</li></ul></details>
 
 <details class="pnv"><summary><b>PvP</b><span class="pnt">Colosseum</span></summary><ul>
 <li>Talk to <b>Leomon</b> in the Colosseum to see listed challenges and tournaments.</li>
 <li>To make your own challenge, set the lowest and highest stage (Champion, Ultimate, Mega), a max level and your party, then wait for someone to join and accept.</li>
-<li>PvP gives no rewards, only points for show.</li></ul></details>
-</div><p class="bcl qsrc">Source: tips posted by Halfwaynoob [tSR] and Wyrelade [GunZ] on the DW2 Online Discord.</p></div>
+<li>Rounds have a 45-second pick clock, and interrupts are your own Yes / No choice. Full HP Cure and Full Recovery can&rsquo;t be used. Digi-Cores don&rsquo;t count in ranked PvP or tournaments.</li>
+<li>The <b>Friday Weekly Tournament</b> starts every Friday at 16:00 UTC (sign-up from 15:00, 32 slots, Mega only).</li>
+<li>PvP gives no rewards beyond points, medals and titles, just for show.</li></ul></details>
+</div><p class="bcl qsrc">Source: tips posted by Halfwaynoob [tSR] and Wyrelade [GunZ] on the DW2 Online Discord, updated from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>.</p></div>
 <script>(()=>{const sw=document.querySelector('.pnsw'),go=p=>{sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p==p));document.getElementById('pnN').hidden=p!='N';document.getElementById('pnT').hidden=p!='T';try{localStorage.setItem('dw2-pnt',p)}catch(e){}};
 sw.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)go(b.dataset.p)});let p='N';try{p=localStorage.getItem('dw2-pnt')=='T'?'T':'N'}catch(e){}go(p)})()</script></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@400;500;600&display=swap">

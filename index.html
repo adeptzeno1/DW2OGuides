@@ -3977,18 +3977,27 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   let FIXED=false,FIXMSG='';
   let GONE=[];
   if(fix&&fix.g&&fix.how&&fix.hv&&mode!=='make'){const byId=rowIds(),hv={};let ok=true;const used=new Set(),notes=[];
+   const usedUp=k=>{const by=Object.keys(fix.how).filter(x=>{const h=fix.how[x];return h&&(h.from===k||h.a===k||h.b===k)});return by.length>0&&by.every(x=>DONE.has(x))};
    Object.keys(fix.hv).forEach(k=>{const o=fix.hv[k],rs=(o.r||[]).map(i=>byId.get(i)).filter(Boolean);rs.forEach(r=>used.add(r));hv[k]={n:o.n,lv:o.lv,ml:o.ml,mu:o.mu,fz:o.fz,q:o.q,rows:rs,miss:(o.r||[]).length-rs.length}});
    // a Digimon whose ID changed (re-imported, re-added) is found again: same species, same Quality, at the same level or higher
    const iv=(r,c)=>{const v=parseInt(r.querySelector(c).value);return isNaN(v)?null:v};
    Object.keys(hv).forEach(k=>{const o=hv[k],[kk,dp]=k.split('|');for(;o.miss>0;o.miss--){
      const c=[...byId.values()].filter(r=>!used.has(r)&&!r.querySelector('.bnu').checked&&key(r.querySelector('.bnm').value)===kk&&(o.q==null||o.n>1||iv(r,'.bqy')===o.q)&&(iv(r,'.blv')||0)>=(o.lv||0));
      c.sort((a,b)=>((iv(a,'.bdp')||0)==dp?0:1)-((iv(b,'.bdp')||0)==dp?0:1)||(iv(a,'.blv')||0)-(iv(b,'.blv')||0));
+     // gone because a step you've already done used it up: that's fine, the route doesn't need it any more
+     if(!c.length&&usedUp(k))continue;
      if(!c.length){if(fix.how[k]&&fix.how[k].t==='have')GONE.push(`${DISP(kk)}${o.lv?' (Lv '+o.lv+')':''}${o.q!=null?' Quality '+o.q:''}`);continue}used.add(c[0]);o.rows.push(c[0])}
     delete o.miss;
     // the same Digimon may be higher now: use its new level, and flag a DP or Max level that no longer matches the plan
     o.rows.forEach(r=>{const l=iv(r,'.blv'),d=iv(r,'.bdp')||0,m=iv(r,'.bml');if(o.n===1&&l&&l>(o.lv||0))o.lv=l;
      if(d!==+dp)notes.push(`<b>${DISP(kk)}</b> has DP ${d} now, but this chain was planned with DP ${dp}, so it may digivolve into a different form. Check its steps.`);
      if(m!=null&&o.ml!=null&&m!==o.ml)notes.push(`<b>${DISP(kk)}</b> has Max level ${m} now, but this chain was planned with ${o.ml}. Check its steps.`)})});
+   // a step you've done whose result the saved route doesn't point to (saved before you pressed Done): find that Digimon in your list
+   // a Digimon a done step already used up isn't held for it any more (after a level-up it's the same Digimon in its new form)
+   Object.keys(hv).forEach(k=>{if(!usedUp(k))return;hv[k].rows.forEach(r=>used.delete(r));hv[k].rows=[]});
+   Object.keys(fix.how).forEach(x=>{const h=fix.how[x];if(!h||(h.t!=='evo'&&h.t!=='dna')||!DONE.has(x)||usedUp(x))return;if(hv[x]&&hv[x].rows.length)return;
+    const [kk,dp,ml]=x.split('|'),c=[...byId.values()].filter(r=>!used.has(r)&&!r.querySelector('.bnu').checked&&key(r.querySelector('.bnm').value)===kk&&(iv(r,'.bdp')||0)===+dp&&(iv(r,'.bml')==null||iv(r,'.bml')>=+ml));
+    if(!c.length)return;c.sort((a,b)=>(iv(a,'.bml')||0)-(iv(b,'.bml')||0));const r=c[0];used.add(r);hv[x]={n:1,lv:iv(r,'.blv')||0,ml:iv(r,'.bml'),q:iv(r,'.bqy'),rows:[r]}});
    if(GONE.length)ok=false;
    if(notes.length)FIXMSG='<div class="bcw bwarn">'+[...new Set(notes)].join('<br>')+'</div>';
    // re-check the saved route's moves with today's rules (a chain saved before a rule change could carry a move it can't really have)
@@ -4720,7 +4729,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     if(a=='c'){const c=enc64(o.d);const done=()=>pmsg('Chain code copied. Paste it into “Paste a chain code” to load it.');if(navigator.clipboard)navigator.clipboard.writeText(c).then(done).catch(()=>{document.getElementById('bcpc').value=c;document.getElementById('bcpc').select();pmsg('Press Ctrl+C to copy the selected code.')});else{document.getElementById('bcpc').value=c;document.getElementById('bcpc').select();pmsg('Press Ctrl+C to copy the selected code.')}}
     if(a=='d'){if(b.dataset.sure){const P1=pjGet(),old=P1[n];delete P1[n];pjSet(P1);pjRen();pmsg(`Deleted “${n}”.`);if(window.toast)toast(`Deleted “${n}”.`,()=>{const P2=pjGet();P2[n]=old;pjSet(P2);pjRen();pmsg(`Put back “${n}”.`)})}else{b.dataset.sure=1;b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.innerHTML=IC.d}},3000)}}};PLs.appendChild(r)});
   if(!ks.length)PLs.innerHTML='<div class="bcpe">No saved chains yet. Name your setup above and press Save.</div>'};
- document.getElementById('bcps').onclick=()=>{if(solve._pend||(CUR&&!PROBE)){pmsg('Wait for the search to finish, then save.');return}const ni=document.getElementById('bcpn'),n=ni.value.trim()||T.value.trim()||'My chain';const P0=pjGet();P0[n]={at:Date.now(),d:snap(),r:routeData(),fo:true,res:usedIds()};pjSet(P0);ACTIVE_SAVE=n;ni.value='';pjRen();pmsg(`Saved “${n}”.`)};
+ document.getElementById('bcps').onclick=()=>{if(solve._pend||(CUR&&!PROBE)){pmsg('Wait for the search to finish, then save.');return}const ni=document.getElementById('bcpn'),n=ni.value.trim()||T.value.trim()||'My chain';const P0=pjGet();P0[n]={at:Date.now(),d:snap(),r:routeData(),fo:true,res:usedIds()};pjSet(P0);ACTIVE_SAVE=n;if(LAST)LAST.src=n;ni.value='';pjRen();pmsg(`Saved “${n}”.`)};
  document.getElementById('bcpi').onclick=()=>{const o=dec64(document.getElementById('bcpc').value);if(!o||!o.rows){pmsg('That code didn’t work. Chain codes start with c1-.');return}applySnap(o);document.getElementById('bcpc').value='';pmsg('Chain loaded. Save it to keep it in your list.')};
  pjRen();
  {const sv=document.getElementById('bcsv');try{if(localStorage.getItem('dw2-bcsv')==='1')sv.open=true}catch(e){}sv.addEventListener('toggle',()=>{try{localStorage.setItem('dw2-bcsv',sv.open?'1':'0')}catch(e){}});

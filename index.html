@@ -4472,24 +4472,28 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    for(let si=0;si<2;si++){const sl=slotsOf(cur.pl,cur.sc.M)[si];if(!sl)break;const kt=P(sl.tr)[0],kx=P(sl.x)[0],nd0=+P(sl.x)[1],kf0=P(sl.fp)[0];
     const C=[];dnaK.forEach(Y=>{const r=sl.side==='a'?(RT[kt]&&RT[kt][Y]):(RT[Y]&&RT[Y][kt]);if(r&&(r===kx||swK(r,nd0)===kx))C.push(Y)});
     const fdK=new Set();Object.keys(have).forEach(s=>{if(!have[s].fd)return;let k=P(s)[0];const d=+P(s)[1],m=+P(s)[2];let g=0;while(g++<4&&ST[k]<3&&m>=EVL[ST[k]]){const e=(DEK[k]||[]).find(e=>d>=e.lo&&d<=e.hi);if(!e)break;k=e.k}fdK.add(k)});
-    const pick=[...new Set([...C.filter(Y=>fdK.has(Y)),...C.filter(Y=>Y!==kf0).sort((a,b)=>gcost(a)-gcost(b)).slice(0,3)])].slice(0,5);
-    let bestS={...cur,v:val(cur.sc),Y:kf0,n:0};const h0=S=>({...S,C:new Set(S.Cr||C),vers:[slotsOf(S.pl,S.sc.M)[si].fp],hist:[{lab:'start',...fstat(S.pl,S.sc,si),acq:S.pl.acq,evo:cntEvo(S.pl),dna:S.pl.dna}]});
+    // fodder kinds to try: any you marked Fodder, then up to 8 with the best growth for the stats you picked
+    // (many kinds share the same grades, and one built from your own spare Digimon can beat one built from catches, so 3 was too few)
+    const pick=[...new Set([...C.filter(Y=>fdK.has(Y)),...C.filter(Y=>Y!==kf0).sort((a,b)=>gcost(a)-gcost(b)).slice(0,8)])].slice(0,10);
+    let bestS={...cur,v:val(cur.sc),Y:kf0,n:0};const CANDS=[bestS];const h0=S=>({...S,C:new Set(S.Cr||C),vers:[slotsOf(S.pl,S.sc.M)[si].fp],hist:[{lab:'start',...fstat(S.pl,S.sc,si),acq:S.pl.acq,evo:cntEvo(S.pl),dna:S.pl.dna}]});
     for(const Y of pick){if(SAFEHIT||VNOW()>HARD-200)break;const u=usedOf(cur.pl);
      const sd=Object.keys(have).filter(s=>!have[s].mn&&have[s].n>(u[s]||0)).map(s=>[s,have[s].fd?0:200,{t:'have'}]);
      const R2=yield* run(sd.concat(NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX)),{tgt:Y,mu:0,sk:0,n0:0,nomain:1,pen:{...PENS[1],g:gcost},dl:Math.min(HARD,VNOW()+700)});TO=false;if(!R2.goal)continue;
      const H={...cur.pl.how},F0=new Set(cur.F),ren={};const rn=id=>{const h=R2.how[id];if(h.t==='have'||h.t==='catch'){H[id]=H[id]||{t:h.t};if(!cur.pl.how[id])F0.add(id);return id}if(ren[id])return ren[id];const nid=id+'|#f'+(++FCN);ren[id]=nid;const o={t:h.t,dp:h.dp};if(h.t==='evo')o.from=rn(h.from);else{o.a=rn(h.a);o.b=rn(h.b)}H[nid]=o;F0.add(nid);return nid};
-     const yg=rn(R2.goal);H[sl.x]={...H[sl.x],[sl.fs]:yg};const rv=resim(H,cur.pl.goal,F0);if(!rv)continue;let sc;try{sc=score(rv.pl)}catch(e){continue}{const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0}}
+     const yg=rn(R2.goal);H[sl.x]={...H[sl.x],[sl.fs]:yg};const rv=resim(H,cur.pl.goal,F0);if(!rv)continue;let sc;try{sc=score(rv.pl)}catch(e){continue}{const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);CANDS.push({pl:rv.pl,F:rv.F,sc,v,Y,n:0});if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0}}
     // the DNA can also make a later stage of the same line (Ultimate + Ultimate gives Greymon instead of Agumon), as long as it still grows into the same Digimon: score those too
     {const up={};Object.keys(cur.pl.how).forEach(x=>{const h=cur.pl.how[x];if(h&&h.t==='evo')up[h.from]=x});const chain=[sl.x];let g=0;while(up[chain[chain.length-1]]&&g++<4)chain.push(up[chain[chain.length-1]]);
      for(let j=1;j<chain.length;j++){if(SAFEHIT||VNOW()>HARD-200)break;const r=P(chain[j])[0],Cr=[];dnaK.forEach(Y=>{const q=sl.side==='a'?(RT[kt]&&RT[kt][Y]):(RT[Y]&&RT[Y][kt]);if(q&&(q===r||swK(q,nd0)===r))Cr.push(Y)});if(!Cr.length)continue;
-      const pk=[...new Set([...Cr.filter(Y=>fdK.has(Y)),...Cr.slice().sort((a,b)=>gcost(a)-gcost(b)).slice(0,3)])].slice(0,4);
+      const pk=[...new Set([...Cr.filter(Y=>fdK.has(Y)),...Cr.slice().sort((a,b)=>gcost(a)-gcost(b)).slice(0,6)])].slice(0,8);
       for(const Y of pk){if(SAFEHIT||VNOW()>HARD-200)break;const u=usedOf(cur.pl);const sd=Object.keys(have).filter(s=>!have[s].mn&&have[s].n>(u[s]||0)).map(s=>[s,have[s].fd?0:200,{t:'have'}]);
        const R2=yield* run(sd.concat(NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX)),{tgt:Y,mu:0,sk:0,n0:0,nomain:1,pen:{...PENS[1],g:gcost},dl:Math.min(HARD,VNOW()+700)});TO=false;if(!R2.goal)continue;
        const H={...cur.pl.how},F0=new Set(cur.F),ren={};const rn=id=>{const h=R2.how[id];if(h.t==='have'||h.t==='catch'){H[id]=H[id]||{t:h.t};if(!cur.pl.how[id])F0.add(id);return id}if(ren[id])return ren[id];const nid=id+'|#f'+(++FCN);ren[id]=nid;const o={t:h.t,dp:h.dp};if(h.t==='evo')o.from=rn(h.from);else{o.a=rn(h.a);o.b=rn(h.b)}H[nid]=o;F0.add(nid);return nid};
        const yg=rn(R2.goal);H[chain[j]]=sl.side==='a'?{t:'dna',a:sl.tr,b:yg}:{t:'dna',a:yg,b:sl.tr};const rv=resim(H,cur.pl.goal,F0);if(!rv)continue;let sc;try{sc=score(rv.pl)}catch(e){continue}
-       {const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr}}}}
-    // fodder rounds on the chosen fodder: stop when a round adds little (Auto) or at the number picked
-    pre[si]={pl:bestS.pl,sc:bestS.sc,Y:bestS.Y,C:bestS.Cr||C};{const S0=h0(bestS),cap=CAPN;const r=roundPlan(S0,si,val,FMAX,cap);bestS=r||S0}
+       {const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);CANDS.push({pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr});if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr}}}}
+    // fodder rounds: stop when a round adds little (Auto) or at the number picked. They run on the 4 best fodder builds, not only the best one,
+    // because a build that starts a little weaker can take fodder rounds better and end stronger
+    pre[si]={pl:bestS.pl,sc:bestS.sc,Y:bestS.Y,C:bestS.Cr||C};{const cap=CAPN,top=CANDS.slice().sort((a,b)=>b.v-a.v).slice(0,4);let w=null;
+     for(const c of top){if(w&&(SAFEHIT||LEFT()<5000))break;const S0=h0(c),r=roundPlan(S0,si,val,FMAX,cap)||S0;if(!w||r.v>w.v)w=r}bestS=w||h0(bestS)}
     if(bestS.pl!==cur.pl){const ns=slotsOf(bestS.pl,bestS.sc.M)[si];info.push({si,Y:bestS.Y,n:bestS.n,kt,kx:ns?P(ns.x)[0]:kx,hist:bestS.hist||[]});cur={pl:bestS.pl,F:bestS.F,sc:bestS.sc,st:B.st}}}
    if(!info.length)return null;return {pl:cur.pl,F:cur.F,sc:cur.sc,st:B.st,info,pre}};
   const FDV=FDS.value||'a',FMAX=FDV==='a'?5:Math.max(0,+FDV||0),CAPN=40;
@@ -4525,7 +4529,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    if(ru)ALTS.push({pl:ru.pl,st:ru.st,sc:ru.sc,v:ru.v});if(PLB.order.join(';')!==bsig)ALTS.push({pl:PLB,st:base,sc:fs,v:fv,few:1})}
   if(FDV!=='0'&&!SAFEHIT){HARD=Math.max(HARD,VNOW()+4000);PHASE='extra';
    try{let top=yield* fodderPlan(B0,val,FMAX);restS2(B0.st);
-    for(const A of ALTS){if(SAFEHIT||VNOW()>HARD-1000||LEFT()<7000)break;HARD=Math.max(HARD,VNOW()+3000);const A0={pl:A.pl,st:A.st,sc:A.sc};let ta=null;try{ta=yield* fodderPlan(A0,val,FMAX)}catch(e){}
+    for(const A of ALTS){if(SAFEHIT||VNOW()>HARD-1000||LEFT()<3000)break;HARD=Math.max(HARD,VNOW()+3000);const A0={pl:A.pl,st:A.st,sc:A.sc};let ta=null;try{ta=yield* fodderPlan(A0,val,FMAX)}catch(e){}
      const vA=ta?val(ta.sc):A.v,vB=top?val(top.sc):val(B0.sc);if(ta&&vA>vB+0.002){B0=A0;top=ta;best=A.few?null:{pl:A.pl,st:A.st,sc:A.sc,v:A.v}}restS2(B0.st)}
     const v0=val(B0.sc);let worth=null,pts=[];
     if(top){pts=[{...top,v:val(top.sc),CL:CLM}];

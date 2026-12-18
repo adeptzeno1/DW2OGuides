@@ -673,6 +673,78 @@ i.sg{width:12px!important;height:10px!important;border:0!important;background:va
 .bxn.bxfold>.bxlab,.bxn.bxfold>.bxkids{display:none}.bxft{display:block;margin-top:4px;font-size:11px;padding:2px 8px}
 li.bfgrp{list-style:none;margin:8px 0}li.bfgrp>details{border:1px solid rgba(14,116,144,.5);border-left:4px solid #0e7490;border-radius:8px;padding:6px 10px;background:rgba(14,116,144,.05)}li.bfgrp>details>summary{cursor:pointer}.bfgol{margin-top:8px}.btimes{font-weight:500;text-transform:none;letter-spacing:0;color:var(--mut)}
 li.bfodl>.bstep{box-shadow:inset 3px 0 0 #0e7490}.bxfod{display:block;width:max-content;margin-top:3px}.brlu{color:#d08a00;border-color:#d08a00}
+
+/* v275: DNA Chain list: stacks, chips, role button and menu */
+#bc .bch,#bc .bcrow,#bc .bcsh{grid-template-columns:20px minmax(130px,1fr) 54px 54px 62px 92px 112px 76px 84px 46px}
+#bc .bcchips{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 6px}
+#bc .bcchips:empty{display:none}
+#bc .bchg{display:flex;flex-wrap:wrap;gap:5px}
+#bc .bchp{font:inherit;font-size:12.5px;line-height:1.5;border:1px solid var(--bd);background:none;color:var(--fg);border-radius:999px;padding:1px 10px;cursor:pointer;white-space:nowrap}
+#bc .bchp small{color:var(--mut);margin-left:5px;font-size:11.5px}
+#bc .bchp.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}#bc .bchp.on small{color:inherit;opacity:.7}
+#bc .bchp.brlm{border-color:#8b5cf6}#bc .bchp.brlf{border-color:#14a3b8}#bc .bchp.brlu{border-color:#d08a00}
+#bc .bchp.brlm.on{background:#8b5cf6;border-color:#8b5cf6;color:#fff}#bc .bchp.brlf.on{background:#0e7490;border-color:#0e7490;color:#fff}#bc .bchp.brlu.on{background:#d08a00;border-color:#d08a00;color:#fff}#bc .bchp.brln.on{background:#6b7280;border-color:#6b7280;color:#fff}
+#bc .bclim{margin:2px 0 8px;padding:5px 9px;border-left:3px solid #5ba3e8;background:rgba(91,163,232,.08);border-radius:0 6px 6px 0}
+#bc .bclim[hidden]{display:none}
+#bc .bcbulk:not(.has) #bcbmn,#bc .bcbulk:not(.has) #bcbfd,#bc .bcbulk:not(.has) #bcbmu,#bc .bcbulk:not(.has) #bcbnu,#bc .bcbulk:not(.has) #bcbrm{display:none}
+#bc .bcbulk.has{background:rgba(139,92,246,.09);border-radius:8px;padding:4px 6px}
+#bc .bcrow>.bmuw{display:none}
+#bc .brb{font-size:11.5px;padding:2px 9px;justify-self:start;white-space:nowrap;color:var(--mut)}
+#bc .brb span{font-size:9px;margin-left:2px;opacity:.8}
+#bc .brb.on{font-weight:700}
+#bc .brb.brlm{color:#a78bfa;border-color:#8b5cf6;background:rgba(139,92,246,.13)}
+#bc .brb.brlf{color:#2bb5cc;border-color:#14a3b8;background:rgba(20,163,184,.12)}
+#bc .brb.brlu{color:#e0a020;border-color:#d08a00;background:rgba(208,138,0,.13)}
+#bc .brb.brln{color:var(--fg);border-color:#6b7280;background:rgba(107,114,128,.25)}
+:root[data-theme="light"] #bc .brb.brlm{color:#6d28d9}:root[data-theme="light"] #bc .brb.brlf{color:#0e7490}:root[data-theme="light"] #bc .brb.brlu{color:#a86b00}
+.bcrm{position:fixed;z-index:450;width:240px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.bcrm button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:var(--fg);font:inherit;font-size:13.5px;padding:6px 8px;border-radius:6px;cursor:pointer}
+.bcrm button:hover,.bcrm button:focus-visible{background:rgba(127,127,127,.16);outline:none}
+.bcrm button.on{font-weight:700}
+.bcrm small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;line-height:1.3}
+.bcrm .brd{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;border:1px solid var(--mut)}
+.bcrm .brd.brlm{background:#8b5cf6;border-color:#8b5cf6}.bcrm .brd.brlf{background:#14a3b8;border-color:#14a3b8}.bcrm .brd.brlu{background:#d08a00;border-color:#d08a00}.bcrm .brd.brln{background:#6b7280;border-color:#6b7280}.bcrm .brd.bmvd{border-color:transparent}
+.bcrm button.on .brd:not(.brlm):not(.brlf):not(.brlu):not(.brln){background:var(--fg);border-color:var(--fg)}
+.bcrm hr{border:0;border-top:1px solid var(--bd);margin:4px 2px}
+#bc .bcsh{display:grid;gap:6px;align-items:center;width:100%;font:inherit;font-size:13.5px;color:var(--fg);background:var(--card);border:0;border-bottom:1px solid var(--bd);padding:6px 10px;text-align:left;cursor:pointer}
+#bc .bcsh:hover{background:rgba(127,127,127,.08)}
+#bc .bcsh[hidden]{display:none}
+#bc .bshc{color:var(--mut);font-size:12px;transition:transform .15s;justify-self:center}
+#bc .bcsh.isopen .bshc{transform:rotate(90deg)}
+#bc .bshn{display:flex;align-items:center;gap:7px;min-width:0}
+#bc .bshn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bc .bshp{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center}
+#bc .bshp img{max-width:26px;max-height:26px;image-rendering:pixelated}
+#bc .bshx{font-size:11.5px;font-weight:700;background:rgba(127,127,127,.2);border-radius:999px;padding:0 7px;white-space:nowrap}
+#bc .bshx small{font-weight:400;color:var(--mut)}
+#bc .bshm{display:none}
+#bc .bshv{font-size:13px;font-variant-numeric:tabular-nums;padding-left:7px;white-space:nowrap}
+#bc .bshq{display:flex;align-items:center;gap:3px}
+#bc .bsht{grid-column:7/-1;display:flex;flex-wrap:wrap;gap:4px}
+#bc .bsht .brole{font-size:10.5px}
+#bc .brole.bruse{color:#2fae5e;border-color:#2fae5e}
+#bcown.bstk .bcrow.bcin{background:rgba(127,127,127,.045)}
+#bcown.bstk .bcrow.bcin.bcbank>.acw,#bcown.bstk .bcrow.bcin>.bpic{visibility:hidden}
+#bcown.bstk .bcrow.bcin.bused{background:rgba(47,174,94,.13)}
+#bcown.bcards .bcsh{display:none}
+@media (max-width:640px){
+ #bc .bcgh{top:0}
+ #bc .bcsh{grid-template-columns:minmax(0,1fr) auto;padding:8px 10px;gap:8px}
+ #bc .bcsh .bshc,#bc .bcsh .bshv{display:none}
+ #bc .bshn{flex-wrap:wrap;row-gap:0}
+ #bc .bshm{display:block;flex-basis:100%;padding-left:33px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+ #bc .bsht{grid-column:auto;justify-content:flex-end;max-width:140px}
+ #bcown:not(.bcards) .bcrow>.bmvt,#bcown:not(.bcards) .bcrow>.bsend,#bcown:not(.bcards) .bcrow>.brm{display:none}
+ #bcown:not(.bcards) .bcrow>.acw,#bcown:not(.bcards) .bcrow>.bnm{grid-column:2/8}
+ #bcown:not(.bcards) .bcrow>.brb{grid-row:2;grid-column:7/9;align-self:end;justify-self:stretch;padding:3px 6px}
+ #bcown.bstk:not(.bcards) .bcrow.bcin.bcbank>.acw{display:none}
+ #bcown.bstk:not(.bcards) .bcrow.bcin.bcbank>*{grid-row:1}
+ #bcown.bstk:not(.bcards) .bcrow.bcin.bcbank>.bkm{grid-row:2}
+ #bcown.bstk:not(.bcards) .bcrow.bcin.bcbank>.brb{grid-column:7/9}
+ #bcown.bstk:not(.bcards) .bcrow.bcin.bcbank>.bbkc{display:none}
+ #bc .bctb>label[for=bcso]{display:none}
+ #bcown.bstk:not(.bcards) .bcrow.bcin.bcbank>.bsl{grid-column:1}
+}
 </style>
 <style>
 /* DNA chain: route options and similar routes */
@@ -692,6 +764,8 @@ li.bfodl>.bstep{box-shadow:inset 3px 0 0 #0e7490}.bxfod{display:block;width:max-
 </style>
 <div class="hdr"><h1>Digimon World 2 Online Tools</h1><button type="button" id="thm" class="thm" aria-label="Switch colour theme"></button></div>
 <script>window.__H0=location.hash;
+// most Digimon the DNA Chain list and search take at once (search time barely depends on it: equal Digimon are grouped)
+window.BCMAX=1000;
 window.qTier=q=>{if(q>100)q-=10;return q>=95?3:q>=85?2:q>=60?1:0};
 window.qBars=q=>{if(q==null||q==='')return '';q=+q;const t=qTier(q),H=[4,6.7,9.3,12];return `<span class="qb qb${t}" title="Quality ${q}${q>100?' (Chaos +10)':''}: ${['Normal','Fine','Rare','Perfect'][t]}" aria-hidden="true"><svg viewBox="0 0 14 12" width="14" height="12">${H.map((h,i)=>`<rect x="${i*3.7}" y="${12-h}" width="2.6" height="${h}" rx=".4"${i<=t?' class="on"':''}/>`).join('')}</svg></span>`};</script>
 <script>(function(){const R=document.documentElement,B=document.getElementById('thm'),sys=()=>window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
@@ -788,9 +862,10 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <div class="dsec dcs"><h4>Digimon you have <span id="bccnt" class="bcl"></span> <button type="button" class="bchb" id="bchb" aria-expanded="false" aria-controls="bchp" title="What do the buttons do?"><span class="blx" aria-hidden="true">!</span><span class="bchbt">What do the buttons do?</span></button></h4><div class="bchp" id="bchp" hidden><dl><dt><span class="brole brlm">Main</span></dt><dd>The route starts from this Digimon and builds up from it. In every DNA it stays the higher-level parent, so it passes on its Max level and Quality all the way to the end. Needs its Max level. Mark more than one and the route picks the best; a route never uses two Mains.</dd><dt><span class="brole brlf">Fodder</span></dt><dd>A partner for your Main: it feeds its stats into a DNA but is never the main line. With <b>Best stats</b>, the fodder plan tries these first.</dd><dt><span class="brole brlu">Must use</span></dt><dd>The route has to include this Digimon somewhere, wherever is cheapest, for example to pass its moves down.</dd><dt><span class="brole brln">Don&rsquo;t use</span></dt><dd>Leaves it out of the search for now, without removing it or changing your DigiBank.</dd><dt>Moves</dt><dd>Add moves a Digimon already knows, so the route can count them.</dd><dt>Max level</dt><dd>Leave it blank if you don&rsquo;t know it, and the route won&rsquo;t limit that Digimon by level.</dd></dl></div>
 <label class="bck bcubl"><input type="checkbox" id="bcub"> <span><b>Use my DigiBank</b>: include every Digimon ticked &ldquo;Use in chain&rdquo; there, kept up to date automatically. <span id="bcubn" class="bcl"></span></span></label>
 <label class="bck bcubl"><input type="checkbox" id="bcresok"> <span><b>Use reserved Digimon</b>: let the search use Digimon that your followed saved plans use. Off by default.</span></label>
-<div class="bctb"><input id="bcq" type="search" placeholder="Search your Digimon" autocomplete="off" aria-label="Search your Digimon"><label for="bcso" class="bcl">Sort</label><select id="bcso"><option value="add">Order added</option><option value="name">Name</option><option value="stage">Stage</option><option value="dp">DP</option><option value="ml">Max level</option><option value="q">Quality</option></select><label class="bctg"><input type="checkbox" id="bcgs"> By stage</label><span class="bkvw" role="group" aria-label="View"><button class="qbtn on" type="button" data-cv="l">List</button><button class="qbtn" type="button" data-cv="c">Cards</button></span><label class="bctg" id="bcuol" hidden><input type="checkbox" id="bcuo"> Only ones the route uses</label></div>
-<div class="bcbulk"><label class="bctg"><input type="checkbox" id="bcsa"> Select all</label><span id="bcsn" class="bcl"></span><button class="qbtn" id="bcbmn" type="button" disabled>Main</button><button class="qbtn" id="bcbfd" type="button" disabled>Fodder</button><button class="qbtn" id="bcbmu" type="button" disabled>Must use</button><button class="qbtn" id="bcbnu" type="button" disabled>Don&rsquo;t use</button><button class="qbtn" id="bcbrm" type="button" disabled>Remove</button><span class="sep"></span><button class="qbtn" id="bcdup" type="button">Remove duplicates</button><button class="qbtn" id="bcclr" type="button">Clear all</button></div>
-<div class="bcbox" id="bcbox"><div class="bch" aria-hidden="true"><span></span><span>Digimon</span><span>DP</span><span>Level</span><span>Max level</span><span>Quality</span><span>Use in search</span><span></span><span></span><span></span></div>
+<div class="bctb"><input id="bcq" type="search" placeholder="Search your Digimon" autocomplete="off" aria-label="Search your Digimon"><label for="bcso" class="bcl">Sort</label><select id="bcso"><option value="stage">Stage, then name</option><option value="best">Best first</option><option value="dp">Highest DP</option><option value="ml">Max level</option><option value="q">Quality</option><option value="cnt">Most copies</option><option value="name">Name</option><option value="add">Order added</option></select><span class="bkvw" role="group" aria-label="View"><button class="qbtn on" type="button" data-cv="s" title="One line per kind of Digimon; tap it to see each one">Stacked</button><button class="qbtn" type="button" data-cv="l" title="One row per Digimon">List</button><button class="qbtn" type="button" data-cv="c">Cards</button></span><label class="bctg" id="bcuol" hidden><input type="checkbox" id="bcuo"> Only ones the route uses</label></div>
+<div class="bcchips" id="bcchips"></div><p class="bcl bclim" id="bclim" hidden></p>
+<div class="bcbulk" id="bcbulk"><label class="bctg"><input type="checkbox" id="bcsa"> Select all</label><span id="bcsn" class="bcl"></span><button class="qbtn" id="bcbmn" type="button" disabled>Main</button><button class="qbtn" id="bcbfd" type="button" disabled>Fodder</button><button class="qbtn" id="bcbmu" type="button" disabled>Must use</button><button class="qbtn" id="bcbnu" type="button" disabled>Don&rsquo;t use</button><button class="qbtn" id="bcbrm" type="button" disabled>Remove</button><span class="sep"></span><button class="qbtn" id="bcdup" type="button">Remove duplicates</button><button class="qbtn" id="bcclr" type="button">Clear all</button></div>
+<div class="bcbox" id="bcbox"><div class="bch" aria-hidden="true"><span></span><span>Digimon</span><span>DP</span><span>Level</span><span>Max level</span><span>Quality</span><span>Role</span><span></span><span></span><span></span></div>
 <div id="bcown"></div><p class="bcl bcnone" id="bcnone" hidden>No Digimon match.</p></div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px"><button class="qbtn" id="bcadd" type="button">Add a Digimon</button><button class="qbtn" id="bcab" type="button" aria-expanded="false" aria-controls="bcabp">Add from bank</button><button class="qbtn" id="bcmk" type="button">What can I make right now?</button><button class="qbtn" id="bcfill" type="button">Fill from DigiBank</button></div><div id="bcabp" class="bcabp" hidden></div><div class="bcsy"><span id="bcfm" class="bcl"></span></div></div>
 <div class="dsec dcs" id="bcres"><div class="bcvw" id="bcvw" hidden><span>Show as</span><button class="qbtn on" type="button" data-v="l">Steps</button><button class="qbtn" type="button" data-v="d">Diagram</button></div>
 <div id="bcout"></div></div>
@@ -3671,7 +3746,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  const bankN=()=>window.DWB?DWB.get().filter(x=>x.use!==false).length:0;
  const P_CATCH=()=>({cc:true,cu:true});
  const fakeRow=x=>{const v={'.bnm':{value:x.n},'.bdp':{value:String(x.dp||0)},'.blv':{value:x.lv!=null?String(x.lv):''},'.bml':{value:x.ml!=null?String(x.ml):''},'.bqy':{value:x.q!=null?String(x.q):''},'.bnu':{checked:false},'.bmu':{checked:false},'.bmn':{checked:false},'.bfd':{checked:false}};return {querySelector:c=>v[c]||{value:'',checked:false},_bid:x.id,_mv:(x.mv||[]).slice(),_hm:(x.hm||[]).slice(),_bl:x.bl||1,_fake:1}};
- const P_BANK=()=>{const dom=[...own.querySelectorAll('.bcrow')],ids=new Set(dom.map(r=>r._bid).filter(Boolean));return {rows:dom.concat(DWB.get().filter(x=>x.use!==false&&!ids.has(x.id)).map(fakeRow)).slice(0,150)}};
+ const P_BANK=()=>{const dom=[...own.querySelectorAll('.bcrow')],ids=new Set(dom.map(r=>r._bid).filter(Boolean));return {rows:dom.concat(DWB.get().filter(x=>x.use!==false&&!ids.has(x.id)).map(fakeRow)).slice(0,BCMAX)}};
  const P_DROP=mv=>()=>({sel:MSEL.filter(x=>x!==mv)});
  const hardMove=()=>{const SO={Rookie:0,Champion:1,Ultimate:2,Mega:3};return MSEL.slice().sort((a,b)=>SO[MVI[b][1]]-SO[MVI[a][1]])[0]};
  const dnaTxt=r=>`${r.dna} DNA${r.dna==1?'':'s'}${r.acq?`, ${r.acq} catch${r.acq==1?'':'es'}`:''}`;
@@ -3831,7 +3906,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // a Main has to be able to take part in a DNA: a Rookie needs to digivolve first (Max level 11+)
   if(MAINON){const MS=Object.keys(have).filter(x=>have[x].mn),bad2=MS.filter(x=>{const q=x.split('|');return ST[q[0]]===0&&(+q[2]<EVL[0]||!(DEK[q[0]]||[]).some(e=>+q[1]>=e.lo&&+q[1]<=e.hi))});
    if(bad2.length===MS.length)return warn(`<b>${bad2.map(x=>DISP(x.split('|')[0])).join(', ')} can&rsquo;t be a Main here.</b> ${bad2.length>1?'They are Rookies':'It&rsquo;s a Rookie'} with a Max level below 11, so ${bad2.length>1?'they':'it'} can&rsquo;t digivolve, and Rookies can&rsquo;t DNA Digivolve. Raise the Max level, or untick <b>Main</b>.`)}
-  if(rowsN>150)return warn('Find route works with up to 150 Digimon at a time. Remove some, or untick &ldquo;Use in chain&rdquo; on some in your DigiBank.');
+  if(rowsN>BCMAX)return warn('Find route works with up to '+BCMAX+' Digimon at a time. Remove some, or untick &ldquo;Use in chain&rdquo; on some in your DigiBank.');
   const tgt=MKR?0:Math.min(ML,Math.max(0,parseInt(OV.tm!=null?OV.tm:TM.value)||0,SMC.checked&&!anyT&&SMP.value!=='ml'?bsLv():0)),skN=(SK.checked&&tk&&!anyT&&!MKR)?SKL[ST[tk]]:0,need0=Math.max(skN,tgt),P=s=>s.split('|');
   const run=function*(seeds,o={}){const ANYR=anyT&&!o.tgt,TGK=o.tgt||tk,PEN=o.pen||null,QM=o.qc||null,MQ=!o.qc&&!o.nomain&&!o.reach&&MAINON,QX=QM||MQ,DL=Math.min(o.dl||Infinity,HARD),RQM=o.mu!=null?o.mu:FULL,RQS=o.sk!=null?o.sk:SFULL,N0=o.n0!=null?o.n0:need0;
    const KS=Object.keys(ST),N=KS.length,KI={};KS.forEach((k,i)=>KI[k]=i);const D1=CAP+1,M1=ML+1;
@@ -4750,24 +4825,24 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  function abFree(){if(!window.DWB)return [];const rows=[...own.querySelectorAll('.bcrow')],ids=new Set(rows.map(r=>r._bid).filter(Boolean));
   const loose=rows.filter(r=>!r._bid||!ids.has(r._bid)).map(r=>{const q=c=>r.querySelector(c).value;return {n:(PROP[q('.bnm').trim().toLowerCase()]||''),lv:abNum(q('.blv')),ml:abNum(q('.bml')),q:abNum(q('.bqy')),dp:abNum(q('.bdp'))||0}});
   return DWB.get().filter(x=>{if(ids.has(x.id))return false;const i=loose.findIndex(l=>l.n===x.n&&l.lv===x.lv&&l.ml===x.ml&&l.q===x.q&&l.dp===(x.dp||0));if(i>=0){loose.splice(i,1);return false}return true})}
- function abRen(){const F=abFree(),n=own.querySelectorAll('.bcrow').length,blank=[...own.querySelectorAll('.bcrow')].filter(r=>!r.querySelector('.bnm').value.trim()).length,room=150-n+blank;
+ function abRen(){const F=abFree(),n=own.querySelectorAll('.bcrow').length,blank=[...own.querySelectorAll('.bcrow')].filter(r=>!r.querySelector('.bnm').value.trim()).length,room=BCMAX-n+blank;
   if(!window.DWB||!DWB.get().length){ABP.innerHTML='<div class="bcl">Your DigiBank is empty. Add Digimon on the DigiBank tab first.</div>';return}
   if(!F.length){ABP.innerHTML='<div class="bcl">Every Digimon in your bank is already in your list.</div>';return}
   const q=ABQ.trim().toLowerCase(),L=F.filter(x=>!q||x.n.toLowerCase().includes(q)).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(b.dp||0)-(a.dp||0)||((b.ml||0)-(a.ml||0))||a.n.localeCompare(b.n));
   const foc=document.activeElement&&document.activeElement.id==='bcabq';
-  ABP.innerHTML=`<div class="abh"><span>${F.length} not in your list yet. Tap one to add it.${room<=0?' <b>Your list is full (150).</b>':''}</span>${F.length>8?'<input id="bcabq" type="search" placeholder="Search" autocomplete="off" aria-label="Search your bank">':''}</div><div class="bml2">`+
+  ABP.innerHTML=`<div class="abh"><span>${F.length} not in your list yet. Tap one to add it.${room<=0?' <b>Your list is full (${BCMAX}).</b>':''}</span>${F.length>8?'<input id="bcabq" type="search" placeholder="Search" autocomplete="off" aria-label="Search your bank">':''}</div><div class="bml2">`+
    (L.length?L.map(x=>{const p=PIC[KEY(x.n)];return `<button type="button" class="bmkc${x.fav?' fv':''}" data-id="${x.id}"${room<=0?' disabled':''}>${p?`<img src="${p}" alt="">`:''}${x.fav?'<span class="st">★</span>':''}${x.n} <small>Lv ${x.lv??'?'} · Max ${x.ml??'?'} · DP ${x.dp||0}${x.q!=null?' · Q '+x.q:''}</small></button>`}).join(''):'<span class="bcl">No match.</span>')+'</div>';
   const qi=document.getElementById('bcabq');if(qi){qi.value=ABQ;qi.oninput=()=>{ABQ=qi.value;abRen()};if(foc){qi.focus();qi.setSelectionRange(ABQ.length,ABQ.length)}}}
  ABB.onclick=()=>{ABP.hidden=!ABP.hidden;ABB.classList.toggle('on',!ABP.hidden);ABB.setAttribute('aria-expanded',!ABP.hidden);if(!ABP.hidden)abRen()};
  ABP.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b||b.disabled)return;const x=DWB.get().find(z=>z.id===b.dataset.id);if(!x)return;
   const blank=[...own.querySelectorAll('.bcrow')].find(r=>!r.querySelector('.bnm').value.trim());if(blank)blank.remove();
-  if(own.querySelectorAll('.bcrow').length>=150)return;addRow([x.n,String(x.dp||0),x.lv!=null?String(x.lv):'',x.ml!=null?String(x.ml):'',false,x.mv||[],x.q!=null?String(x.q):'',x.id,false,x.hm||[],x.bl||1]);store();abRen()});
+  if(own.querySelectorAll('.bcrow').length>=BCMAX)return;addRow([x.n,String(x.dp||0),x.lv!=null?String(x.lv):'',x.ml!=null?String(x.ml):'',false,x.mv||[],x.q!=null?String(x.q):'',x.id,false,x.hm||[],x.bl||1]);store();abRen()});
  if(window.DWB)DWB.on(()=>{if(!ABP.hidden)abRen()});
  document.getElementById('bcfill').onclick=()=>{const fm=document.getElementById('bcfm');if(!window.DWB)return;const L=DWB.get().filter(x=>x.use!==false);
   if(!L.length){fm.textContent='Your DigiBank has no Digimon ticked “Use in DNA Chain”.';return}
-  const pick=L.slice().sort((a,b)=>(b.dp-a.dp)||((b.ml||b.lv||0)-(a.ml||a.lv||0))).slice(0,150);[...own.querySelectorAll('.bcrow')].forEach(r=>{if(!r._bk)r.remove()});
+  const pick=L.slice().sort((a,b)=>(b.dp-a.dp)||((b.ml||b.lv||0)-(a.ml||a.lv||0))).slice(0,BCMAX);[...own.querySelectorAll('.bcrow')].forEach(r=>{if(!r._bk)r.remove()});
   pick.forEach(x=>addRow([x.n,String(x.dp||0),x.lv!=null?String(x.lv):'',x.ml!=null?String(x.ml):'',false,x.mv||[],x.q!=null?String(x.q):'',x.id,false,x.hm||[],x.bl||1]));store();
-  fm.textContent=`Filled with ${pick.length} Digimon from your DigiBank`+(L.length>150?` (the 150 with the highest DP and Max level; untick some in the bank to choose).`:'.')};
+  fm.textContent=`Filled with ${pick.length} Digimon from your DigiBank`+(L.length>BCMAX?` (the ${BCMAX} with the highest DP and Max level; untick some in the bank to choose).`:'.')};
  if(window.DWB)DWB.on(()=>{own.querySelectorAll('.bcrow').forEach(r=>{if(!r._bid)return;const o=DWB.get().find(x=>x.id===r._bid);if(!o){r._bid=null;return}if(r.contains(document.activeElement))return;
   const s=(c,v)=>{const el=r.querySelector(c);if(el.value!==v)el.value=v};s('.bnm',o.n);s('.bdp',String(o.dp||0));s('.blv',o.lv!=null?String(o.lv):'');s('.bml',o.ml!=null?String(o.ml):'');s('.bqy',o.q!=null?String(o.q):'')})});
  out.addEventListener('click',e=>{const b=e.target.closest('.bdone');if(!b||!LAST)return;const {how,have,mvl,mlr,unk,P,qOf}=LAST,s=b.dataset.s,h=how[s],[k,d,m,,sk]=P(s);
@@ -4800,23 +4875,29 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   store();solve(undefined,{keep:1,row:nr,cs:w.dataset.s,nm:w.dataset.n});nr.scrollIntoView({block:'nearest'})});
 
  /* ---- tidy list: compact rows or cards, search, sort, stage groups, bulk actions, DigiBank link, route highlight ---- */
- (()=>{try{const $=id=>document.getElementById(id),Q=$('bcq'),SOr=$('bcso'),GS=$('bcgs'),UB=$('bcub'),UO=$('bcuo'),SA=$('bcsa'),CNT=$('bccnt'),NONE=$('bcnone'),FILL=$('bcfill');
+ (()=>{try{const $=id=>document.getElementById(id),Q=$('bcq'),SOr=$('bcso'),UB=$('bcub'),UO=$('bcuo'),SA=$('bcsa'),CNT=$('bccnt'),NONE=$('bcnone'),FILL=$('bcfill');
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let U={};try{U=JSON.parse(localStorage.getItem('dw2-bcui')||'{}')||{}}catch(e){}
-  let CV=U.cv==='c'?'c':'l';SOr.value=U.so||'add';if(!SOr.value)SOr.value='add';GS.checked=!!U.gs;const COL=new Set(U.col||[]);
-  const saveUI=()=>{try{localStorage.setItem('dw2-bcui',JSON.stringify({cv:CV,so:SOr.value,gs:GS.checked,col:[...COL]}))}catch(e){}};
+  // v275: the Stacked view is the default; an old "Order added" sort becomes "Stage, then name"
+  if(!U.v2){U.cv='s';if(!U.so||U.so==='add')U.so='stage'}
+  let CV=U.cv==='c'?'c':U.cv==='l'?'l':'s';SOr.value=U.so||'stage';if(!SOr.value)SOr.value='stage';const COL=new Set(U.col||[]),OPEN=new Set(U.op||[]),SHUTF=new Set();let STGF=-1,ROLEF='',FKEY='';
+  const saveUI=()=>{try{localStorage.setItem('dw2-bcui',JSON.stringify({v2:1,cv:CV,so:SOr.value,col:[...COL],op:[...OPEN]}))}catch(e){}};
   const rows=()=>[...own.querySelectorAll('.bcrow')];
   const val=(r,c)=>r.querySelector(c).value.trim(),num=(r,c)=>{const v=parseInt(val(r,c));return isNaN(v)?null:v};
   const nmOf=r=>{const v=val(r,'.bnm');return v?PROP[v.toLowerCase()]||null:null};
   const stOf=r=>{const n=nmOf(r);if(!n)return 4;const s=ST[KEY(n)];return s==null?4:s};
   const MAXMU=6,MAXMN=3;
+  // Main, Fodder, Must use, Don't use: the role button on each row shows which one (if any) is set
+  const RL={bmn:['Main','brlm','Starts the route; stays the higher-level parent'],bfd:['Fodder','brlf','A partner for your Main, never the main line'],bmu:['Must use','brlu','The route has to include it'],bnu:['Don\u2019t use','brln','Left out of the search for now']};
+  const roleOf=r=>['bmn','bfd','bmu','bnu'].find(c=>r.querySelector('.'+c).checked)||'';
   // what each row shows: its sprite, its Quality bars, and a summary for the card view
   const sum=r=>{const n=nmOf(r),p=n&&PIC[KEY(n)],pi=r.querySelector('.bpic'),ph=p?`<img src="${p}" alt="">`:'';if(pi._p!==ph){pi.innerHTML=ph;pi._p=ph}
    const q=num(r,'.bqy'),ok=q!=null&&q>=0&&q<=110;r.querySelector('.bqb').innerHTML=ok?qBars(q):'';
    const lv=num(r,'.blv'),ml=num(r,'.bml'),dp=num(r,'.bdp')||0,mv=(r._mv||[]).length,st=stOf(r);
    r.querySelector('.bcsm').innerHTML=`<b data-nolink>${esc(val(r,'.bnm')||'New Digimon')}</b><span>${st<4?STN[st]+' &middot; ':''}DP ${dp} &middot; Lv ${lv??'?'} / ${ml??'?'}</span><span>${ok?qBars(q)+'Quality '+q:'Quality ?'}</span>`+
     `${r.querySelector('.bmn').checked?'<i class="bpn bimn">Main</i>':''}${r.querySelector('.bfd').checked?'<i class="bpn bifd">Fodder</i>':''}${r.querySelector('.bmu').checked?'<i class="bpn">Must use</i>':''}${r.querySelector('.bnu').checked?'<i class="bsk">Not used</i>':''}${mv?`<i>${mv} move${mv>1?'s':''}</i>`:''}${r._bk?'<i class="bbk">DigiBank</i>':''}${r.classList.contains('bused')?'<i class="bus">Used</i>':''}`;
-   r.querySelector('.bmvt').textContent=mv?`Moves (${mv})`:'Moves';r.classList.toggle('bskip',r.querySelector('.bnu').checked)};
+   r.querySelector('.bmvt').textContent=mv?`Moves (${mv})`:'Moves';r.classList.toggle('bskip',r.querySelector('.bnu').checked);
+   const rb=r.querySelector('.brb');if(rb){const c=roleOf(r),t=c?RL[c][0]:'Role';rb.innerHTML=`${t} <span aria-hidden="true">&#9662;</span>`;rb.className='qbtn brb'+(c?' '+RL[c][1]+' on':'')}};
   let AT=null;const later=()=>{clearTimeout(AT);AT=setTimeout(arrange,60)};
   const openEd=r=>{if(CV!=='c')return;closeEd();r.classList.add('bced');r.querySelector('.bkm').hidden=false;let bd=$('bcbd');if(!bd){bd=document.createElement('div');bd.id='bcbd';bd.onclick=closeEd;document.body.appendChild(bd)}bd.hidden=false;const f=r.querySelector('.bcok');if(f)f.focus({preventScroll:true})};
   const closeEd=()=>{const e=own.querySelector('.bced');if(e){e.classList.remove('bced');e.querySelector('.bkm').hidden=true;const mb=e.querySelector('.bmvt');mb.classList.remove('on');mb.setAttribute('aria-expanded','false');sum(e)}const bd=$('bcbd');if(bd)bd.hidden=true;later()};
@@ -4835,26 +4916,80 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    r.querySelector('.bcok').onclick=e=>{e.stopPropagation();closeEd()};
    r.addEventListener('click',e=>{if(CV!=='c'||r.classList.contains('bced'))return;if(e.target.closest('.bsl,button,input,a,.dg'))return;openEd(r)});
    const rm=r.querySelector('.brm');rm.addEventListener('click',()=>{if(r.classList.contains('bced')){const bd=$('bcbd');if(bd)bd.hidden=true;r.classList.remove('bced')}later()});
+   if(!r.querySelector('.brb')){const b=document.createElement('button');b.type='button';b.className='qbtn brb';b.setAttribute('aria-haspopup','menu');r.querySelector('.bmuw').after(b);b.onclick=e=>{e.stopPropagation();roleMenu(r,b)}}
    if(r._bk)bankLook(r);sum(r)};
-  const _add=addRow;addRow=function(v){const r=_add(v);prep(r);later();return r};
+  // the role menu: one floating menu for every row (on phones it also holds Moves, Send to bank and Remove)
+  let RM=null;const shutRM=()=>{if(RM){RM.remove();RM=null}};
+  const phone=()=>matchMedia('(max-width:640px)').matches;
+  function roleMenu(r,b){if(RM&&RM._r===r){shutRM();return}shutRM();const cur=roleOf(r),m=document.createElement('div');m.className='bcrm';m.setAttribute('role','menu');m._r=r;
+   const it=(k,lab,sub,cls,on)=>`<button type="button" role="menuitem" data-a="${k}"${on?' class="on"':''}><span class="brd ${cls||''}"></span><span>${lab}${sub?`<small>${sub}</small>`:''}</span></button>`;
+   let h=it('','Normal','The search may use it','',!cur)+Object.keys(RL).map(c=>it(c,RL[c][0],RL[c][2],RL[c][1],cur===c)).join('');
+   if(phone()){const mv=(r._mv||[]).length;h+='<hr>'+it('mv',mv?`Moves (${mv})`:'Moves','Moves it already knows','bmvd')+(r._bk?'':it('send','Send to bank','Save it to your DigiBank','bmvd')+it('rm','Remove','Take it off this list','bmvd'))}
+   m.innerHTML=h;document.body.appendChild(m);RM=m;
+   const q=b.getBoundingClientRect(),w=m.offsetWidth,x=Math.max(8,Math.min(innerWidth-w-8,q.right-w)),dn=q.bottom+6+m.offsetHeight<innerHeight;m.style.left=x+'px';m.style.top=(dn?q.bottom+6:Math.max(8,q.top-6-m.offsetHeight))+'px';
+   m.onclick=e=>{const t=e.target.closest('button[data-a]');if(!t)return;const a=t.dataset.a;shutRM();
+    if(a==='mv'){r.querySelector('.bmvt').click();return}if(a==='send'){r.querySelector('.bsend').click();return}if(a==='rm'){r.querySelector('.brm').click();return}
+    if(!a){['bmn','bfd','bmu','bnu'].forEach(c=>r.querySelector('.'+c).checked=false);sum(r);store();later();return}
+    const el=r.querySelector('.'+a);if(el.checked)return;el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));sum(r);later()};
+   const f=m.querySelector('button.on')||m.querySelector('button');if(f)f.focus({preventScroll:true})}
+  document.addEventListener('click',e=>{if(RM&&!RM.contains(e.target)&&!e.target.closest('.brb'))shutRM()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RM){shutRM();e.stopPropagation()}},true);
+  ['wheel','touchmove','resize'].forEach(ev=>window.addEventListener(ev,e=>{if(RM&&!(e.target&&e.target.closest&&e.target.closest('.bcrm')))shutRM()},{passive:true}));
+  // Digimon added after the page loaded (typed, caught, made by a DNA) keep their stack open so they don't vanish into it
+  let READY=0;const _add=addRow;addRow=function(v){const r=_add(v);if(READY)r._fresh=1;prep(r);later();return r};
   // headers for the stage groups live in the list too; CSS order puts everything in place without moving rows around
   const GN=['Rookie','Champion','Ultimate','Mega','Not picked yet'];
   const hdr=g=>{let h=own.querySelector(`.bcgh[data-g="${g}"]`);if(!h){h=document.createElement('button');h.type='button';h.className='bcgh';h.dataset.g=g;own.appendChild(h)}return h};
-  own.addEventListener('click',e=>{const h=e.target.closest('.bcgh');if(!h)return;const g=+h.dataset.g;if(COL.has(g))COL.delete(g);else COL.add(g);saveUI();arrange()});
+  own.addEventListener('click',e=>{const sh=e.target.closest('.bcsh');if(sh){const k=sh.dataset.k;if(sh._forced){if(SHUTF.has(k))SHUTF.delete(k);else SHUTF.add(k)}else{if(OPEN.has(k))OPEN.delete(k);else OPEN.add(k);saveUI()}arrange();return}
+   const h=e.target.closest('.bcgh');if(!h)return;const g=+h.dataset.g;if(COL.has(g))COL.delete(g);else COL.add(g);saveUI();arrange()});
+  $('bcchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sg!=null)STGF=+b.dataset.sg;if(b.dataset.rl!=null)ROLEF=ROLEF===b.dataset.rl?'':b.dataset.rl;arrange()});
   const CMP={name:(a,b)=>val(a,'.bnm').localeCompare(val(b,'.bnm')),stage:(a,b)=>stOf(a)-stOf(b)||val(a,'.bnm').localeCompare(val(b,'.bnm')),dp:(a,b)=>(num(b,'.bdp')||0)-(num(a,'.bdp')||0),ml:(a,b)=>(num(b,'.bml')??-1)-(num(a,'.bml')??-1),q:(a,b)=>(num(b,'.bqy')??-1)-(num(a,'.bqy')??-1)};
-  function arrange(){const R=rows(),q=Q.value.trim().toLowerCase(),uo=UO.checked&&!$('bcuol').hidden,grp=GS.checked;
-   R.forEach((r,i)=>r._i=i);let L=R.slice();const c=CMP[SOr.value];if(c)L.sort((a,b)=>c(a,b)||a._i-b._i);
-   const blank=r=>!val(r,'.bnm');L.sort((a,b)=>(blank(a)?1:0)-(blank(b)?1:0));
-   const cnt=[0,0,0,0,0],vis=[0,0,0,0,0];let shown=0;
-   L.forEach((r,i)=>{if(blank(r)){const h=!!(q||uo);r.classList.toggle('bcx',h);r.style.order=9000+i;return}const g=grp?stOf(r):0,hit=blank(r)?!q&&!uo:(!q||val(r,'.bnm').toLowerCase().includes(q)||(r._mv||[]).some(m=>m.toLowerCase().includes(q)))&&(!uo||r.classList.contains('bused'));
-    if(!blank(r))cnt[g]++;if(hit)vis[g]++;const hide=!hit||(grp&&COL.has(g)&&!blank(r));r.classList.toggle('bcx',hide);if(!hide&&!blank(r))shown++;r.style.order=(grp?g*1000+1:0)+i});
+  const best=r=>(num(r,'.bml')??0)*200+(num(r,'.bqy')??0);
+  CMP.best=(a,b)=>best(b)-best(a);CMP.cnt=CMP.stage;
+  // copies inside a stack: highest DP, then Quality, then Max level
+  const inStk=(a,b)=>(num(b,'.bdp')||0)-(num(a,'.bdp')||0)||(num(b,'.bqy')??-1)-(num(a,'.bqy')??-1)||(num(b,'.bml')??-1)-(num(a,'.bml')??-1)||a._i-b._i;
+  const rng=(L,c)=>{const v=L.map(r=>c==='.bdp'?(num(r,c)||0):num(r,c)).filter(x=>x!=null);if(!v.length)return '?';const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?''+lo:lo+'&ndash;'+hi};
+  const SH={};const shdr=k=>{let h=SH[k];if(!h||!h.isConnected){h=document.createElement('button');h.type='button';h.className='bcsh';h.dataset.k=k;own.appendChild(h);SH[k]=h}return h};
+  function arrange(){const R=rows(),q=Q.value.trim().toLowerCase(),uo=UO.checked&&!$('bcuol').hidden,grp=SOr.value==='stage',stk=CV==='s';
+   own.classList.toggle('bstk',stk);$('bcbox').classList.toggle('bstk',stk);
+   const fk=[q,uo,ROLEF].join('|');if(fk!==FKEY){FKEY=fk;SHUTF.clear()}
+   R.forEach((r,i)=>r._i=i);const blank=r=>!val(r,'.bnm'),named=R.filter(r=>!blank(r));
+   const hitQ=r=>!q||val(r,'.bnm').toLowerCase().includes(q)||(r._mv||[]).some(m=>m.toLowerCase().includes(q));
+   const pass=r=>hitQ(r)&&(!uo||r.classList.contains('bused'))&&(STGF<0||stOf(r)===STGF)&&(!ROLEF||roleOf(r)===ROLEF);
+   const filt=!!(q||uo||ROLEF||STGF>=0),fopen=!!(q||uo||ROLEF);
+   const cnt=[0,0,0,0,0],vis=[0,0,0,0,0],kinds=[0,0,0,0,0];let shown=0;const used=new Set();
+   if(!stk){let L=named.slice();const c=CMP[SOr.value];if(c)L.sort((a,b)=>c(a,b)||a._i-b._i);
+    L.forEach((r,i)=>{const g=grp?stOf(r):0,hit=pass(r);cnt[g]++;if(hit)vis[g]++;const hide=!hit||(grp&&COL.has(g));r.classList.toggle('bcx',hide);r.classList.remove('bcin');if(!hide)shown++;r.style.order=(grp?g*1e6+1:0)+i})}
+   else{const M=new Map();named.forEach(r=>{const n=nmOf(r),k=n?KEY(n):'?'+val(r,'.bnm').toLowerCase();r._sk=k;if(!M.has(k))M.set(k,[]);M.get(k).push(r)});
+    const top=(L,f)=>Math.max(...L.map(f));
+    let S=[...M.entries()].map(([k,L])=>({k,L:L.slice().sort(inStk),g:stOf(L[0]),n:nmOf(L[0])||val(L[0],'.bnm'),i0:Math.min(...L.map(r=>r._i))}));
+    const byN=(a,b)=>a.n.localeCompare(b.n),so=SOr.value;
+    S.sort(so==='best'?(a,b)=>top(b.L,best)-top(a.L,best)||byN(a,b):so==='dp'?(a,b)=>top(b.L,r=>num(r,'.bdp')||0)-top(a.L,r=>num(r,'.bdp')||0)||byN(a,b):so==='ml'?(a,b)=>top(b.L,r=>num(r,'.bml')??-1)-top(a.L,r=>num(r,'.bml')??-1)||byN(a,b):so==='q'?(a,b)=>top(b.L,r=>num(r,'.bqy')??-1)-top(a.L,r=>num(r,'.bqy')??-1)||byN(a,b):so==='cnt'?(a,b)=>b.L.length-a.L.length||byN(a,b):so==='add'?(a,b)=>a.i0-b.i0:so==='stage'?(a,b)=>a.g-b.g||byN(a,b):byN);
+    const foc=document.activeElement&&own.contains(document.activeElement)?document.activeElement.closest('.bcrow'):null;
+    S.forEach((st,si)=>{const g=grp?st.g:0,V=st.L.filter(pass);cnt[g]+=st.L.length;if(!V.length){st.hide=1;return}vis[g]+=V.length;kinds[g]++;
+     const forced=fopen||(foc&&st.L.includes(foc))||st.L.some(r=>r._fresh&&!r._bk),open=forced?!SHUTF.has(st.k):OPEN.has(st.k),gs=grp&&COL.has(g);
+     const h=shdr(st.k);used.add(h);h._forced=forced;h.hidden=gs;h.style.order=g*1e6+si*1000+500;h.classList.toggle('isopen',open);h.setAttribute('aria-expanded',open);
+     const pic=PIC[st.k]?`<img src="${PIC[st.k]}" alt="">`:'',roles=Object.keys(RL).map(c=>[c,st.L.filter(r=>roleOf(r)===c).length]).filter(x=>x[1]),nu=st.L.filter(r=>r.classList.contains('bused')).length;
+     const qs=st.L.map(r=>num(r,'.bqy')).filter(x=>x!=null),qb=qs.length?qBars(Math.max(...qs)):'';
+     const tags=roles.map(([c,n])=>`<span class="brole ${RL[c][1]}">${st.L.length>1?n+' ':''}${RL[c][0]}</span>`).join('')+(nu?`<span class="brole bruse">${st.L.length>1?nu+' ':''}Used</span>`:'');
+     const html=`<span class="bshc" aria-hidden="true">&#9656;</span><span class="bshn"><span class="bshp">${pic}</span><b>${esc(DISP(st.k[0]==='?'?st.n:st.k))}</b><span class="bshx">&times;${st.L.length}${V.length<st.L.length?` <small>${V.length} shown</small>`:''}</span><span class="bshm">DP ${rng(st.L,'.bdp')} &middot; Max ${rng(st.L,'.bml')} &middot; Q ${rng(st.L,'.bqy')}</span></span><span class="bshv">${rng(st.L,'.bdp')}</span><span class="bshv">${rng(st.L,'.blv')}</span><span class="bshv">${rng(st.L,'.bml')}</span><span class="bshv bshq">${qb}${rng(st.L,'.bqy')}</span><span class="bsht">${tags}</span>`;
+     if(h._html!==html){h.innerHTML=html;h._html=html}
+     st.L.forEach((r,j)=>{const hide=gs||!open||!pass(r);r.classList.toggle('bcx',hide);r.classList.add('bcin');if(!hide)shown++;r.style.order=g*1e6+si*1000+501+j})});
+    S.filter(st=>st.hide).forEach(st=>st.L.forEach(r=>{r.classList.add('bcx');r.classList.add('bcin')}))}
+   own.querySelectorAll('.bcsh').forEach(h=>{if(!used.has(h)){h.hidden=true}});
+   R.forEach((r,i)=>{if(blank(r)){r.classList.toggle('bcx',filt);r.classList.remove('bcin');r.style.order=9e8+i}});
    own.querySelectorAll('.bcgh').forEach(h=>{if(!grp)h.hidden=true});
-   if(grp)for(let g=0;g<5;g++){const h=hdr(g);h.hidden=!vis[g];h.style.order=g*1000;h.classList.toggle('shut',COL.has(g));h.innerHTML=`<span>${GN[g]} <small>${vis[g]}${vis[g]!==cnt[g]?' of '+cnt[g]:''}</small></span><span aria-hidden="true">${COL.has(g)?'▸':'▾'}</span>`;h.setAttribute('aria-expanded',!COL.has(g))}
-   const named=R.filter(r=>!blank(r)),bk=named.filter(r=>r._bk).length;
-   const sk=named.filter(r=>r.querySelector('.bnu').checked).length;CNT.textContent=named.length?`(${named.length}${named.length>150?' of 150 max':''}${bk?`, ${bk} from DigiBank`:''}${sk?`, ${sk} not used`:''})`:'';
-   NONE.hidden=!(named.length&&!shown&&(q||uo));bulkState()}
+   if(grp)for(let g=0;g<5;g++){const h=hdr(g);h.hidden=!vis[g];h.style.order=g*1e6;h.classList.toggle('shut',COL.has(g));h.innerHTML=`<span>${GN[g]} <small>${stk?`${kinds[g]} kind${kinds[g]>1?'s':''} &middot; `:''}${vis[g]}${vis[g]!==cnt[g]?' of '+cnt[g]:''}${stk?' Digimon':''}</small></span><span aria-hidden="true">${COL.has(g)?'▸':'▾'}</span>`;h.setAttribute('aria-expanded',!COL.has(g))}
+   const bk=named.filter(r=>r._bk).length,nk=new Set(named.map(r=>{const n=nmOf(r);return n?KEY(n):val(r,'.bnm').toLowerCase()})).size;
+   const sk=named.filter(r=>r.querySelector('.bnu').checked).length;CNT.textContent=named.length?`(${named.length}${named.length>BCMAX?' of '+BCMAX+' max':''} \u00b7 ${nk} kind${nk>1?'s':''}${bk?`, ${bk} from DigiBank`:''}${sk?`, ${sk} not used`:''})`:'';
+   // filter chips: stage, then role
+   const stc=[0,0,0,0,0];named.forEach(r=>stc[stOf(r)]++);const rc={};Object.keys(RL).forEach(c=>rc[c]=named.filter(r=>roleOf(r)===c).length);
+   const ch=(a,on,t,n,cls)=>`<button type="button" class="bchp${cls?' '+cls:''}${on?' on':''}" ${a} aria-pressed="${on}">${t}<small>${n}</small></button>`;
+   const CH=named.length?`<span class="bchg">${ch('data-sg="-1"',STGF<0,'All',named.length)}${[0,1,2,3,4].filter(g=>stc[g]||STGF===g).map(g=>ch(`data-sg="${g}"`,STGF===g,GN[g],stc[g])).join('')}</span><span class="bchg">${Object.keys(RL).filter(c=>rc[c]||ROLEF===c).map(c=>ch(`data-rl="${c}"`,ROLEF===c,RL[c][0],rc[c],RL[c][1])).join('')}</span>`:'';
+   const CE=$('bcchips');if(CE._h!==CH){CE.innerHTML=CH;CE._h=CH}
+   NONE.hidden=!(named.length&&!shown&&filt);bulkState()}
   const sel=()=>rows().filter(r=>r.querySelector('.bsel').checked&&!r.classList.contains('bcx'));
-  function bulkState(){const S=sel(),vis=rows().filter(r=>!r.classList.contains('bcx')&&val(r,'.bnm'));$('bcsn').textContent=S.length?`${S.length} selected`:'';$('bcbmu').disabled=$('bcbrm').disabled=$('bcbnu').disabled=$('bcbmn').disabled=$('bcbfd').disabled=!S.length;
+  function bulkState(){const S=sel(),vis=rows().filter(r=>!r.classList.contains('bcx')&&val(r,'.bnm'));$('bcsn').textContent=S.length?`${S.length} selected`:'';$('bcbmu').disabled=$('bcbrm').disabled=$('bcbnu').disabled=$('bcbmn').disabled=$('bcbfd').disabled=!S.length;$('bcbulk').classList.toggle('has',S.length>0);
    SA.checked=vis.length>0&&S.length===vis.length;SA.indeterminate=S.length>0&&S.length<vis.length}
   SA.onchange=()=>{rows().forEach(r=>{if(!r.classList.contains('bcx')&&val(r,'.bnm'))r.querySelector('.bsel').checked=SA.checked});bulkState()};
   const clearSel=()=>{rows().forEach(r=>{r.querySelector('.bsel').checked=false});bulkState()};
@@ -4877,17 +5012,20 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    rows().forEach(r=>{if(r._bk||!val(r,'.bnm'))return;const k=sig(r);if(seen.has(k))D.push(r);else seen.add(k)});
    if(!D.length){if(window.toast)toast('No duplicates: every Digimon in the list is different.');return}removeRows(D,`Removed ${D.length} duplicate${D.length>1?'s':''}.`)};
   $('bcclr').onclick=()=>{const L=rows().filter(r=>!r._bk&&val(r,'.bnm'));if(!L.length)return;removeRows(L,`Cleared ${L.length} Digimon.${UB.checked?' Your DigiBank Digimon stayed.':''}`)};
-  Q.addEventListener('input',arrange);SOr.addEventListener('change',()=>{saveUI();arrange()});GS.addEventListener('change',()=>{saveUI();arrange()});UO.addEventListener('change',arrange);
-  const vw=document.querySelectorAll('[data-cv]'),setV=v=>{CV=v;own.classList.toggle('bcards',v==='c');$('bcbox').classList.toggle('bcards',v==='c');vw.forEach(b=>b.classList.toggle('on',b.dataset.cv===v));if(v!=='c')closeEd()};
-  vw.forEach(b=>b.onclick=()=>{setV(b.dataset.cv);saveUI()});setV(CV);
+  Q.addEventListener('input',()=>{clearTimeout(AT);AT=setTimeout(arrange,150)});SOr.addEventListener('change',()=>{saveUI();arrange()});UO.addEventListener('change',arrange);
+  const vw=document.querySelectorAll('[data-cv]'),setV=v=>{CV=v;own.classList.toggle('bcards',v==='c');$('bcbox').classList.toggle('bcards',v==='c');vw.forEach(b=>b.classList.toggle('on',b.dataset.cv===v));if(v!=='c')closeEd();shutRM()};
+  vw.forEach(b=>b.onclick=()=>{setV(b.dataset.cv);saveUI();arrange()});setV(CV);
   // Use my DigiBank: every bank Digimon ticked "Use in chain" is in the list, kept in step with the bank
   let PINS=new Set(saved&&saved.pins||[]),SKIPS=new Set(saved&&saved.skips||[]),MAINS=new Set(saved&&saved.mains||[]),FODS=new Set(saved&&saved.fods||[]);
   const roleSets=()=>{const B=rows().filter(r=>r._bk),f=c=>new Set(B.filter(r=>r.querySelector(c).checked).map(r=>r._bid));PINS=f('.bmu');SKIPS=f('.bnu');MAINS=f('.bmn');FODS=f('.bfd')};
-  function syncBank(){const on=UB.checked&&!!window.DWB,L=on?DWB.get().filter(x=>x.use!==false):[],ids=new Set(L.map(x=>x.id));
+  function syncBank(){const on=UB.checked&&!!window.DWB,L0=on?DWB.get().filter(x=>x.use!==false):[];
+   // over the limit: keep the ones with the highest DP, then Max level (in bank order), and say how many were left out
+   let L=L0;const room=BCMAX-rows().filter(r=>!r._bk&&val(r,'.bnm')).length;if(L0.length>room){const keep=new Set(L0.slice().sort((a,b)=>((b.dp||0)-(a.dp||0))||((b.ml||b.lv||0)-(a.ml||a.lv||0))).slice(0,Math.max(0,room)).map(x=>x.id));L=L0.filter(x=>keep.has(x.id))}
+   const ids=new Set(L.map(x=>x.id)),lm=$('bclim'),out=L0.length-L.length;lm.hidden=!out;if(out)lm.innerHTML=`Your DigiBank has ${L0.length} Digimon ticked &ldquo;Use in chain&rdquo;. The list holds up to ${BCMAX}, so it kept the ${L.length} with the highest DP and Max level and left out ${out}. Untick some on the DigiBank tab to choose.`;
    $('bcubn').textContent=window.DWB?`(${DWB.get().filter(x=>x.use!==false).length} in your bank)`:'';if(FILL)FILL.hidden=on;
    rows().forEach(r=>{if(!r._bk)return;if(on&&ids.has(r._bid))return;if(r._cp){r._bk=0;r._cp=0;plainLook(r);sum(r)}else r.remove()});
-   if(on){let added=0;L.forEach(x=>{let r=rows().find(z=>z._bid===x.id);if(r&&!r._bk){r._bk=1;r._cp=1;bankLook(r)}
-     if(!r){if(rows().length>=150)return;r=addRow([x.n,String(x.dp||0),x.lv!=null?String(x.lv):'',x.ml!=null?String(x.ml):'',PINS.has(x.id),x.mv||[],x.q!=null?String(x.q):'',x.id,SKIPS.has(x.id),x.hm||[],x.bl||1,MAINS.has(x.id),FODS.has(x.id)]);r._bk=1;bankLook(r);added++}
+   if(on){let added=0,nn=rows().filter(z=>val(z,'.bnm')).length;const byId=new Map(rows().filter(z=>z._bid).map(z=>[z._bid,z]));L.forEach(x=>{let r=byId.get(x.id);if(r&&!r._bk){r._bk=1;r._cp=1;bankLook(r)}
+     if(!r){if(nn>=BCMAX)return;nn++;r=addRow([x.n,String(x.dp||0),x.lv!=null?String(x.lv):'',x.ml!=null?String(x.ml):'',PINS.has(x.id),x.mv||[],x.q!=null?String(x.q):'',x.id,SKIPS.has(x.id),x.hm||[],x.bl||1,MAINS.has(x.id),FODS.has(x.id)]);r._bk=1;bankLook(r);added++}
      r._mv=(x.mv||[]).slice();r._hm=(x.hm||[]).slice();r._bl=x.bl||1;const kc=r.querySelector('.bkc');kc.innerHTML=r._mv.map(m=>`<span class="bchip">${esc(m)}</span>`).join('')+r._hm.map(m=>`<span class="bchip bchh">${esc(m)} <small>to learn</small></span>`).join('');sum(r)});
     if(L.length)rows().forEach(r=>{if(!r._bk&&!val(r,'.bnm')&&!r.contains(document.activeElement))r.remove()})}
    if(!rows().length)addRow(['','','','']);arrange()}
@@ -4901,6 +5039,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   window.__bcStart=()=>{const b=$('bcres');if(!b)return;const t=b.getBoundingClientRect().top;if(t>innerHeight-120||t<0)b.scrollIntoView({block:'start',behavior:'smooth'})};
   own.addEventListener('input',e=>{if(e.target.matches('.bnm,.bdp,.blv,.bml,.bqy')&&own.querySelector('.bused')){/* the list changed, so the old route may not fit any more */}});
   rows().forEach(prep);UB.checked=!!(saved&&saved.ub);syncBank();
+  READY=1;
  }catch(e){console.error('DNA Chain list tools failed to start',e)}})();
 
 })();

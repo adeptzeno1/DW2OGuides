@@ -4653,10 +4653,11 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // other starting routes for the fodder: once its fodder is planned a weaker route can end stronger than the top one
   // (e.g. one that uses one of yours, or doesn't). Tried: the 2 runners-up and the fewest-steps route.
   const bsig=best&&best.pl.order.join(';'),ALTS=[];
-  if(best&&!SMPICK){cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.sig!==bsig&&okR(c)&&c.v>=best.v-0.08).sort((a,b)=>b.v-a.v).slice(0,2).forEach(ru=>ALTS.push({pl:ru.pl,st:ru.st,sc:ru.sc,v:ru.v}));
+  if(best&&!SMPICK){cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.sig!==bsig&&okR(c)&&c.v>=best.v-0.03).sort((a,b)=>b.v-a.v).slice(0,2).forEach(ru=>ALTS.push({pl:ru.pl,st:ru.st,sc:ru.sc,v:ru.v}));
    if(PLB.order.join(';')!==bsig)ALTS.push({pl:PLB,st:base,sc:fs,v:fv,few:1})}
+  // only routes within 0.03 of the best are worth a fodder plan (0.08 found nothing better on the test setups and was ~30% slower)
   // when the fewest-steps route is the top pick, the next-best other routes are tried too (a new Digimon line can make that route a short one that's a poor base for fodder)
-  if(!best&&!SMPICK)cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.v>=fv-0.08).sort((a,b)=>b.v-a.v).slice(0,3).forEach(c=>ALTS.push({pl:c.pl,st:c.st,sc:c.sc,v:c.v}));
+  if(!best&&!SMPICK)cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.v>=fv-0.03).sort((a,b)=>b.v-a.v).slice(0,3).forEach(c=>ALTS.push({pl:c.pl,st:c.st,sc:c.sc,v:c.v}));
   if(FDV!=='0'&&!SAFEHIT){HARD=Math.max(HARD,VNOW()+4000);PHASE='extra';
    try{let top=yield* fodderPlan(B0,val,FMAX);restS2(B0.st);
     for(const A of ALTS){if(SAFEHIT||VNOW()>HARD-1000||LEFT()<3000)break;HARD=Math.max(HARD,VNOW()+3000);const A0={pl:A.pl,st:A.st,sc:A.sc};let ta=null;try{ta=yield* fodderPlan(A0,val,FMAX)}catch(e){}

@@ -3783,7 +3783,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  function* solveNow(mode,fix,mkr){
   // the exact search gets the first part of the time; with a long Digimon list it rarely finishes, so the quicker searches get more
   const MKR=!PROBE&&mode!=='make'&&mkr||null,OV=PROBE||(!MKR&&mode!=='make'&&!SMC.checked&&VAR&&VAR.t===T.value&&VAR)||{},NOC=!!MKR||!!OV.noc,NOCK=nockAll(OV.exK),ROWS=PROBE&&PROBE.rows||[...own.querySelectorAll('.bcrow')].filter(r=>!(OV.exK&&OV.exK.has(rowK(r)))),RESX0=resExcl(),MS=MKR?[]:PROBE&&PROBE.sel||MSEL,CCk=OV.cc!=null?OV.cc:CC.checked,CUk=OV.cu!=null?OV.cu:CU.checked,CMk=OV.cm!=null?OV.cm:CM.checked;
-  const P1=PROBE&&!PROBE.full?500:MS.length>5?3500:own.querySelectorAll('.bcrow').length>24?2000:2500;GS=0;let HARD=VNOW()+P1,SAFEHIT=false,WGT=1,SUMH=false,FAST=false;IDLE=0;const SAFE=performance.now()+20000;let PHASE='search';let TO=false,FORCE=new Set();if(!PROBE)QNOTE='';
+  const P1=PROBE&&!PROBE.full?500:MS.length>5?3500:own.querySelectorAll('.bcrow').length>24?2000:2500;GS=0;let HARD=VNOW()+P1,SAFEHIT=false,WGT=1,SUMH=false,FAST=false;IDLE=0;const SAFE=performance.now()+30000;let PHASE='search';let TO=false,FORCE=new Set();if(!PROBE)QNOTE='';
   let have={},bad=[],errs=[];
   const SEL=MS.slice(),SFULL=(1<<SEL.length)-1,LRN={};
   // Ultimate / Mega moves: two hidden move bits after the picked moves (VU, VM). An Ultimate learns "an Ultimate move" at EL 22, a Mega "a Mega move" at EL 32;
@@ -3954,7 +3954,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
      :rowsN>24?`${rowsN} Digimon in your list make the search very big.`:'the route is too long to find in time.';
     if(!PROBE&&!MKR)NEXTP={kind:'stop',par:par.length>0};
     const step=par.length?`<div class="bml2" style="margin-top:6px"><small>Or a step at a time:</small> ${par.map(x=>`<button type="button" class="bmkc btgt" data-k="${DISP(x.k)}">${PIC[x.k]?`<img src="${PIC[x.k]}" alt="">`:''}${DISP(x.k)}${x.dp&&x.dp!='0+'?` <small>DP ${x.dp}</small>`:''}</button>`).join('')}</div>`:'';
-    return warn(`<b>Stopped: no route found in time${tk?' for '+dn(tk):''}.</b><div>Why: ${why}${SAFEHIT?' Your device also hit the 20-second safety stop.':''}</div><div class="bcopts" style="margin-top:6px"><small>Checking what would help&hellip;</small></div>`+step)};
+    return warn(`<b>Stopped: no route found in time${tk?' for '+dn(tk):''}.</b><div>Why: ${why}${SAFEHIT?' Your device also hit the 30-second safety stop.':''}</div><div class="bcopts" style="margin-top:6px"><small>Checking what would help&hellip;</small></div>`+step)};
   const overOf=pl=>Object.keys(have).filter(s=>have[s]&&(pl.need[s]||0)>have[s].n),grow=over=>{{const x=over.find(s=>{const q=P(s);return have[s]&&!(+q[1]===0&&(!NOC&&(ST[q[0]]===0||(ALLK[q[0]]&&((ST[q[0]]===1&&CCk)||(ST[q[0]]===2&&CUk)||(ST[q[0]]===3&&CMk))))))});if(x){const q=P(x);LASTOVER={k:q[0],d:+q[1],n:have[x].n}}}const k0=Object.keys(have).join();over.forEach(s=>have[s].rows.forEach(r=>BITS.add(r._ri)));build(BITS);seeds=Object.keys(have).map(s=>[s,0,{t:'have'}]);return Object.keys(have).join()!==k0};
   // a route that uses one of your Digimon more times than you have it: give each extra use another of your Digimon of the same kind,
   // or a fresh catch (DP 0) when you have none left, then work every step out again and keep the route only if it still does everything asked
@@ -4132,7 +4132,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     return {dna:pl.dna,acq:pl.acq,lv,mg,tr,vl,cat:Object.keys(cat).map(k=>[k,ST[k],cat[k]]),own:[...ow].filter(k=>k!==g[0]),k:g[0],d:+g[1],m:+g[2],sig:Object.keys(h).sort().map(s=>{const x=h[s];return s+':'+x.t+(x.a?'='+x.a+'+'+x.b:'')+(x.from?'<'+x.from:'')}).join(';')}};
    {const r0=PL0&&!overOf(PL0).length?resOf(PL0):null;if(PROBE){PROBE.res=r0;return}LASTRES=r0}
   if(PL0&&!fix&&!MKR&&!HQ.checked&&PL0.dna>12)NEXTP={kind:'long',dna:PL0.dna};
-  if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 20-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 20-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';
+  if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 30-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 30-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';
   if(!PL0&&TO)return toMsg();
   if(!PL0){
    // the exact search proved there's no route; the suggestions get their own small budget, and one that can't finish is just left out
@@ -4448,7 +4448,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const fv=val(fs),GAIN=PRIO==='ml'?0.01:0.005,okR=c=>BNEW||(c.v>fv+0.002&&PSC(c.sc)>PSC(fs)+GAIN);
   // Best stats' own extra searches. In the searches above your Digimon are free and catches cost more, so a route that
   // catches a stronger Digimon instead of using one of yours rarely came up. These only add routes; the ranking still picks.
-  // (time left before the 20-second safety stop; these extra searches never use the time the fodder plans need)
+  // (time left before the 30-second safety stop; these extra searches never use the time the fodder plans need)
   const LEFT=()=>SAFE-(performance.now()-IDLE),XB=9000;
   if(!BNEW&&!SAFEHIT&&LEFT()>XB+1000){HARD=Math.max(HARD,VNOW()+4000);
    const ownS=x=>x[2]&&x[2].t==='have'&&have[x[0]]&&!have[x[0]].mn&&!have[x[0]].mu;
@@ -4576,10 +4576,12 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
         let m=x.CL[st];for(const lv of stepsOf(st,x.CL[st])){if(lv>=x.CL[st])break;const CL=x.CL.slice();CL[st]=lv;const r=reband(x,CL);if(r&&r.v>=x.v-0.01){m=lv;break}}mins.push(m)}return mins};
   let FPLAN=null,CH=[],B0=best?{pl:best.pl,st:best.st,sc:best.sc}:{pl:PLB,st:base,sc:fs};
   // other starting routes for the fodder: once its fodder is planned a weaker route can end stronger than the top one
-  // (e.g. one that uses one of yours, or doesn't). Tried: the runner-up and the fewest-steps route.
+  // (e.g. one that uses one of yours, or doesn't). Tried: the 2 runners-up and the fewest-steps route.
   const bsig=best&&best.pl.order.join(';'),ALTS=[];
-  if(best&&!SMPICK){const ru=cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.sig!==bsig&&okR(c)&&c.v>=best.v-0.08).sort((a,b)=>b.v-a.v)[0];
-   if(ru)ALTS.push({pl:ru.pl,st:ru.st,sc:ru.sc,v:ru.v});if(PLB.order.join(';')!==bsig)ALTS.push({pl:PLB,st:base,sc:fs,v:fv,few:1})}
+  if(best&&!SMPICK){cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.sig!==bsig&&okR(c)&&c.v>=best.v-0.08).sort((a,b)=>b.v-a.v).slice(0,2).forEach(ru=>ALTS.push({pl:ru.pl,st:ru.st,sc:ru.sc,v:ru.v}));
+   if(PLB.order.join(';')!==bsig)ALTS.push({pl:PLB,st:base,sc:fs,v:fv,few:1})}
+  // when the fewest-steps route is the top pick, the next-best other routes are tried too (a new Digimon line can make that route a short one that's a poor base for fodder)
+  if(!best&&!SMPICK)cands.map(c=>({...c,v:val(c.sc)})).filter(c=>c.v>=fv-0.08).sort((a,b)=>b.v-a.v).slice(0,3).forEach(c=>ALTS.push({pl:c.pl,st:c.st,sc:c.sc,v:c.v}));
   if(FDV!=='0'&&!SAFEHIT){HARD=Math.max(HARD,VNOW()+4000);PHASE='extra';
    try{let top=yield* fodderPlan(B0,val,FMAX);restS2(B0.st);
     for(const A of ALTS){if(SAFEHIT||VNOW()>HARD-1000||LEFT()<3000)break;HARD=Math.max(HARD,VNOW()+3000);const A0={pl:A.pl,st:A.st,sc:A.sc};let ta=null;try{ta=yield* fodderPlan(A0,val,FMAX)}catch(e){}

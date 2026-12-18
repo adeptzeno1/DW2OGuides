@@ -1260,7 +1260,7 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <details class="pnv"><summary><b>1.5.0</b><span class="pnd">Nov 2026</span><span class="pnt">Omnimon Zwart, more fragments</span></summary>
 <h5 class="new">New</h5><ul>
 <li><b>Omnimon Zwart</b>, an endgame boss (level 70, HP 3,934, ATK 915), alone at the end of the <b>Zwart Domain</b> (level 70). Tinker joins 10 <b>Zwart Shards</b> into one; every wild Omnimon you beat (Vaccine Megas in level 31+ domains) has a 1 in 10 chance to drop a Shard. He always drops 1 Zwart Blade, 3 Microprocessors, 3 Glitched domain items, 1&ndash;4 Rare domain items, stat chips, materials and HPDriver-3s. Shards and Blades are tradeable.</li>
-<li><b>Omnimon Zwart fusion</b> (Digivolver, Fuse tab): Omnimon Lv 31+ and 1 Zwart Blade. Vaccine Mega; +40 HP, +40 MP, +10 ATK and +10 DEF at once; grows one growth class better than Omnimon. The class only matters up to Lv 41, so fuse at Lv 31.</li></ul>
+<li><b>Omnimon Zwart fusion</b> (Digivolver, Fuse tab): Omnimon Lv 31+ and 1 Zwart Blade. Vaccine Mega; +30 HP, +30 MP, +10 ATK and +10 DEF at once <i>(the patch notes say +40 HP and MP, but the game&rsquo;s code gives +30, like every digivolve)</i>; grows one growth class better than Omnimon. The class only matters up to Lv 41, so fuse at Lv 31.</li></ul>
 <h5 class="chg">Balance</h5><ul>
 <li><b>Miasma fragments</b> (Rot, Plague, Venom) drop from 4% of domain boss wins at level 10+ (before 2%); <b>Sanctum fragments</b> (Light, Faith, Heaven) from 3% at level 15+ (before 2%). Tinker joins one of each into the domain. Abyss fragments unchanged.</li>
 <li>Jijimon is now in the Digimon Center.</li></ul></details>
@@ -4362,8 +4362,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const score=pl=>{const how=pl.how,M={};let cat=0;
    const fin=x=>{if(M[x])return M[x];const path=[];let r=x;while(how[r]&&how[r].t==='evo'){path.unshift(r);r=how[r].from}
     const pr=P(r),rk=pr[0],r0=ST[rk],h=how[r]||{t:'have'},hv=have[r];let st0,l0,q=QD,qk=false,e=0,ex=[];
-    if(h.t==='dna'){const A=fin(h.a),B=fin(h.b),sa=ST[P(h.a)[0]],sb=ST[P(h.b)[0]],rs=Math.min(sa,sb)===1?0:(sa===3&&sb===3)?2:1,F=window.__DNA_SF[rs];
-     st0=[0,1,2,3,4].map(i=>{const a=A.st[i],b=B.st[i];return Math.floor(i<2?F.hm*(a+b)/100:i<4?(F.ah*Math.max(a,b)+F.al*Math.min(a,b))/100:F.sp*(a+b)/100)});
+    if(h.t==='dna'){const A=fin(h.a),B=fin(h.b),o=k=>({hp:k[0],mp:k[1],at:k[2],df:k[3],sp:k[4]}),c=dnaStart(o(A.st),o(B.st),r0);
+     st0=[c.hp,c.mp,c.at,c.df,c.sp];
      l0=SL[r0];e=A.e+B.e;ex=A.ex.concat(B.ex);const H=A.L>B.L?A:B.L>A.L?B:(A.q>=B.q?A:B);q=H.q;qk=A.L===B.L?A.qk&&B.qk:H.qk}
     else if(h.t==='catch'){cat++;q=CQ;const cr=catchRow(r0,+pr[2],lvOf(r));if(cr){st0=cr.r.slice(2);l0=cr.r[0];if(!cr.ex){e++;ex.push(DISP(rk)+' (caught, stats from the nearest level)')}}else{st0=estAt(rk,SL[r0]);l0=SL[r0];e++;ex.push(DISP(rk)+' (caught)')}}
     else{const row=hv&&hv.rows&&hv.rows[0],bk=bankOf(row),S=(bk&&bk.st)||(row&&row._st)||null,ok=S&&['hp','mp','at','df','sp'].every(z=>S[z]!=null&&S[z]!=='');

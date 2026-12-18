@@ -5017,6 +5017,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     S.sort(so==='best'?(a,b)=>top(b.L,best)-top(a.L,best)||byN(a,b):so==='dp'?(a,b)=>top(b.L,r=>num(r,'.bdp')||0)-top(a.L,r=>num(r,'.bdp')||0)||byN(a,b):so==='ml'?(a,b)=>top(b.L,r=>num(r,'.bml')??-1)-top(a.L,r=>num(r,'.bml')??-1)||byN(a,b):so==='q'?(a,b)=>top(b.L,r=>num(r,'.bqy')??-1)-top(a.L,r=>num(r,'.bqy')??-1)||byN(a,b):so==='cnt'?(a,b)=>b.L.length-a.L.length||byN(a,b):so==='add'?(a,b)=>a.i0-b.i0:so==='stage'?(a,b)=>a.g-b.g||byN(a,b):byN);
     const foc=document.activeElement&&own.contains(document.activeElement)?document.activeElement.closest('.bcrow'):null;
     S.forEach((st,si)=>{const g=grp?st.g:0,V=st.L.filter(pass);cnt[g]+=st.L.length;if(!V.length){st.hide=1;return}vis[g]+=V.length;kinds[g]++;
+     // only one of this kind: show it as a plain row, no stack to open
+     if(st.L.length===1){const r=st.L[0],hide=grp&&COL.has(g);r.classList.toggle('bcx',hide);r.classList.remove('bcin');if(!hide)shown++;r.style.order=g*1e6+si*1000+500;return}
      const forced=fopen||(foc&&st.L.includes(foc))||st.L.some(r=>r._fresh&&!r._bk),open=forced?!SHUTF.has(st.k):OPEN.has(st.k),gs=grp&&COL.has(g);
      const h=shdr(st.k);used.add(h);h._forced=forced;h.hidden=gs;h.style.order=g*1e6+si*1000+500;h.classList.toggle('isopen',open);h.setAttribute('aria-expanded',open);
      const pic=PIC[st.k]?`<img src="${PIC[st.k]}" alt="">`:'',roles=Object.keys(RL).map(c=>[c,st.L.filter(r=>roleOf(r)===c).length]).filter(x=>x[1]),nu=st.L.filter(r=>r.classList.contains('bused')).length;

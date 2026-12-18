@@ -4519,7 +4519,9 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // Best stats' own extra searches. In the searches above your Digimon are free and catches cost more, so a route that
   // catches a stronger Digimon instead of using one of yours rarely came up. These only add routes; the ranking still picks.
   // (time left before the 30-second safety stop; these extra searches never use the time the fodder plans need)
-  const LEFT=()=>SAFE-(performance.now()-IDLE),XB=9000;
+  // v278: these extra checks no longer depend on the clock (they used to be skipped when a device was slow), so the same setup gives the same route
+  // on every device; only the 30-second safety stop (SAFEHIT) can still cut them, and the page says when it does
+  const LEFT=()=>SAFEHIT?0:1e9,XB=9000;
   if(!BNEW&&!SAFEHIT&&LEFT()>XB+1000){HARD=Math.max(HARD,VNOW()+4000);
    const ownS=x=>x[2]&&x[2].t==='have'&&have[x[0]]&&!have[x[0]].mn&&!have[x[0]].mu;
    // 1) yours cost about as much as catching them, and Digimon with weak growth in the stats you picked count as a bit more work
@@ -4591,6 +4593,11 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    const top=all.reduce((m,x)=>x.v>m.v?x:m,S0);
    // close to the best (within 0.3%) for less work wins: less training, then fewer catches
    const ok=all.filter(x=>x.v>=top.v-0.003).sort((a,b)=>(a.sc.xp-b.sc.xp)||(a.pl.acq-b.pl.acq)||(a.n-b.n)||(b.v-a.v));return ok[0]||top};
+  // building a fodder Digimon Y from the same Digimon gives the same result, and the other starting routes often need the same builds:
+  // keep each finished build for this search instead of working it out again (only builds that weren't cut short by the overall budget)
+  const FRC=new Map();
+  const fodRun=function*(Y,sd){const k=Y+'#'+sd.map(x=>x[0]+':'+x[1]).sort().join(',')+'#'+CMXS+'#'+CLX+'#'+nb+'#'+(NOCAT?1:0);if(FRC.has(k))return FRC.get(k);
+   const d=VNOW()+700,R2=yield* run(sd.concat(NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX)),{tgt:Y,mu:0,sk:0,n0:0,nomain:1,pen:{...PENS[1],g:gcost},dl:Math.min(HARD,d)});TO=false;if(d<=HARD)FRC.set(k,R2);return R2};
   const fodderPlan=function*(B,val,FMAX){restS2(B.st);let cur={pl:B.pl,F:new Set(),sc:B.sc,st:B.st};const info=[],pre=[];
    for(let si=0;si<2;si++){const sl=slotsOf(cur.pl,cur.sc.M)[si];if(!sl)break;const kt=P(sl.tr)[0],kx=P(sl.x)[0],nd0=+P(sl.x)[1],kf0=P(sl.fp)[0];
     const C=[];dnaK.forEach(Y=>{const r=sl.side==='a'?(RT[kt]&&RT[kt][Y]):(RT[Y]&&RT[Y][kt]);if(r&&(r===kx||swK(r,nd0)===kx))C.push(Y)});
@@ -4601,7 +4608,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     let bestS={...cur,v:val(cur.sc),Y:kf0,n:0};const CANDS=[bestS];const h0=S=>({...S,C:new Set(S.Cr||C),vers:[slotsOf(S.pl,S.sc.M)[si].fp],hist:[{lab:'start',...fstat(S.pl,S.sc,si),acq:S.pl.acq,evo:cntEvo(S.pl),dna:S.pl.dna}]});
     for(const Y of pick){if(SAFEHIT||VNOW()>HARD-200)break;const u=usedOf(cur.pl);
      const sd=Object.keys(have).filter(s=>!have[s].mn&&have[s].n>(u[s]||0)).map(s=>[s,have[s].fd?0:200,{t:'have'}]);
-     const R2=yield* run(sd.concat(NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX)),{tgt:Y,mu:0,sk:0,n0:0,nomain:1,pen:{...PENS[1],g:gcost},dl:Math.min(HARD,VNOW()+700)});TO=false;if(!R2.goal)continue;
+     const R2=yield* fodRun(Y,sd);if(!R2.goal)continue;
      const H={...cur.pl.how},F0=new Set(cur.F),ren={};const rn=id=>{const h=R2.how[id];if(h.t==='have'||h.t==='catch'){H[id]=H[id]||{t:h.t};if(!cur.pl.how[id])F0.add(id);return id}if(ren[id])return ren[id];const nid=id+'|#f'+(++FCN);ren[id]=nid;const o={t:h.t,dp:h.dp};if(h.t==='evo')o.from=rn(h.from);else{o.a=rn(h.a);o.b=rn(h.b)}H[nid]=o;F0.add(nid);return nid};
      const yg=rn(R2.goal);H[sl.x]={...H[sl.x],[sl.fs]:yg};const rv=resim(H,cur.pl.goal,F0);if(!rv)continue;let sc;try{sc=score(rv.pl)}catch(e){continue}{const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);CANDS.push({pl:rv.pl,F:rv.F,sc,v,Y,n:0});if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0}}
     // the DNA can also make a later stage of the same line (Ultimate + Ultimate gives Greymon instead of Agumon), as long as it still grows into the same Digimon: score those too
@@ -4609,7 +4616,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
      for(let j=1;j<chain.length;j++){if(SAFEHIT||VNOW()>HARD-200)break;const r=P(chain[j])[0],Cr=[];dnaK.forEach(Y=>{const q=sl.side==='a'?(RT[kt]&&RT[kt][Y]):(RT[Y]&&RT[Y][kt]);if(q&&(q===r||swK(q,nd0)===r))Cr.push(Y)});if(!Cr.length)continue;
       const pk=[...new Set([...Cr.filter(Y=>fdK.has(Y)),...Cr.slice().sort((a,b)=>gcost(a)-gcost(b)).slice(0,6)])].slice(0,8);
       for(const Y of pk){if(SAFEHIT||VNOW()>HARD-200)break;const u=usedOf(cur.pl);const sd=Object.keys(have).filter(s=>!have[s].mn&&have[s].n>(u[s]||0)).map(s=>[s,have[s].fd?0:200,{t:'have'}]);
-       const R2=yield* run(sd.concat(NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX)),{tgt:Y,mu:0,sk:0,n0:0,nomain:1,pen:{...PENS[1],g:gcost},dl:Math.min(HARD,VNOW()+700)});TO=false;if(!R2.goal)continue;
+       const R2=yield* fodRun(Y,sd);if(!R2.goal)continue;
        const H={...cur.pl.how},F0=new Set(cur.F),ren={};const rn=id=>{const h=R2.how[id];if(h.t==='have'||h.t==='catch'){H[id]=H[id]||{t:h.t};if(!cur.pl.how[id])F0.add(id);return id}if(ren[id])return ren[id];const nid=id+'|#f'+(++FCN);ren[id]=nid;const o={t:h.t,dp:h.dp};if(h.t==='evo')o.from=rn(h.from);else{o.a=rn(h.a);o.b=rn(h.b)}H[nid]=o;F0.add(nid);return nid};
        const yg=rn(R2.goal);H[chain[j]]=sl.side==='a'?{t:'dna',a:sl.tr,b:yg}:{t:'dna',a:yg,b:sl.tr};const rv=resim(H,cur.pl.goal,F0);if(!rv)continue;let sc;try{sc=score(rv.pl)}catch(e){continue}
        {const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);CANDS.push({pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr});if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr}}}}

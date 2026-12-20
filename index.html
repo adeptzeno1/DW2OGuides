@@ -5617,7 +5617,7 @@ if(window.__navReady)__navReady();
   const gk=S0.g,[gN,goal]=GOALS[gk]||GOALS.atk,want=parseInt(S0.v)||null;
   let tgt=null;if(S0.e==='own')tgt=prev&&prev.own0?prev.own0:M0.k;else if(S0.e==='pick'){const t=K(String(S0.t||'').trim());if(!t||ST[t]==null)return fail('Type the Digimon it should end as, or pick another <b>End as</b> option.');tgt=t}
   const own0=tgt;if(tgt){const S=new Set([tgt]),q=[tgt];while(q.length){const k=q.pop();(DEK[k]||[]).forEach(e=>{if(!S.has(e.k)){S.add(e.k);q.push(e.k)}})}tgt=S}
-  const prefs=prev?prev.gens.slice(doneN).map(g=>g.pref):null,NGEN=prev?Math.max(1,prev.gens.length-doneN):Math.min(12,+S0.n||2);
+  window.__bmModes=prev?prev.gens.slice(doneN).map(g=>g.md||'line'):null;const prefs=prev?prev.gens.slice(doneN).map(g=>g.pref):null,NGEN=prev?Math.max(1,prev.gens.length-doneN):Math.min(12,+S0.n||2);
   if(go)go.disabled=true;
   setTimeout(()=>{try{const M=plan(M0,gk,gN,goal,want,tgt,prefs,NGEN,doneN);
     M.set=S0;M.own0=own0;M.mainId=M0.id;M.mainK=M0.k;M.at=Date.now();
@@ -5640,12 +5640,17 @@ if(window.__navReady)__navReady();
   if(M.lv<TL){const ml=M.ml||99,L=Math.min(TL,ml);if(L>M.lv){const path=lineOf(M.k,M.dp),st=grow(M.st,path,M.lv,L,M.q);
    pre.push({L,from:M.lv,k2:formAt(path,L),st,v:goal(st),xp:xpAt(L)-xpAt(M.lv),steps:[{id:'pre|'+M0.id+'|'+L,n:1,html:`Train ${D(M0.k)} from Lv ${M.lv} to Lv ${L}${formAt(path,L)!==M0.k?`, digivolving into ${D(formAt(path,L))}`:''}.`}]});
    M=Object.assign({},M,{k:formAt(path,L),st,lv:L})}}
-  const used=new Set(),G=[];let stop='',cur=M;
-  for(let gi=0;gi<12;gi++){const now=goal(cur.st);if(want&&now>=want){stop='goal';break}if(gi>=NGEN){stop='limit';break}
-   const opts=[];const tryP=(P,tier)=>{if(P.lv>cur.lv)return;const r=dna(cur,P,goal);if(!r)return;if(tgt){const h=r.path.find(k=>tgt.has(k));if(!h||(!tgt.has(r.k)&&r.lv>=SL[ST[h]]))return}opts.push({r,P,tier,sig:sigOf(P)})};
+  const onLine=c=>!tgt||tgt.has(c.k);
+  // can a Main of this form and DP get back to the line in one DNA, with something you can catch or use?
+  const RETC=new Map(),retP=[...new Set(CAT.map(c=>c.k).concat(OWN.map(u=>u.k)))];
+  const canRet=(k,dp)=>{const key=k+'|'+dp;if(RETC.has(key))return RETC.get(key);const A=window.__bcALLK,me=A[k];let ok=false;if(me&&tgt)for(const x of retP){let z;try{z=combine(me,A[x],dp+1)}catch(e){continue}if(z&&lineOf(K(z.nm),dp+1).some(y=>tgt.has(y))){ok=true;break}}RETC.set(key,ok);return ok};
+  const runModes=modes=>{const used=new Set(),G=[];let stop='',cur=M;
+  for(let gi=0;gi<12;gi++){const md=modes[gi],now=goal(cur.st);if(want&&now>=want&&onLine(cur)){stop='goal';break}if(md==null){stop='limit';break}
+   const opts=[];const tryP=(P,tier)=>{if(P.lv>cur.lv)return;const r=dna(cur,P,goal);if(!r)return;if(tgt&&md!=='free'){const h=r.path.find(k=>tgt.has(k));if(!h||(!tgt.has(r.k)&&r.lv>=SL[ST[h]]))return}opts.push({r,P,tier,sig:sigOf(P)})};
    OWN.filter(u=>!used.has(u.id)).forEach(u=>tryP(u,0));
    STG.forEach(s=>(C[STG.indexOf(s)]||[]).forEach(c=>{const L=Math.min(c.lv,cur.lv);if(L<SL[s])return;const row=window.__CATCHT[s].find(x=>x[0]===L);tryP(L===c.lv?c:Object.assign({},c,{lv:L,st:row.slice(2,7),ml:row[1]}),1)}));
    for(let t=1;t<=6;t++)(TIERS[t]||[]).forEach(F=>tryP(F,2**t));
+   if(md==='free'&&modes[gi+1]==='ret'&&tgt){const f=opts.filter(o=>canRet(o.r.k,o.r.dp));opts.splice(0,opts.length,...f)}
    if(!opts.length){stop=tgt?'line':'none';break}
    const gain=o=>goal(o.r.st)-now,need=Math.max(1,now*0.02),good=o=>gain(o)>=need||(want&&goal(o.r.st)>=want);
    const ez=o=>o.P.own?999:o.P.catch?o.P.w*10:(o.P.ease||0);
@@ -5655,6 +5660,8 @@ if(window.__navReady)__navReady();
     if(ok.length){pick=ok[0];if(pick.tier>pf.tier)note=`Now needs ${pick.tier} catches of the same Digimon instead of ${pf.tier}, because your Main is stronger.`}
     else note=same.length?`${pf.label} doesn&rsquo;t raise ${esc(gN)} by 2% any more (your Main has ${f1(now)} now), so this generation uses different Digimon.`:`${pf.label} can&rsquo;t be used with your settings now (catch stages, domain level or your list changed), so this generation uses different Digimon.`}
    if(!pick)for(const tier of [0,1,2,4,8,16,32,64]){const at=opts.filter(o=>o.tier===tier&&good(o));if(at.length){at.sort((a,b)=>(b.P.mu?1:0)-(a.P.mu?1:0)||R2(goal(b.r.st))-R2(goal(a.r.st))||ez(b)-ez(a));pick=at[0];break}}
+   // the generation that comes back to the line has to happen: the best way back, even under +2%
+   if(!pick&&md==='ret'){const L=opts.slice().sort((a,b)=>R2(goal(b.r.st))-R2(goal(a.r.st))||a.tier-b.tier||ez(b)-ez(a));pick=L[0]||null}
    if(!pick){stop='flat';if(note)G.push({note,stopHere:1});break}
    const alt=opts.filter(o=>o.tier===pick.tier&&o.r.cs!==pick.r.cs).sort((a,b)=>goal(b.r.st)-goal(a.r.st))[0];
    if(pick.P.own)used.add(pick.P.id);
@@ -5663,8 +5670,17 @@ if(window.__navReady)__navReady();
    else if(!pick.P.own){let b=pick.P;while(b&&!b.A.catch)b=b.A;if(b)alts=F1ALL.filter(x=>x!==b&&x.k===b.k&&same(x.st,b.st)&&x.dp===b.dp).map(x=>({a:x.A.k,b:x.B.k,born:x.born,e:x.ease||0}))}
    const r=pick.r,P=pick.P,gn=gOff+gi+1,lab=P.own?`Your ${NM(P.k)}`:P.catch?NM(P.k):(()=>{let x=P;while(!x.A.catch)x=x.A;return `${NM(x.A.k)} + ${NM(x.B.k)}`})();
    const why=alt?(()=>{const d=Math.round(goal(r.st)-goal(alt.r.st));return `${STN4[r.cs]} start: ${d>=0?'+':''}${d} ${esc(gN)} over the best ${STN4[alt.r.cs]} start with the same number of catches.`})():'';
-   G.push({pref:{sig:pick.sig,tier:pick.tier,label:esc(lab)},before:now,after:goal(r.st),st:r.st,k:r.k,cat:P.cat||0,dn:(P.dn||0)+1,xp:(P.xp||0)+xpAt(r.lv)-xpAt(r.l0),own:P.own?P.id:null,why,note,steps:genSteps(gn,cur,P,r,alts)});
+   G.push({md,pref:{sig:pick.sig,tier:pick.tier,label:esc(lab)},before:now,after:goal(r.st),st:r.st,k:r.k,cat:P.cat||0,dn:(P.dn||0)+1,xp:(P.xp||0)+xpAt(r.lv)-xpAt(r.l0),own:P.own?P.id:null,why,note,steps:genSteps(gn,cur,P,r,alts)});
    cur=Object.assign({},r,{cat:0,dn:0,xp:0})}
+  return {G,stop,cur}};
+  // which plan: stay on the line every generation, or leave it for a while and come back in the last generation (only when that ends higher)
+  let win,kind='',stayV=null,stayOK=true,shapeNote='',modes0=window.__bmModes||null;window.__bmModes=null;
+  if(!tgt)win=runModes(Array(NGEN).fill('free'));
+  else if(modes0){win=runModes(modes0);if(!onLine(win.cur)&&win.G.length){win=null;shapeNote='The old way back to the line doesn&rsquo;t work any more, so the plan was worked out again.'}else if(modes0.includes('free'))kind='leave'}
+  if(tgt&&!win){const A=runModes(Array(NGEN).fill('line'));win=A;stayV=goal(A.cur.st);stayOK=onLine(A.cur)&&(A.G.some(g=>!g.stopHere)||!NGEN);
+   for(let j=1;j<NGEN;j++){const B=runModes(Array(j).fill('free').concat(['ret']));const gs=B.G.filter(g=>!g.stopHere);
+    if(gs.length===j+1&&onLine(B.cur)&&goal(B.cur.st)>goal(M.st)&&goal(B.cur.st)>goal(win.cur.st)+0.5){win=B;kind='leave'}}}
+  const G=win.G;let stop=win.stop,cur=win.cur;
   let lineHelp='';if(stop==='line'&&tgt){const A=window.__bcALLK,dp=(cur.dp||0)+1,me=A[cur.k],L=[];
    if(me)Object.keys(A).forEach(k=>{let r;try{r=combine(me,A[k],dp)}catch(e){return}if(!r)return;const p=lineOf(K(r.nm),dp);if(p.some(x=>tgt.has(x)))L.push(k)});
    const NO=window.__bcNOCK?window.__bcNOCK():new Set(),dl=parseInt(($('bcdl')||{}).value)||0,MIN=[1,8,18,28],box=['','bccc','bccu','bccm'];
@@ -5672,7 +5688,7 @@ if(window.__navReady)__navReady();
    if(L.length){const sh=L.slice(0,6).map(k=>{const w=why(k);return `${D(k)} (${STN4[ST[k]]}${w?': '+w:''})`});lineHelp=`From here, ${esc(NM([...tgt][0]))}&rsquo;s line only continues with ${sh.join(', ')}${L.length>6?` and ${L.length-6} more`:''} as the partner.`}
    else lineHelp=`No Digimon at all gives a DNA result that leads back to ${esc(NM([...tgt][0]))}&rsquo;s line from here (its DP is ${cur.dp||0}).`}
   const gens=G.filter(g=>!g.stopHere),stopNote=(G.find(g=>g.stopHere)||{}).note||'';
-  return {lineHelp,gN,gk,want,start:goal(M0.st),startSt:M0.st,fin:cur.st,finV:goal(cur.st),stop,stopNote,tgtName:tgt?NM([...tgt][0]):'',pre,gens,label:`${NM(M0.k)}: ${gN}`,
+  return {shapeNote,kind,stayV,stayOK,modes:gens.map(g=>g.md||'line'),lineHelp,gN,gk,want,start:goal(M0.st),startSt:M0.st,fin:cur.st,finV:goal(cur.st),stop,stopNote,tgtName:tgt?NM([...tgt][0]):'',pre,gens,label:`${NM(M0.k)}: ${gN}`,
    res:[M0.id].concat(gens.map(g=>g.own).filter(Boolean))}}
  // ---- showing it
  function draw(keepY){if(!CUR||!CUR.gens){OUT.innerHTML='';return}const M=CUR,gN=M.gN,all=stepsAll(M),nd=all.filter(isDone).length,y=keepY?window.scrollY:null;
@@ -5683,10 +5699,11 @@ if(window.__navReady)__navReady();
   let h=`<div class="dsh"><h4 style="margin:0">Your plan${SAVED?` <span class="bcl">saved as &ldquo;${esc(SAVED)}&rdquo;</span>`:''}</h4><span class="cnt">${nd} of ${all.length} steps done</span></div>
   <div class="bmtot"><span class="cnt">${esc(gN)}: ${f1(M.start)} &rarr; <b>${f1(lastV)}</b></span>${M.want?`<span class="cnt">${reached?'Goal reached':'Goal '+M.want+' not reached'}</span>`:''}<span class="cnt">${M.gens.length} generation${M.gens.length===1?'':'s'}</span><span class="cnt">${cat} catch${cat===1?'':'es'}</span><span class="cnt">${dn} DNA</span><span class="cnt">about ${xpF(xp)} training EXP</span></div>`;
   if(M.gens.length)h+=`<div class="bmst">${['HP','MP','Attack','Defense','Speed'].map((nm,i)=>`<span class="cnt">${nm} ${f1(M.startSt[i])} &rarr; ${f1(finSt[i])}</span>`).join(' ')}</div>`+(drop.length?`<p class="tip" style="margin:4px 0 0">This plan only raises ${esc(gN)}: ${drop.map(([n,d])=>`${n} goes down by ${-d}`).join(', ')}. Pick <b>Balanced</b> as the goal to keep everything up.</p>`:'');
-  const notes=M.gens.filter(g=>g.note&&!g.fin).map((g,i)=>`<li><b>Generation ${M.gens.indexOf(g)+1}:</b> ${g.note}</li>`).concat(M.stopNote?[`<li>${M.stopNote}</li>`]:[]);
+  if(M.kind==='leave'){const nf=M.gens.filter(g=>g.md==='free').length;h+=`<p class="tip" style="margin:6px 0 0">This plan leaves ${esc(M.tgtName)}&rsquo;s line for ${nf} generation${nf===1?'':'s'} because that ends with more ${esc(gN)}: ${f1(lastV)}${M.stayV!=null?(M.stayOK?` instead of ${f1(M.stayV)} if it stayed on the line`:' (it can&rsquo;t stay on the line with what you can catch now)'):''}. Your Main becomes other Digimon in between and comes back in the last generation.</p>`}
+  const notes=M.gens.filter(g=>g.note&&!g.fin).map((g,i)=>`<li><b>Generation ${M.gens.indexOf(g)+1}:</b> ${g.note}</li>`).concat(M.stopNote?[`<li>${M.stopNote}</li>`]:[]).concat(M.shapeNote?[`<li>${M.shapeNote}</li>`]:[]);
   if(M.updated)h+=notes.length?`<div class="bcw"><b>Updated.</b> What changed:<ul style="margin:4px 0 0">${notes.join('')}</ul></div>`:`<p class="tip">Updated: same Digimon as before, with your Main&rsquo;s stats now.</p>`;
   (M.pre||[]).forEach(p=>{h+=`<div class="how bmgen"><div class="dsh"><b>First: train your Main</b><span class="cnt">${esc(gN)} about ${f1(p.v)}</span></div><ol>${p.steps.map(li).join('')}</ol><p class="tip" style="margin:6px 0 0">Why: up to Lv 41 are the level-ups with the big Attack and Defense gains.</p></div>`});
-  M.gens.forEach((g,i)=>{const d=genDone(g);h+=`<div class="how bmgen${d?' bmgd':''}"><div class="dsh"><b>Generation ${i+1}${d?' &#10003;':''}</b><span class="cnt">${esc(gN)} ${f1(g.before)} &rarr; ${f1(g.after)}</span></div><ol>${g.steps.map(li).join('')}</ol><div class="bmst">${['HP','MP','Attack','Defense','Speed'].map((nm,j)=>`<span class="cnt">${nm} ${f1(g.st[j])}</span>`).join(' ')}</div>${g.why?`<p class="tip" style="margin:6px 0 0">${g.why}</p>`:''}</div>`});
+  M.gens.forEach((g,i)=>{const d=genDone(g);h+=`<div class="how bmgen${d?' bmgd':''}"><div class="dsh"><b>Generation ${i+1}${d?' &#10003;':''}${g.md==='free'?` <span class="bcl">off the line, as ${esc(NM(g.k))}</span>`:g.md==='ret'?` <span class="bcl">back to ${esc(M.tgtName)}</span>`:''}</b><span class="cnt">${esc(gN)} ${f1(g.before)} &rarr; ${f1(g.after)}</span></div><ol>${g.steps.map(li).join('')}</ol><div class="bmst">${['HP','MP','Attack','Defense','Speed'].map((nm,j)=>`<span class="cnt">${nm} ${f1(g.st[j])}</span>`).join(' ')}</div>${g.why?`<p class="tip" style="margin:6px 0 0">${g.why}</p>`:''}</div>`});
   const msg={goal:'',line:`It can&rsquo;t go further and still end on ${esc(M.tgtName)}&rsquo;s line with what you can catch or use now.${M.lineHelp?' '+M.lineHelp:''} Or pick <b>Any Digimon</b> under <b>End as</b> to keep going on another line.`,none:'No partner you can catch or use gives a DNA result here. Tick more stages to catch.',limit:'Press <b>Update plan</b> as you go, and make a new plan when these are done or after you clear a higher domain.',flat:`Stopped here: no partner with up to 64 catches raises ${esc(gN)} by 2% or more. Past this point each generation needs twice as many Digimon as the one before.`}[M.stop]||'';
   if(!M.gens.length&&!(M.pre||[]).length)h+=`<div class="bcw">${msg||'Your Main is already at its best for this goal.'}</div>`;else if(msg)h+=`<p class="tip">${msg}</p>`;
   if(M.want&&!reached&&M.stop==='flat')h+=`<p class="tip">Reaching ${M.want} ${esc(gN)} isn&rsquo;t realistic with catches alone from here.</p>`;

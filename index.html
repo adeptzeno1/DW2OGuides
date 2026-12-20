@@ -4659,7 +4659,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     // xs: the training Best stats charges for. Your Main is charged only up to the end of its growth window (EL 42 for a Mega): players level
     // their Main anyway, and past that it mostly adds Max level
     const mn=MAINON&&(/\|q$/.test(m.x)||!!(have[m.x]&&have[m.x].mn)),st=ST[P(m.x)[0]],cap=mn?Math.max(m.c.l0,st*10+11+(st===3?1:0)):99;xs+=m.L>cap?m.n*(xpAt(cap)-xpAt(m.c.l0)):d;if(m.L>41)xu=true}});
-   return {st:G.st,ml:G.Lr,q:G.q,qk:G.qk,e:G.e,ex:[...new Set(G.ex)],c:G.c,cat:pl.acq,dna:pl.dna,evo:nE,xp,xs,xu,M}};
+   let vl=0;pl.order.forEach(s=>{const h=how[s];if(h&&h.t==='dna')vl+=(pl.need[s]||1)*(vlOf(h.a)+vlOf(h.b))});
+   return {st:G.st,ml:G.Lr,q:G.q,qk:G.qk,e:G.e,ex:[...new Set(G.ex)],c:G.c,cat:pl.acq,dna:pl.dna,evo:nE,xp,xs,xu,M,vl}};
   const swK=(r,d)=>{const s=swOf(CNAME[r]||TNAME[r]||r);return s&&d>=s.dp&&ST[KEY(s.t)]!=null?KEY(s.t):r};
   // work a changed route out again step by step (like repair, but it also checks every DNA result and the Main rules); F = the fodder steps
   const resim=(OH,g0,F0)=>{try{const left={};Object.keys(have).forEach(x=>left[x]=have[x].n);const H2={},F=new Set(),MAP={},TC={};
@@ -4726,7 +4727,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const PSC={bal:a=>bal(a),atk:a=>rat(a,2)+.05*bal(a),as:a=>(rat(a,2)+rat(a,4))/2+.05*bal(a),def:a=>rat(a,3)+.05*bal(a),spd:a=>rat(a,4)+.05*bal(a),hp:a=>(rat(a,0)+rat(a,1))/2+.05*bal(a),ml:a=>a.ml/Math.max(1,fs.ml)+.05*bal(a)}[PRIO];
   // a route's worth: its stats, less a price for the extra training it needs (per 10,000 EXP), so extra work has to earn real gains. valR: stats only (Max stats)
   // CP: each catch beyond the Fewest steps route's costs a little (0.15%), so a catch that only adds a point or two is dropped, and one that adds real stats is still asked for
-  const LAM=0.001,CP=0.0015,valR=a=>PSC(a)+a.q/100000-a.dna/1e7,val=a=>valR(a)-LAM*(a.xs-fs.xs)/1e4-CP*((a.cat||0)-(fs.cat||0));
+  // VLP: each kind of Ultimate/Mega move a route loses (a parent DNA'd before it learned them) costs 10% of the stats, so Best stats keeps them whenever it can
+  const LAM=0.001,CP=0.0015,VLP=0.1,valR=a=>PSC(a)+a.q/100000-a.dna/1e7-VLP*((a.vl||0)-(fs.vl||0)),val=a=>valR(a)-LAM*(a.xs-fs.xs)/1e4-CP*((a.cat||0)-(fs.cat||0));
   const fv=val(fs),GAIN=PRIO==='ml'?0.01:0.005,okR=c=>BNEW||(c.v>fv+0.002&&PSC(c.sc)>PSC(fs)+GAIN);
   // Best stats' own extra searches. In the searches above your Digimon are free and catches cost more, so a route that
   // catches a stronger Digimon instead of using one of yours rarely came up. These only add routes; the ranking still picks.
@@ -4832,6 +4834,16 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
        const H={...cur.pl.how},F0=new Set(cur.F),ren={};const rn=id=>{const h=R2.how[id];if(h.t==='have'||h.t==='catch'){H[id]=H[id]||{t:h.t};if(!cur.pl.how[id])F0.add(id);return id}if(ren[id])return ren[id];const nid=id+'|#f'+(++FCN);ren[id]=nid;const o={t:h.t,dp:h.dp};if(h.t==='evo')o.from=rn(h.from);else{o.a=rn(h.a);o.b=rn(h.b)}H[nid]=o;F0.add(nid);return nid};
        const yg=rn(R2.goal);H[chain[j]]=sl.side==='a'?{t:'dna',a:sl.tr,b:yg}:{t:'dna',a:yg,b:sl.tr};const rv=resim(H,cur.pl.goal,F0);if(!rv)continue;let sc;try{sc=score(rv.pl)}catch(e){continue}
        {const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);CANDS.push({pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr});if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr}}}}
+    // keep the moves: when the main side has to stay un-digivolved here and so loses Ultimate/Mega moves, also try it digivolved first,
+    // with a partner that still makes the same Digimon (Megidramon + MetalGreymon instead of Megadramon + WarGreymon)
+    {const mt=sl.tr,Q=P(mt),k0=Q[0],s0=ST[k0],e=vlOf(mt)&&s0<3&&Q[5]!=='1'&&+Q[2]>=EVL[s0]?(DEK[k0]||[]).find(e=>+Q[1]>=e.lo&&+Q[1]<=e.hi):null;
+     if(e){const k2=e.k,Cv=[];dnaK.forEach(Y=>{const q=sl.side==='a'?(RT[k2]&&RT[k2][Y]):(RT[Y]&&RT[Y][k2]);if(q&&(q===kx||swK(q,nd0)===kx))Cv.push(Y)});
+      const pk=[...new Set([...Cv.filter(Y=>fdK.has(Y)),...Cv.slice().sort((a,b)=>gcost(a)-gcost(b)).slice(0,6)])].slice(0,8);
+      for(const Y of pk){if(SAFEHIT||VNOW()>HARD-200)break;const u=usedOf(cur.pl);const sd=Object.keys(have).filter(s=>!have[s].mn&&have[s].n>(u[s]||0)).map(s=>[s,have[s].fd?0:200,{t:'have'}]);
+       const R2=yield* fodRun(Y,sd);if(!R2.goal)continue;
+       const H={...cur.pl.how},F0=new Set(cur.F),ren={};const rn=id=>{const h=R2.how[id];if(h.t==='have'||h.t==='catch'){H[id]=H[id]||{t:h.t};if(!cur.pl.how[id])F0.add(id);return id}if(ren[id])return ren[id];const nid=id+'|#f'+(++FCN);ren[id]=nid;const o={t:h.t,dp:h.dp};if(h.t==='evo')o.from=rn(h.from);else{o.a=rn(h.a);o.b=rn(h.b)}H[nid]=o;F0.add(nid);return nid};
+       const yg=rn(R2.goal),ev=k2+'|#v'+(++FCN);H[ev]={t:'evo',from:mt};H[sl.x]=sl.side==='a'?{t:'dna',a:ev,b:yg}:{t:'dna',a:yg,b:ev};const rv=resim(H,cur.pl.goal,F0);if(!rv)continue;let sc;try{sc=score(rv.pl)}catch(e){continue}
+       {const ns=slotsOf(rv.pl,sc.M)[si];if(!ns||ns.side!==sl.side)continue}const v=val(sc);CANDS.push({pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr:Cv});if(v>bestS.v)bestS={pl:rv.pl,F:rv.F,sc,v,Y,n:0,Cr:Cv}}}}
     // fodder rounds: stop when a round adds little (Auto) or at the number picked. They run on the 4 best fodder builds, not only the best one,
     // because a build that starts a little weaker can take fodder rounds better and end stronger
     pre[si]={pl:bestS.pl,sc:bestS.sc,Y:bestS.Y,C:bestS.Cr||C};{const cap=CAPN,top=CANDS.slice().sort((a,b)=>b.v-a.v).slice(0,4);let w=null;

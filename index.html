@@ -1686,7 +1686,7 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li><b>Enemies</b> using these skills follow the same rules.</li></ul></details>
 </div>
 <p class="note">1.2.6 to 2.0.6 are shortened from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>; the older entries were posted by Wyrelade on the DW2 Online Discord.</p></div>
-<div id="pnT" hidden><div class="how"><b>Tips</b><p>How DW2 Online works, grouped by topic. Checked against the patch notes up to 2.1.0.</p></div>
+<div id="pnT" hidden><div class="how"><b>Tips</b><p>How DW2 Online works, grouped by topic. Checked against the patch notes up to 2.1.2.</p></div>
 <div class="pnl">
 <details class="pnv" open><summary><b>Starting out</b><span class="pnt">Character, faction</span></summary><ul>
 <li><b>One character per account.</b> Link a Discord or Google login (tamer screen &gt; Account) so a lost password doesn&rsquo;t lock you out.</li>
@@ -1731,7 +1731,7 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li>Each full Happiness bar is a <b>heart</b>, up to 3. Join chance at 1 / 2 / 3 hearts: Rookie 25 / 62 / 100%, Champion 22 / 55 / 88%, Ultimate 19 / 47 / 75%, Mega 16 / 39 / 63%. Mastery join chance adds to it.</li>
 <li>A party takes <b>11 gifts at most</b>. Higher stage, higher level and rarer Digimon need more Happiness per heart; Omnimon, Baihumon, Diaboromon and I-dramon need 1.75&times;.</li>
 <li>Wrong type gifts are refused (a Data gift on a Vaccine party). Toys work on every type.</li>
-<li><b>Join level:</b> a recruit joins at its own level, up to the level of the highest domain you have cleared (at least the first level of its stage). Its Max level: Lv 1&ndash;5 &rarr; level &divide; 3 + 13, Lv 6&ndash;17 &rarr; level &divide; 2 + 14, Lv 18&ndash;27 &rarr; level &divide; 2 + 17 (rounded down), and from Lv 28 it&rsquo;s 2&ndash;4 above its level. Example: a Lv 11 recruit has Max level 19.</li>
+<li><b>Join level:</b> a recruit joins at its own level, up to the level of the highest domain you have cleared (at least 10, at most 99, and never below the first level of its stage). Its join chance isn&rsquo;t lowered for a wild Digimon up to 10 levels above your best Digimon in the battle. Its Max level: Lv 1&ndash;5 &rarr; level &divide; 3 + 13, Lv 6&ndash;17 &rarr; level &divide; 2 + 14, Lv 18&ndash;27 &rarr; level &divide; 2 + 17 (rounded down), and from Lv 28 it&rsquo;s 2&ndash;4 above its level. Example: a Lv 11 recruit has Max level 19.</li>
 <li><b>Ultimates and Megas above level 38 join with lower stats</b> (98% at 40, 75% at 60, 56% at 99). Raising your own with DNA ends stronger. Darkweb catches get 20% higher stats, and only Hacked toys work there.</li>
 <li>Twin Roll (part mod) and Perfect Bloodline (Mastery) roll a recruit&rsquo;s quality twice and keep the better one.</li></ul></details>
 
@@ -1739,8 +1739,8 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li><b>Damage</b> comes from the attacker&rsquo;s ATK against the target&rsquo;s DEF; the level itself doesn&rsquo;t count. Above level 35 domain enemies have less HP but hit much harder, and above 50 they get more Speed.</li>
 <li><b>Ups and downs don&rsquo;t stack:</b> each Digimon has one slot each for ATK, DEF and SPD. An up is +50% and a down &minus;30%, each for 4 rounds (&minus;15% on the boss, never below 75%). Casting the same kind refreshes it; the opposite kind clears it. The chip number is the rounds left.</li>
 <li><b>Endgame bosses</b> (Abyss, Miasma, Sanctum, Trinity, Zwart): their charged attacks go through Invincibility, Hung On Death and Kongou; Guard halves them. Giga Cannon does half Power to these bosses and to Armageddemon.</li>
-<li><b>Light and Darkness</b> (2.1.0): Light moves hit Darkness Digimon &times;1.2 and Darkness moves hit Light Digimon &times;1.2, but each does &times;0.8 to its own kind, so a Darkness move on a Darkness Digimon is now weak. The Damage Formula tab has the full chart.</li>
-<li><b>Running:</b> the Run command shows your chance (Escape chance mods give a failed run a second roll). You can&rsquo;t run from bosses, Blood Knights or No escape domains.</li>
+<li><b>Light and Darkness</b> (2.1.0): Light moves hit Darkness Digimon &times;1.2 and Darkness moves hit Light Digimon &times;1.2, but each does &times;0.8 to its own kind, so a Darkness move on a Darkness Digimon is now weak. Light moves: Royal Saber, Quo Vadis, Heaven&rsquo;s Arrow and, since 2.1.1, Fist of Fate, Lightning Paw and Fire Tornado. The Damage Formula tab has the full chart.</li>
+<li><b>Running:</b> the Run command shows your chance (Escape chance mods give a failed run a second roll). You can&rsquo;t run from bosses, Blood Knights or No escape domains, and in a Merciless Darkweb run a Run fails 75% of the time before the speed roll.</li>
 <li><b>Max heals:</b> Max HP / MP Disks at the lobby vendor (3,000 / 4,000 bits) fill one Digimon; Max Drivers (all Digimon) drop rarely.</li></ul></details>
 
 <details class="pnv"><summary><b>Quality and DNA</b><span class="pnt">Stats, Max level</span></summary><ul>
@@ -1757,7 +1757,9 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <details class="pnv"><summary><b>Digivolving and skills</b><span class="pnt">Digivolver, Skill Teacher</span></summary><ul>
 <li>You choose when to digivolve. Use the DIGIVOLVE button in the Digimon window, in the city or in a domain (not during a battle), or the Digivolver. DNA, Fuse and Combine are only at the Digivolver.</li>
 <li><b>Skill memory:</b> a Digimon keeps every skill it knew, was offered or swapped out. <b>Wizardmon</b> (Skill Teacher, next to the DNA room in your team HQ) teaches one back for 1 Microprocessor; forgetting and swapping are free.</li>
-<li>Megas made by digivolve or DNA learn the 3 skills of their wild form.</li></ul></details>
+<li>Megas made by digivolve or DNA learn the 3 skills of their wild form.</li>
+<li><b>Digivolve an Ultimate into its Mega right at Lv 31</b>, before its next win. Lv 32&ndash;41 are the Mega level ups with the biggest stat gains, and an Ultimate that keeps levelling past 31 gains almost nothing in Attack and Defense, so each of those levels is lost.</li>
+<li>Since 2.1.2 four skills have English names (same Power, MP and effects): Baihumon&rsquo;s Shitenouken is <b>Bronze Cannon</b> and Tiger Claw is <b>Iron Claws</b>, Omnimon&rsquo;s Royal Heal is <b>Omega Heal</b>, Diaboromon&rsquo;s Web Wrecker is <b>Paradise Lost</b>.</li></ul></details>
 
 <details class="pnv"><summary><b>Digi-Beetle parts</b><span class="pnt">Mods, crafting</span></summary><ul>
 <li>You start with basic parts. Parts come in <b>Basic, Common and Rare</b>; rarer parts can hold more mods. <b>Unique</b> parts (orange) can&rsquo;t be crafted.</li>
@@ -1771,7 +1773,7 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 <li>Materials also come from chests, battles and the Marketplace.</li></ul></details>
 
 <details class="pnv"><summary><b>Marketplace</b><span class="pnt">Trading</span></summary><ul>
-<li><b>Item Exchange:</b> sellers set their own price and buying has <b>no fee</b>. A listing that matches someone&rsquo;s opposite trade at the same ratio trades at once, and the order book shows every offer.</li>
+<li><b>Item Exchange:</b> sellers set their own price and buying has <b>no fee</b>. Your storage holds up to 99,999,999 of one item, but a listing still holds 9,999 at most (2.1.2). A listing that matches someone&rsquo;s opposite trade at the same ratio trades at once, and the order book shows every offer.</li>
 <li><b>Digimon Exchange:</b> only <b>Fresh, pure</b> Digimon can be listed: never levelled, no DP and no DNA parents. A Digimon above level 11 can only be bought by a tamer who has cleared a domain of at least its level. It keeps a fee that goes up with the Digimon&rsquo;s stage.</li>
 <li><b>Digimon Trader</b> (Digimon Center, next to Jijimon): one trade a day, the same for everyone, new at 00:00 UTC. Bring the asked Digimon and get one a stage higher. Since 2.1.0 it comes with higher stats than a caught Digimon of its level.</li></ul></details>
 
@@ -1788,7 +1790,8 @@ lab();if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventLi
 
 <details class="pnv"><summary><b>Endgame</b><span class="pnt">Tower, Darkweb, fusions</span></summary><ul>
 <li><b>Infinity Tower</b> (Tamer Lv 10+, Andromon in the Main Gate): endless boss floors, the same for everyone. No Mastery or items; first clears pay bits and Tower Shards for the Tower Shop.</li>
-<li><b>Darkweb</b> (Guard Team rank 10, Core Zone off the Main Gate): clear Guardromon&rsquo;s training run first, then Darkweb items drop in your domain runs. It&rsquo;s the only place that drops <b>Digi-Cores</b>, gear for your Digimon (slots open at level 42, 60, 80 and 99).</li>
+<li><b>Darkweb</b> (Guard Team rank 10, Core Zone off the Main Gate): clear Guardromon&rsquo;s training run first, then Darkweb items drop in your domain runs. It&rsquo;s the only place that drops <b>Digi-Cores</b>, gear for your Digimon (slots open at level 42, 60, 80 and 99; since 2.1.1 they can also roll Light resist and Light damage).</li>
+<li><b>Darkweb tiers:</b> Normal, Hard, Harder, Corrupted and, since 2.1.1, <b>Merciless</b>: items of Lv 100 to 255, dropped only by a Darkweb summit clear (start from a Lv 98 or 99 summit). Every Darkweb item rolls 1 of 9 bonuses (implicits), Materials found being the newest. Digimon that join there still join at Lv 99 at most.</li>
 <li><b>Armageddemon</b> (bottom of the Darkweb): on some rounds it raises <b>Data Reflect</b> (two rings of light, a REFLECT tag on its plate). That round, skills that hit all foes land on your own Digimon instead, so use one-foe skills, buffs or heals. It always drops a LVL Chip.</li>
 <li><b>Fusions</b> (Digivolver, Fuse tab, Lv 31+): Chaos Megas with 5 Chaos Shards, or 2 if that Digimon already has Chaos DNA (Chaosdramon: 2 Chaos Cannon Muzzles, or 1), Omnimon Zwart with a Zwart Blade, Armageddemon from Diaboromon with an Armageddon Shard. C-Gallantmon (2.1.0) is the Chaos form of Gallantmon. Fuse at Lv 31: the better growth counts up to Lv 41 for HP, MP, Attack and Defense (after that every grade grows the same), and for Speed until it passes 100.</li></ul></details>
 

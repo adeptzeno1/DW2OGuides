@@ -4915,10 +4915,11 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // stay where you are in the diagram
   if(out.dataset.v==='d'){window.scrollTo({top:sy,behavior:'instant'});const t2=out.querySelector('.bxtree');if(t2)t2.scrollLeft=sx;
    const w1=out.querySelector('.bcw');if(w1&&w1!==w0){const nb=t2&&t2.querySelector('.bxdn[data-s="'+s+'"]');if(nb)nb.insertAdjacentHTML('afterend',`<div class="bxdnw">${w1.innerHTML}</div>`)}}});
- // Find always plans a new chain, so every followed saved chain keeps its Digimon
- document.getElementById('bcgo').onclick=()=>{ACTIVE_SAVE=null;VAR=null;TABS=null;SMPICK=null;solve()};
+ // Find always plans a new chain, so every followed saved chain keeps its Digimon. Its steps start not done: steps ticked in an older
+ // chain must not mark a new chain's step that happens to be the same Digimon (a saved chain keeps its own done steps)
+ document.getElementById('bcgo').onclick=()=>{ACTIVE_SAVE=null;VAR=null;TABS=null;SMPICK=null;DONE=new Set();ODN=new Set();solve()};
  document.getElementById('bcmk').onclick=()=>{solve('make');out.scrollIntoView({block:'nearest'})};
- out.addEventListener('click',e=>{const b=e.target.closest('.bmkc');if(!b)return;T.value=b.dataset.k;ANY.checked=false;store();LAST=null;VW.hidden=true;
+ out.addEventListener('click',e=>{const b=e.target.closest('.bmkc');if(!b)return;T.value=b.dataset.k;ANY.checked=false;DONE=new Set();ODN=new Set();store();LAST=null;VW.hidden=true;
   // "Or a step at a time" (under a stopped search): only set the target, as before
   if(b.classList.contains('btgt')){out.innerHTML=`<div class="bcl" style="padding:8px 0">Target set to <b>${b.dataset.k}</b>. Press <b>Find Route</b> to search.</div>`;T.scrollIntoView({block:'center'});return}
   // from "What can I make right now?": show the route the list promised, with the list's rules, just this once (your settings stay as they are)

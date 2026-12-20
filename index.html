@@ -3742,14 +3742,30 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  let CUR=null;const SLICE_MS=40;
  const nextTick=f=>{try{const ch=new MessageChannel();ch.port1.onmessage=()=>{ch.port1.close();f()};ch.port2.postMessage(0)}catch(e){setTimeout(f,0)}};
  // what the search reads: if any of it changes while a search runs, that search is cancelled (sorting or filtering the list doesn't count)
- const sigNow=()=>{const R=[...own.querySelectorAll('.bcrow')].filter(r=>{const e=r.querySelector('.bnm');return e&&e.value.trim()}).map(r=>['.bnm','.bdp','.blv','.bml','.bqy'].map(c=>{const e=r.querySelector(c);return e?e.value:''}).concat([!!(r.querySelector('.bmn')||{}).checked,!!(r.querySelector('.bfd')||{}).checked,!!(r.querySelector('.bmu')||{}).checked,!!(r.querySelector('.bnu')||{}).checked,(r._mv||[]).join('+'),(r._hm||[]).join('+'),r._bl||1,r._bid||'']).join('|')).sort();
-  const c=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):null};return JSON.stringify([R,T.value,SK.checked,CC.checked,CU.checked,!!CM.checked,HQ.checked,ANY.checked,TM.value,MSEL,c('bcm6'),c('bcub'),c('bcresok'),c('bcsm'),c('bcsmp'),c('bcsl'),c('bcsmx'),c('bcfd'),c('bcfe'),c('bclr'),c('bclc'),c('bclu'),c('bccq'),c('bcnew'),[...NOCK].join(',')])};
+ const sigRows=()=>{const R=[...own.querySelectorAll('.bcrow')].filter(r=>{const e=r.querySelector('.bnm');return e&&e.value.trim()}).map(r=>['.bnm','.bdp','.blv','.bml','.bqy'].map(c=>{const e=r.querySelector(c);return e?e.value:''}).concat([!!(r.querySelector('.bmn')||{}).checked,!!(r.querySelector('.bfd')||{}).checked,!!(r.querySelector('.bmu')||{}).checked,!!(r.querySelector('.bnu')||{}).checked,(r._mv||[]).join('+'),(r._hm||[]).join('+'),r._bl||1,r._bid||'']).join('|')).sort();return R};
+ const sigList=()=>JSON.stringify(sigRows());
+ const sigSet=()=>{const c=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):null};return JSON.stringify([T.value,SK.checked,CC.checked,CU.checked,!!CM.checked,HQ.checked,ANY.checked,TM.value,MSEL,c('bcm6'),c('bcub'),c('bcresok'),c('bcsm'),c('bcsmp'),c('bcsl'),c('bcsmx'),c('bcfd'),c('bcfe'),c('bclr'),c('bclc'),c('bclu'),c('bccq'),c('bcnew'),[...NOCK].join(',')])};
+ const sigNow=()=>JSON.stringify([sigRows(),sigSet()]);
+ // the list as it was when the last search started: the route on screen is for that list
+ let BASE_LSIG=null;
+ // a search keeps using the Quality and stats each Digimon had when it started (rQ/rSt read these), so editing the list while it runs can't mix old and new numbers
+ const stampRows=()=>own.querySelectorAll('.bcrow').forEach(r=>{const v=r.querySelector('.bqy');const t=v?v.value.trim():'';r._sq=t===''?null:parseInt(t);
+  const b=r._bid&&window.DWB?DWB.get().find(x=>x.id===r._bid):null,S=(b&&b.st)||r._st;r._sst=S?['hp','mp','at','df','sp'].reduce((a,z)=>a+(+S[z]||0),0):0;r._sstOk=true});
+ // a note on the route when the list no longer matches it (no new search by itself: you press Find Route)
+ function staleCheck(){const old=out.querySelector('.bcstale');const run=!!CUR&&!PROBE,st=BASE_LSIG!=null&&(LAST||run)&&sigList()!==BASE_LSIG;
+  if(!st){if(old)old.remove();return}
+  const h=run?'<b>Your list changed while this was searching.</b> This search still uses your list from when you pressed <b>Find Route</b>. Press it again when it&rsquo;s done to include the change.'
+   :'<b>Your list changed after this route was found</b>, so it may not fit any more. <button type="button" class="qbtn" data-k="refind">Find Route again</button>';
+  if(old){if(old.dataset.k!==(run?'r':'d')){old.innerHTML=h;old.dataset.k=run?'r':'d'}return}
+  out.insertAdjacentHTML('afterbegin',`<div class="bcw bcstale" data-k="${run?'r':'d'}">${h}</div>`)}
+ {let ST=null;const q=()=>{clearTimeout(ST);ST=setTimeout(staleCheck,200)};own.addEventListener('input',q);own.addEventListener('change',q);try{new MutationObserver(q).observe(own,{childList:true})}catch(e){}}
+ out.addEventListener('click',e=>{const b=e.target.closest('button[data-k="refind"]');if(b)document.getElementById('bcgo').click()});
  // stop whatever search is running, now (its own clean-up runs straight away)
  const cancelRun=()=>{const c=CUR;if(!c)return false;CUR=null;try{c.g.return()}catch(e){}try{c.done(null,'cancel')}catch(e){}return true};
  // drive a search generator; done(err, why) is called once at the end ('cancel' when stopped early)
- const drive=(g,done)=>{cancelRun();let sg0='';try{sg0=sigNow()}catch(e){}const me={g,done,sig:sg0,idleFrom:0,n:0};CUR=me;
+ const drive=(g,done)=>{cancelRun();let sg0='';try{sg0=sigSet()}catch(e){}try{stampRows()}catch(e){}const me={g,done,sig:sg0,idleFrom:0,n:0};CUR=me;
   const step=()=>{if(CUR!==me)return;if(me.idleFrom)IDLE+=performance.now()-me.idleFrom;
-   let sg='';try{sg=sigNow()}catch(e){}if(sg!==me.sig){CUR=null;try{g.return()}catch(e){}done(null,'changed');return}
+   let sg='';try{sg=sigSet()}catch(e){}if(sg!==me.sig){CUR=null;try{g.return()}catch(e){}done(null,'changed');return}
    SLICE_END=performance.now()+SLICE_MS;let r;
    try{r=g.next()}catch(e){CUR=null;SLICE_END=Infinity;done(e);return}
    SLICE_END=Infinity;if(r.done){CUR=null;done(null);return}
@@ -3764,14 +3780,15 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   let MKMAIN=false;try{MKMAIN=localStorage.getItem('dw2-mkmain')==='1'}catch(e){}const MKVER=60;
  function solve(mode,fix,mkr){SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
   out.innerHTML='<div class="bcl bwait">'+SPIN+'Finding a route&hellip; '+STOPB+'</div>';busy(true,'Searching&hellip;');if(window.__bcUsed)__bcUsed(null);if(window.__bcStart)__bcStart();
-  solve._t=setTimeout(()=>{solve._pend=false;NEXTP=null;let g;try{g=solveNow(mode,fix,mkr)}catch(e){out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);throw e}
+  solve._t=setTimeout(()=>{solve._pend=false;NEXTP=null;try{BASE_LSIG=sigList()}catch(e){}let g;try{g=solveNow(mode,fix,mkr)}catch(e){out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);throw e}
    drive(g,(err,why)=>{if(KEEPY)setTimeout(restoreY,90);
     // Stop while looking for Best stats: keep the fastest route already shown
+    if(why==='changed'&&SPART&&LAST){SPART=false;out.querySelectorAll('.bsmwait').forEach(x=>x.remove());out.insertAdjacentHTML('afterbegin','<div class="bcw">You changed your settings, so the Best stats search stopped. The route below is from before the change. Press <b>Find Route</b> to search again.</div>');busy(false);return}
     if(why==='cancel'&&SPART&&LAST){SPART=false;out.querySelectorAll('.bsmwait').forEach(x=>x.remove());out.insertAdjacentHTML('afterbegin','<div class="bcl bsmn">Stopped before the Best stats route <span class="bbeta">BETA</span> was found. This is the fewest-steps route.</div>');busy(false);return}
     SPART=false;
-    if(why==='cancel'||why==='changed'){LAST=null;out.innerHTML=`<div class="bcw">${why==='cancel'?'Search stopped.':'Search stopped because you changed your list or settings.'} Press <b>Find Route</b> to search again.</div>`;busy(false);return}
+    if(why==='cancel'||why==='changed'){LAST=null;out.innerHTML=`<div class="bcw">${why==='cancel'?'Search stopped.':'Search stopped because you changed your settings.'} Press <b>Find Route</b> to search again.</div>`;busy(false);return}
     if(err){LAST=null;out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);setTimeout(()=>{throw err});return}
-    let more=false;try{if(QNOTE){const sm=out.querySelector('.bcsum');if(sm)sm.insertAdjacentHTML('afterend',QNOTE)}if(NEXTP){if(NEXTP.kind==='long'){const sm=out.querySelector('.bcsum');if(sm)sm.insertAdjacentHTML('afterend','<div class="bcl bcopts" hidden></div>')}more=startProbes(NEXTP)}}catch(e){busy(false);throw e}if(!more){busy(false);startTabs()}})},30)}
+    setTimeout(staleCheck,0);let more=false;try{if(QNOTE){const sm=out.querySelector('.bcsum');if(sm)sm.insertAdjacentHTML('afterend',QNOTE)}if(NEXTP){if(NEXTP.kind==='long'){const sm=out.querySelector('.bcsum');if(sm)sm.insertAdjacentHTML('afterend','<div class="bcl bcopts" hidden></div>')}more=startProbes(NEXTP)}}catch(e){busy(false);throw e}if(!more){busy(false);startTabs()}})},30)}
  out.addEventListener('click',e=>{const b=e.target.closest('button[data-k="repl"]');if(!b||!LAST||!ACTIVE_SAVE)return;LAST.src=ACTIVE_SAVE;pjKeep(false);const w=b.closest('.bcrepl');if(w)w.innerHTML=`Saved: &ldquo;${E_(ACTIVE_SAVE)}&rdquo; now follows this route.`});
  out.addEventListener('click',e=>{const b=e.target.closest('.bcstop');if(!b)return;
   if(b.dataset.k==='skip'){if(+b.dataset.i!==PIDX)return;if(CUR&&PROBE)cancelRun();else SKIPT=PTOK+':'+PIDX;return}
@@ -3902,7 +3919,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  function* solveNow(mode,fix,mkr){
   // the exact search gets the first part of the time; with a long Digimon list it rarely finishes, so the quicker searches get more
   const MKR=!PROBE&&mode!=='make'&&mkr||null,OV=PROBE||(!MKR&&mode!=='make'&&!SMC.checked&&VAR&&VAR.t===T.value&&VAR)||{},NOC=!!MKR||!!OV.noc,NOCK=nockAll(OV.exK),ROWS=PROBE&&PROBE.rows||[...own.querySelectorAll('.bcrow')].filter(r=>!(OV.exK&&OV.exK.has(rowK(r)))),RESX0=resExcl(),MS=MKR?[]:PROBE&&PROBE.sel||MSEL,CCk=OV.cc!=null?OV.cc:CC.checked,CUk=OV.cu!=null?OV.cu:CU.checked,CMk=OV.cm!=null?OV.cm:CM.checked;
-  const P1=PROBE&&!PROBE.full?500:MS.length>5?3500:own.querySelectorAll('.bcrow').length>24?2000:2500;GS=0;let HARD=VNOW()+P1,SAFEHIT=false,WGT=1,SUMH=false,FAST=false;IDLE=0;const SAFE=performance.now()+30000;let PHASE='search';let TO=false,FORCE=new Set();if(!PROBE)QNOTE='';
+  const P1=PROBE&&!PROBE.full?500:MS.length>5?3500:own.querySelectorAll('.bcrow').length>24?2000:2500;GS=0;let HARD=VNOW()+P1,SAFEHIT=false,WGT=1,SUMH=false,FAST=false;IDLE=0;const SAFE=performance.now()+90000;let PHASE='search';let TO=false,FORCE=new Set();if(!PROBE)QNOTE='';
   let have={},bad=[],errs=[];
   const SEL=MS.slice(),SFULL=(1<<SEL.length)-1,LRN={};
   // Ultimate / Mega moves: two hidden move bits after the picked moves (VU, VM). An Ultimate learns "an Ultimate move" at EL 22, a Mega "a Mega move" at EL 32;
@@ -4053,8 +4070,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // grouped copies (same kind, DP, levels and moves) can still differ in Quality and stats, so every use in a route gets its own copy.
   // The copy whose Quality is passed on to the result gets the best one. Best stats: the next best go where they add the most stats (fewest DNA above them).
   // Otherwise the rest get the lowest ones, so the good copies are kept.
-  const rQ=r=>{const v=r&&r.querySelector?r.querySelector('.bqy').value.trim():'';return v===''?null:parseInt(v)};
-  const rSt=r=>{const b=r&&r._bid&&window.DWB?DWB.get().find(x=>x.id===r._bid):null,S=(b&&b.st)||(r&&r._st);return S?['hp','mp','at','df','sp'].reduce((t,z)=>t+(+S[z]||0),0):0};
+  const rQ=r=>{if(r&&r._sq!==undefined)return r._sq;const v=r&&r.querySelector?r.querySelector('.bqy').value.trim():'';return v===''?null:parseInt(v)};
+  const rSt=r=>{if(r&&r._sstOk)return r._sst;const b=r&&r._bid&&window.DWB?DWB.get().find(x=>x.id===r._bid):null,S=(b&&b.st)||(r&&r._st);return S?['hp','mp','at','df','sp'].reduce((t,z)=>t+(+S[z]||0),0):0};
   const cpAssign=(pl,best)=>{const how=pl.how,OC={},row={},LF={},lv=x=>{const h=have[x];let v=h&&h.ml?h.ml:+P(x)[2];if(pl.tcap&&pl.tcap[x]!=null)v=Math.min(v,pl.tcap[x]);return v};let n=0;
    const rec=(s,p,up)=>{if(++n>4000)throw 'big';(OC[s]=OC[s]||[]).push(p);const h=how[s];if(!h)return;
     if(h.t==='have'){(LF[s]=LF[s]||[]).push({p,pass:up.every(Boolean),d:up.length});return}
@@ -4124,7 +4141,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
      :rowsN>24?`${rowsN} Digimon in your list make the search very big.`:'the route is too long to find in time.';
     if(!PROBE&&!MKR)NEXTP={kind:'stop',par:par.length>0};
     const step=par.length?`<div class="bml2" style="margin-top:6px"><small>Or a step at a time:</small> ${par.map(x=>`<button type="button" class="bmkc btgt" data-k="${DISP(x.k)}">${PIC[x.k]?`<img src="${PIC[x.k]}" alt="">`:''}${DISP(x.k)}${x.dp&&x.dp!='0+'?` <small>DP ${x.dp}</small>`:''}</button>`).join('')}</div>`:'';
-    return warn(`<b>Stopped: no route found in time${tk?' for '+dn(tk):''}.</b><div>Why: ${why}${SAFEHIT?' Your device also hit the 30-second safety stop.':''}</div><div class="bcopts" style="margin-top:6px"><small>Checking what would help&hellip;</small></div>`+step)};
+    return warn(`<b>Stopped: no route found in time${tk?' for '+dn(tk):''}.</b><div>Why: ${why}${SAFEHIT?' Your device also hit the 90-second safety stop.':''}</div><div class="bcopts" style="margin-top:6px"><small>Checking what would help&hellip;</small></div>`+step)};
   const overOf=pl=>Object.keys(have).filter(s=>have[s]&&(pl.need[s]||0)>have[s].n),grow=over=>{{const x=over.find(s=>{const q=P(s);return have[s]&&!(+q[1]===0&&(!NOC&&(ST[q[0]]===0||(ALLK[q[0]]&&((ST[q[0]]===1&&CCk)||(ST[q[0]]===2&&CUk)||(ST[q[0]]===3&&CMk))))))});if(x){const q=P(x);LASTOVER={k:q[0],d:+q[1],n:have[x].n}}}const k0=Object.keys(have).join();over.forEach(s=>have[s].rows.forEach(r=>BITS.add(r._ri)));build(BITS);seeds=Object.keys(have).map(s=>[s,0,{t:'have'}]);return Object.keys(have).join()!==k0};
   // a route that uses one of your Digimon more times than you have it: give each extra use another of your Digimon of the same kind,
   // or a fresh catch (DP 0) when you have none left, then work every step out again and keep the route only if it still does everything asked
@@ -4302,7 +4319,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     return {dna:pl.dna,acq:pl.acq,lv,mg,tr,vl,cat:Object.keys(cat).map(k=>[k,ST[k],cat[k]]),own:[...ow].filter(k=>k!==g[0]),k:g[0],d:+g[1],m:+g[2],sig:Object.keys(h).sort().map(s=>{const x=h[s];return s+':'+x.t+(x.a?'='+x.a+'+'+x.b:'')+(x.from?'<'+x.from:'')}).join(';')}};
    {const r0=PL0&&!overOf(PL0).length?resOf(PL0):null;if(PROBE){PROBE.res=r0;return}LASTRES=r0}
   if(PL0&&!fix&&!MKR&&!HQ.checked&&PL0.dna>12)NEXTP={kind:'long',dna:PL0.dna};
-  if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 30-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 30-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';
+  if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 90-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 90-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';
   if(!PL0&&TO)return toMsg();
   if(!PL0){
    // the exact search proved there's no route; the suggestions get their own small budget, and one that can't finish is just left out
@@ -4628,9 +4645,9 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const fv=val(fs),GAIN=PRIO==='ml'?0.01:0.005,okR=c=>BNEW||(c.v>fv+0.002&&PSC(c.sc)>PSC(fs)+GAIN);
   // Best stats' own extra searches. In the searches above your Digimon are free and catches cost more, so a route that
   // catches a stronger Digimon instead of using one of yours rarely came up. These only add routes; the ranking still picks.
-  // (time left before the 30-second safety stop; these extra searches never use the time the fodder plans need)
+  // (time left before the 90-second safety stop; these extra searches never use the time the fodder plans need)
   // v278: these extra checks no longer depend on the clock (they used to be skipped when a device was slow), so the same setup gives the same route
-  // on every device; only the 30-second safety stop (SAFEHIT) can still cut them, and the page says when it does
+  // on every device; only the 90-second safety stop (SAFEHIT) can still cut them, and the page says when it does
   const LEFT=()=>SAFEHIT?0:1e9,XB=9000;
   if(!BNEW&&!SAFEHIT&&LEFT()>XB+1000){HARD=Math.max(HARD,VNOW()+4000);
    const ownS=x=>x[2]&&x[2].t==='have'&&have[x[0]]&&!have[x[0]].mn&&!have[x[0]].mu;
@@ -4980,6 +4997,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
     const ca=isChaos(P(h.a)[0],qa),cb=isChaos(P(h.b)[0],qb),sa=Math.max(0,qa-(ca?10:0)),sb=Math.max(0,qb-(cb?10:0)),va=mlr(h.a),vb=mlr(h.b);return (va>vb?sa:vb>va?sb:Math.max(sa,sb))+(ca||cb?10:0)})();let nr=addRow([DISP(k),String(d),String(lv0),unk(s)?'':String(mlr(s)),mu,mv,nq!=null?String(nq):'',null,false,hm,lv0]);if(cSt)nr._st=cSt;if(window.DWB&&fromB){const o=DWB.add({n:DISP(k),dp:d,lv:lv0,ml:unk(s)?null:mlr(s),q:nq,mv:mv.slice(),hm:hm.slice(),bl:lv0,...(cSt?{st:cSt,sc:1}:{})});if(o){const br=[...own.querySelectorAll('.bcrow')].find(x=>x!==nr&&x._bid===o.id);if(br){nr.remove();nr=br;if(mu&&!br.querySelector('.bmu').checked){br.querySelector('.bmu').checked=true;br.querySelector('.bmu').dispatchEvent(new Event('change',{bubbles:true}))}br._mv=mv.slice();br._hm=hm.slice();br._bl=lv0}else nr._bid=o.id}}if(p!=null)LAST.made[p]=nr;if(have[s])have[s].rows.push(nr);else have[s]={n:1,lv:lv0,ml:unk(s)?null:mlr(s),rows:[nr],q:nq}}
   // keep following the same plan: tick this step off and move the button to the next one
   if(p!=null){LAST.odone.add(p);ODN.add(s+'@'+p);const tr=out.querySelector('.bxtree');if(tr){const c=tr.querySelector(`.bxcard[data-p="${p}"]`);if(c&&c.dataset.s===s){c.classList.add('bxdone');c.classList.remove('bxnext')}tr.querySelectorAll('.bxcard').forEach(x=>{if(x.dataset.p&&x.dataset.p.slice(0,-1)===p)x.classList.add('bxused')})}}
+  // Done changed the list itself: the route still fits it
+  try{BASE_LSIG=sigList();setTimeout(()=>{if(LAST&&!CUR)BASE_LSIG=sigList();staleCheck()},150)}catch(x){}
   const li=b.closest('li');{const m=li&&li.querySelector('.k')&&li.querySelector('.k').textContent.match(/×(\d+)/);const left=(li._left??(m?+m[1]:1))-1;if(li)li._left=left;
    if(left>0){store();pjKeep(true);b.textContent=`Done, update my Digimon (${left} more to do)`;if(have[s]&&have[s].rows.length)have[s].rows[have[s].rows.length-1].classList.add('bused');if(window.__bcUsed)__bcUsed([...own.querySelectorAll('.bcrow.bused')]);paintDone();return}}
   DONE.add(s);store();pjKeep(true);{const tr=out.querySelector('.bxtree');if(tr){tr.querySelectorAll('.bxcard').forEach(c=>c.classList.remove('bxnext'));const used=h.t=='dna'?[h.a,h.b]:h.t=='evo'?[h.from]:[];tr.querySelectorAll('.bxcard').forEach(c=>{if(c.dataset.s===s)c.classList.add('bxdone');if(used.includes(c.dataset.s)&&(!c.dataset.p||!LAST.odone||!LAST.odone.size||LAST.odone.has(c.dataset.p.slice(0,-1))))c.classList.add('bxused')});}}if(li){li.classList.add('isdone');const ck=li.querySelector('.bdck');if(ck)ck.checked=true}b.remove();

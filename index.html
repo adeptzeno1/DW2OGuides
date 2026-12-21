@@ -3847,7 +3847,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  let SRC0=null,SRCN=null,QNB='',SMSW=null,SPART=false;const MKMAX=16;
   // "What can I make right now?": Anything, or only what your Main can become (MKMAIN); MKVER = most results it double-checks in one go
   let MKMAIN=false;try{MKMAIN=localStorage.getItem('dw2-mkmain')==='1'}catch(e){}const MKVER=60;
- function solve(mode,fix,mkr){if(solve._retry)solve._retry=false;else window.__bcLowCL=false;solve._args=[mode,fix,mkr];SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
+ function solve(mode,fix,mkr){if(solve._retry)solve._retry=false;else{window.__bcLowCL=false;window.__bcMainOnly=false;window.__bcCEon=false}solve._args=[mode,fix,mkr];SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
   out.innerHTML='<div class="bcl bwait">'+SPIN+'Finding a route&hellip; '+STOPB+'</div>';busy(true,'Searching&hellip;');if(window.__bcUsed)__bcUsed(null);if(window.__bcStart)__bcStart();
   solve._t=setTimeout(()=>{solve._pend=false;NEXTP=null;try{BASE_LSIG=sigList()}catch(e){}let g;try{g=solveNow(mode,fix,mkr)}catch(e){out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);throw e}
    drive(g,(err,why)=>{if(KEEPY)setTimeout(restoreY,90);
@@ -4018,7 +4018,23 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const evoPath=(k,d,m,st)=>{const p=[];let c=k;while(ST[c]<st){const s=ST[c];if(m<EVL[s])return null;const e=(DEK[c]||[]).find(e=>d>=e.lo&&d<=e.hi&&reachSt(e.k,d,m)>=st);if(!e)return null;c=e.k;p.push(c)}return p};
   let nb=0,MB=2,FULL=0,rowsN=0,MAINON=false;
   // each Digimon you added can be used at most once. To keep the search fast, rows only get their own 'used' bit when needed (must-use, or a route tried to reuse them).
-  const build=BITS=>{have={};bad=[];errs=[];nb=0;rowsN=0;let ri=0;const RESEX=RESX0;ROWS.forEach(r=>{r._ri=ri++;const v=r.querySelector('.bnm').value;if(!v.trim())return;if(r.querySelector('.bnu').checked)return;if(r._bid&&RESEX.has(r._bid))return;if(window.__bcSM&&(!MKR||!!MKR.main)&&r.querySelector('.bmn').checked&&window.__bcSM!==(r._bid||r.querySelector('.bnm').id))return;const k=key(v);if(!k||ST[k]==null){bad.push(v);return}
+  // your Digimon that a fresh catch can replace (DP 0, a stage you catch, no level above a catch, none of the picked moves) are left out,
+ // except the highest-Quality one of each kind: each one listed makes every search step slower, and big banks have dozens of them
+ const ceDrop=()=>{const D=new Set();if(NOC||MKR||mode==='make')return D;
+  if(window.__bcMainOnly){ROWS.forEach(r=>{if(!(r.querySelector('.bmn').checked||r.querySelector('.bmu').checked))D.add(r)});D.mo=1;return D}const best={};const NK=NOCK&&NOCK.has?NOCK:new Set();
+  ROWS.forEach((r,i)=>{const v=r.querySelector('.bnm').value;if(!v.trim()||r.querySelector('.bnu').checked)return;const k=key(v);if(!k||ST[k]==null)return;const st=ST[k];
+   if(r.querySelector('.bmn').checked||r.querySelector('.bmu').checked||(r.querySelector('.bfd')||{}).checked||FORCE.has(i))return;
+   const d=parseInt(r.querySelector('.bdp').value)||0;if(d!==0)return;const lv=parseInt(r.querySelector('.blv').value)||0,ml=parseInt(r.querySelector('.bml').value)||0;if(!ml)return;
+   const lo=[1,11,21,31][st],cl=window.__bcLowCL?lo:Math.max(lo,+(([CLS,CCS,CUS,CMS][st]||{}).value)||lo);
+   const direct=(st===0||(st===1&&CCk)||(st===2&&CUk)||(st===3&&CMk))&&window.__wild&&window.__wild(k)&&!NK.has(k)&&lv<=cl&&ml<=mlAt0(st,cl);
+   // or a Rookie you can catch, levelled up at DP 0 to this Digimon (the route does that itself), with a Max level at least as high
+   const rl=window.__bcLowCL?1:Math.max(1,+(CLS.value)||1),rm=mlAt0(0,rl),viaR=st>0&&ml<=rm&&(RKP||(RKP=rkPaths())).has(k);
+   if(!direct&&!viaR)return;
+   if(SEL.some(mv=>(r._mv||[]).includes(mv)||(r._hm||[]).includes(mv)))return;
+   D.add(r)});
+  D.forEach(r=>{});return D};
+ let CEX=null,RKP=null;const rkPaths=()=>{const R=new Set(),NK=NOCK&&NOCK.has?NOCK:new Set();Object.keys(ST).forEach(k=>{if(ST[k]!==0||!(window.__wild&&window.__wild(k))||NK.has(k))return;let c=k;for(let i=0;i<3;i++){const e=(DEK[c]||[]).find(e=>0>=e.lo&&0<=e.hi);if(!e)break;c=e.k;R.add(c)}});return R};
+ const build=BITS=>{have={};bad=[];errs=[];nb=0;rowsN=0;let ri=0;const RESEX=RESX0;if(!CEX){CEX=ceDrop();window.__bcCEn=CEX.mo?0:CEX.size;if(!CEX.mo&&!window.__bcCEon)CEX=new Set();window.__bcCE=CEX.mo?0:CEX.size}ROWS.forEach(r=>{r._ri=ri++;if(CEX.has(r))return;const v=r.querySelector('.bnm').value;if(!v.trim())return;if(r.querySelector('.bnu').checked)return;if(r._bid&&RESEX.has(r._bid))return;if(window.__bcSM&&(!MKR||!!MKR.main)&&r.querySelector('.bmn').checked&&window.__bcSM!==(r._bid||r.querySelector('.bnm').id))return;const k=key(v);if(!k||ST[k]==null){bad.push(v);return}
    const d=Math.min(CAP,Math.max(0,parseInt(r.querySelector('.bdp').value)||0)),lv=parseInt(r.querySelector('.blv').value)||0,ml=parseInt(r.querySelector('.bml').value)||null;
    if(ml&&lv&&lv>ml)errs.push(`${DISP(k)}'s Level (${lv}) is above its Max level (${ml}).`);const qr=r.querySelector('.bqy').value.trim(),qv=qr===''?null:parseInt(qr);if(qr!==''&&!(qv>=0&&qv<=110))errs.push(`${DISP(k)}'s Quality must be a whole number from 0 to 110 (above 100 only with the Chaos +10).`);
    const mu=(!MKR||!!MKR.mu)&&r.querySelector('.bmu').checked,fz=FORCE.has(r._ri),mc=ml?Math.min(ML,ml):ML,kb=SEL.reduce((b,mv,i)=>(r._mv||[]).includes(mv)?b|1<<i:b,0),hb0=SEL.reduce((b,mv,i)=>(r._hm||[]).includes(mv)?b|1<<i:b,0),kn0=learn(k,mc)|kb|(VMON&&ST[k]===3&&mc>=22?1<<VU:0)|(hb0&UNLx(ST[k],mc,(r._bl||1)>=21?2:(r._bl||1)>=11?1:0)),hd0=hb0&~kn0,s=k+'|'+d+'|'+mc+'|'+((mu||fz||(BITS.has(r._ri)&&nb<31-2*SKW))?1<<nb++:0)+'|'+(kn0|(hd0<<SKW))+'|'+(ml?0:1);have[s]=have[s]||{n:0,lv:lv,ml:ml,mu:mu,fz:fz,rows:[],q:null};have[s].n++;if((!MKR||!!MKR.main)&&r.querySelector('.bmn').checked&&(!window.__bcSM||window.__bcSM===(r._bid||r.querySelector('.bnm').id))){have[s].mn=1;if(!ml)errs.push(`Enter ${DISP(k)}&rsquo;s Max level: a <b>Main</b> needs it, so the route can keep it the higher-level parent.`)}if(!MKR&&r.querySelector('.bfd').checked)have[s].fd=1;have[s].rows.push(r);rowsN++;if(qv!=null&&(have[s].q==null||qv>have[s].q))have[s].q=qv});
@@ -4392,6 +4408,10 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   if(PL0&&!fix&&!MKR&&!HQ.checked&&PL0.dna>12)NEXTP={kind:'long',dna:PL0.dna};
   if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 90-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 90-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';
   if(!PL0&&!window.__bcLowCL&&mode!=='make'&&CLF.some((v,i)=>v>[1,11,21,31][i])){window.__bcLowCL=true;solve._retry=true;setTimeout(()=>solve(...solve._args),0);return warn('<div class="bwait">No route with catches at your domain level. Trying again with lower-level catches&hellip;</div>')}
+  // nothing found: first leave out your Digimon that a fresh catch can replace (they make every search step slower), then the retries below
+  if(!PL0&&!window.__bcCEon&&!window.__bcMainOnly&&mode!=='make'&&!MKR&&window.__bcCEn>0){window.__bcCEon=true;solve._retry=true;setTimeout(()=>solve(...solve._args),0);return warn('<div class="bwait">No route yet. Trying again without your Digimon that a fresh catch can replace&hellip;</div>')}
+  // a Main route that finds nothing with all your Digimon: try once more with only the Main and Must use (your other Digimon make the search far bigger)
+  if(!PL0&&MAINON&&!window.__bcMainOnly&&mode!=='make'&&!MKR&&Object.keys(have).some(x=>!have[x].mn&&!have[x].mu)){window.__bcMainOnly=true;solve._retry=true;setTimeout(()=>solve(...solve._args),0);return warn('<div class="bwait">No route with all your Digimon. Trying again with only your Main and Must use&hellip;</div>')}
   if(!PL0&&TO)return toMsg();
   if(!PL0){
    // the exact search proved there's no route; the suggestions get their own small budget, and one that can't finish is just left out
@@ -4428,6 +4448,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   if(NOCK.size&&PL0)QNOTE+=`<div class="bcl bsmn">Leaving out catches you can&rsquo;t find: <b>${[...NOCK].map(DISP).join(', ')}</b>. Undo under <b>Options</b>.</div>`;
   QNB=QNOTE;if(FIXMSG)QNOTE=FIXMSG+QNOTE;
   if(MKR&&!/bmkn/.test(QNOTE))QNOTE+=`<div class="bcl bmkn"><b>Route using only your Digimon</b> (no catches)${MKR.main&&MAINON?', starting from your Main':''}, as in &ldquo;What can I make right now?&rdquo;.${FULL?' It includes your Must use.':''} Your moves and Max level options weren&rsquo;t used.<div class="bmkb"><button type="button" class="bcopt" data-opt="mklist">&larr; Back to the list</button><button type="button" class="bcopt" data-opt="mine">Full search with my settings</button><small>catches, moves and Best stats, if you use them</small></div></div>`;
+  if(window.__bcCE)QNOTE+=`<div class="bcl" style="margin:6px 0">Left out ${window.__bcCE} of your Digimon that a fresh catch can replace (DP 0, no higher level than a catch, none of your picked moves); with them the search gets much slower. If a step says to catch one you already have a spare of, use yours.</div>`;
+  if(window.__bcMainOnly)QNOTE+=`<div class="bcw" style="margin:6px 0"><b>Only your Main${Object.keys(have).some(x=>have[x].mu)?' and Must use were':' was'} used.</b> There was no route with all your Digimon in the list (they make this search far bigger), so this route uses only your Main${Object.keys(have).some(x=>have[x].mu)?' and Must use':''} plus catches.</div>`;
   if(window.__bcLowCL)QNOTE+=`<div class="bcw" style="margin:6px 0"><b>Catch these at a low level.</b> There was no route with catches at your best cleared domain level, so this route plans them at the lowest level of their stage (Rookies Lv 1, Champions Lv 11, Ultimates Lv 21, Megas Lv 31). A catch joins at its own level, so catch them in a low domain: wild Digimon are about the domain&rsquo;s level.</div>`;
   if(FAST&&!FIXED)QNOTE+='<div class="bcl" style="margin:6px 0">This chain is big, so I used a quicker search. The route works, but a slightly shorter one may exist.</div>';
   const show=PLX=>{STEPL=[];const {goal,how,need,order}=PLX,TCV=PLX.tcap||(FIXED&&fix&&fix.tc)||{},TLV=PLX.tlv||(FIXED&&fix&&fix.tl)||0;

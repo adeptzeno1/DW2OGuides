@@ -3847,7 +3847,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  let SRC0=null,SRCN=null,QNB='',SMSW=null,SPART=false;const MKMAX=16;
   // "What can I make right now?": Anything, or only what your Main can become (MKMAIN); MKVER = most results it double-checks in one go
   let MKMAIN=false;try{MKMAIN=localStorage.getItem('dw2-mkmain')==='1'}catch(e){}const MKVER=60;
- function solve(mode,fix,mkr){SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
+ function solve(mode,fix,mkr){if(solve._retry)solve._retry=false;else window.__bcLowCL=false;solve._args=[mode,fix,mkr];SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
   out.innerHTML='<div class="bcl bwait">'+SPIN+'Finding a route&hellip; '+STOPB+'</div>';busy(true,'Searching&hellip;');if(window.__bcUsed)__bcUsed(null);if(window.__bcStart)__bcStart();
   solve._t=setTimeout(()=>{solve._pend=false;NEXTP=null;try{BASE_LSIG=sigList()}catch(e){}let g;try{g=solveNow(mode,fix,mkr)}catch(e){out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);throw e}
    drive(g,(err,why)=>{if(KEEPY)setTimeout(restoreY,90);
@@ -4130,7 +4130,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   // Rookies are always catchable (usually Max EL 13); Champions and Ultimates only when their boxes are ticked. The route levels catches up and uses DNA to raise their Max level.
   // a catch counts as about 2.5 DNA Digivolves (2.5 for a Champion, 3 for an Ultimate, 3.5 for a Mega: catching them isn't much harder than a Rookie any more, and a Rookie still has to be trained first); your own Digimon come first unless catching saves real work
   // what you can catch, at the level picked under Options (both routes): Max level follows from the level
-  const gvF=id=>+((document.getElementById(id)||{}).value)||0,CLF=[Math.max(1,gvF('bclr')||1),Math.max(11,gvF('bclc')||11),Math.max(21,gvF('bclu')||21),Math.max(31,gvF('bclm')||31)],CMXF=[mlAt0(0,CLF[0]),mlAt0(1,CLF[1]),mlAt0(2,CLF[2]),mlAt0(3,CLF[3])],CLTAG=st=>CLF[st]>[1,11,21,31][st]?'|L'+CLF[st]:'';
+  const gvF=id=>window.__bcLowCL?0:+((document.getElementById(id)||{}).value)||0,CLF=[Math.max(1,gvF('bclr')||1),Math.max(11,gvF('bclc')||11),Math.max(21,gvF('bclu')||21),Math.max(31,gvF('bclm')||31)],CMXF=[mlAt0(0,CLF[0]),mlAt0(1,CLF[1]),mlAt0(2,CLF[2]),mlAt0(3,CLF[3])],CLTAG=st=>CLF[st]>[1,11,21,31][st]?'|L'+CLF[st]:'';
   const CW=OV.w||[2500,2500,3000,3500],mkCatch=(maxSt,cmx,clv)=>Object.keys(ST).filter(k=>k!=tk&&!(NOCK.has(k)||NOWILD.has(k))&&(!NOC&&(ST[k]===0||(ALLK[k]&&((ST[k]===1&&CCk)||(ST[k]===2&&CUk)||(ST[k]===3&&CMk)))))).map(k=>{const cm=(cmx||CMXF)[ST[k]];return [k+'|0|'+cm+'|0|'+learn(k,cm)+'|0'+(clv?(ST[k]<3?'|L'+clv[ST[k]]:(clv[3]>31?'|L'+clv[3]:'')):CLTAG(ST[k])),CW[ST[k]],{t:'catch'}]}).filter(x=>!Object.keys(have).some(s=>s.split('|')[0]==x[0].split('|')[0]));
   let seeds=Object.keys(have).map(s=>[s,0,{t:'have'}]);
   const plan=R=>{const how=R.how,need={},order=[],seen=new Set();
@@ -4391,6 +4391,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
    {const r0=PL0&&!overOf(PL0).length?resOf(PL0):null;if(PROBE){PROBE.res=r0;return}LASTRES=r0}
   if(PL0&&!fix&&!MKR&&!HQ.checked&&PL0.dna>12)NEXTP={kind:'long',dna:PL0.dna};
   if(PL0&&SAFEHIT)QNOTE+=PHASE==='extra'?'<div class="bcw">Your device was slow, so the search hit its 90-second safety stop while checking for a route with fewer catches or a higher Quality. This route works; a faster device may improve on it.</div>':'<div class="bcw">Your device was slow, so the search hit its 90-second safety stop before it was done. This route works, but a faster device may find a shorter one.</div>';
+  if(!PL0&&!window.__bcLowCL&&mode!=='make'&&CLF.some((v,i)=>v>[1,11,21,31][i])){window.__bcLowCL=true;solve._retry=true;setTimeout(()=>solve(...solve._args),0);return warn('<div class="bwait">No route with catches at your domain level. Trying again with lower-level catches&hellip;</div>')}
   if(!PL0&&TO)return toMsg();
   if(!PL0){
    // the exact search proved there's no route; the suggestions get their own small budget, and one that can't finish is just left out
@@ -4427,6 +4428,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   if(NOCK.size&&PL0)QNOTE+=`<div class="bcl bsmn">Leaving out catches you can&rsquo;t find: <b>${[...NOCK].map(DISP).join(', ')}</b>. Undo under <b>Options</b>.</div>`;
   QNB=QNOTE;if(FIXMSG)QNOTE=FIXMSG+QNOTE;
   if(MKR&&!/bmkn/.test(QNOTE))QNOTE+=`<div class="bcl bmkn"><b>Route using only your Digimon</b> (no catches)${MKR.main&&MAINON?', starting from your Main':''}, as in &ldquo;What can I make right now?&rdquo;.${FULL?' It includes your Must use.':''} Your moves and Max level options weren&rsquo;t used.<div class="bmkb"><button type="button" class="bcopt" data-opt="mklist">&larr; Back to the list</button><button type="button" class="bcopt" data-opt="mine">Full search with my settings</button><small>catches, moves and Best stats, if you use them</small></div></div>`;
+  if(window.__bcLowCL)QNOTE+=`<div class="bcw" style="margin:6px 0"><b>Catch these at a low level.</b> There was no route with catches at your best cleared domain level, so this route plans them at the lowest level of their stage (Rookies Lv 1, Champions Lv 11, Ultimates Lv 21, Megas Lv 31). A catch joins at its own level, so catch them in a low domain: wild Digimon are about the domain&rsquo;s level.</div>`;
   if(FAST&&!FIXED)QNOTE+='<div class="bcl" style="margin:6px 0">This chain is big, so I used a quicker search. The route works, but a slightly shorter one may exist.</div>';
   const show=PLX=>{STEPL=[];const {goal,how,need,order}=PLX,TCV=PLX.tcap||(FIXED&&fix&&fix.tc)||{},TLV=PLX.tlv||(FIXED&&fix&&fix.tl)||0;
   // a DNA parent that could still digivolve has to be kept at its stage (Digimon only digivolve when you choose to); fodder trained to a cap stops below its Max level

@@ -4014,7 +4014,7 @@ if(required)return [...required].every(name=>end.known.has(name)||
  // Digimon you can't find to catch: left out of every route until you undo it
  let NOCK=new Set(saved&&saved.nock||[]);window.__bcNOCK=()=>NOCK;
  const nockRen=()=>{const e=document.getElementById('bcnock');if(!e)return;e.hidden=!NOCK.size;e.innerHTML=NOCK.size?`<span class="bccn">Can&rsquo;t find</span>${[...NOCK].map(k=>`<button type="button" class="qbtn bnocx" data-k="${k}" title="Allow catching it again">${DISP(k)} &times;</button>`).join('')}`:''};
- const snap=()=>({m6:MVCAP()>=6,ub:!!(document.getElementById('bcub')||{}).checked,pins:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bmu').checked).map(r=>r._bid),mains:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bmn').checked).map(r=>r._bid),fods:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bfd').checked).map(r=>r._bid),rows:[...own.querySelectorAll('.bcrow')].filter(r=>!r._bk).map(r=>['.bnm','.bdp','.blv','.bml'].map(c=>r.querySelector(c).value).concat([r.querySelector('.bmu').checked,r._mv||[],r.querySelector('.bqy').value,r._bid||null,r.querySelector('.bnu').checked,r._hm||[],r._bl||1,r.querySelector('.bmn').checked,r.querySelector('.bfd').checked,r._bk?null:(r._st||null)])),skips:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bnu').checked).map(r=>r._bid),t:T.value,sk:SK.checked,cc2:CC.checked,cu2:CU.checked,cm2:!!CM.checked,hq:HQ.checked&&!SMC.checked,sm:!!SMC.checked,smp:SMP.value,sl:(document.getElementById('bcsl')||{}).value||'',smx:!!SMX.checked,fd:FDS.value,fe:FES.value,cl:CLS.value,ccl:CCS.value,cul:CUS.value,cml:CMS.value,cq:CQS.value,nw:routeRules().buildNew,nock:[...NOCK],mv:MSEL,tm:TM.value,any:ANY.checked&&!SMC.checked,done:[...DONE],od:[...ODN].slice(-400),bs:(window.DWB?DWB.get().map(x=>x.id+'='+x.n).sort().join('|'):'')});
+ const snap=()=>({m6:MVCAP()>=6,ub:!!(document.getElementById('bcub')||{}).checked,pins:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bmu').checked).map(r=>r._bid),mains:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bmn').checked).map(r=>r._bid),fods:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bfd').checked).map(r=>r._bid),rows:[...own.querySelectorAll('.bcrow')].filter(r=>!r._bk).map(r=>['.bnm','.bdp','.blv','.bml'].map(c=>r.querySelector(c).value).concat([r.querySelector('.bmu').checked,r._mv||[],r.querySelector('.bqy').value,r._bid||null,r.querySelector('.bnu').checked,r._hm||[],r._bl||1,r.querySelector('.bmn').checked,r.querySelector('.bfd').checked,r._bk?null:(r._st||null)])),skips:[...own.querySelectorAll('.bcrow')].filter(r=>r._bk&&r.querySelector('.bnu').checked).map(r=>r._bid),t:T.value,sk:SK.checked,cc2:CC.checked,cu2:CU.checked,cm2:!!CM.checked,hq:HQ.checked&&!SMC.checked,sm:!!SMC.checked,smp:SMP.value,sl:(document.getElementById('bcsl')||{}).value||'',smx:!!SMX.checked,fd:FDS.value,fe:FES.value,cl:CLS.value,ccl:CCS.value,cul:CUS.value,cml:CMS.value,cq:CQS.value,dw:!!(document.getElementById('bcdw')||{}).checked,nw:routeRules().buildNew,nock:[...NOCK],mv:MSEL,tm:TM.value,any:ANY.checked&&!SMC.checked,done:[...DONE],od:[...ODN].slice(-400),bs:(window.DWB?DWB.get().map(x=>x.id+'='+x.n).sort().join('|'):'')});
  // send one Digimon to the DigiBank (only when the button is pressed)
  const nrm=(v,lo,hi)=>{v=String(v==null?'':v).trim();if(v==='')return null;const x=parseInt(v);return x>=lo&&x<=hi?x:null};
  const toBank=r=>{if(!window.DWB)return 'none';const nm=r.querySelector('.bnm').value.trim(),n=PROP[nm.toLowerCase()];if(!n)return 'bad';
@@ -4072,7 +4072,7 @@ if(required)return [...required].every(name=>end.known.has(name)||
   const cap=document.getElementById('bcsl');if(cap)cap.value=o.sl||'';
   SMX.checked=!!o.smx;FDS.value=o.fd==='0'?'0':'a';FES.value=o.fe||'n';
   CLS.value=o.cl||'1';CCS.value=o.ccl||'11';CUS.value=o.cul||'21';CMS.value=o.cml||'31';
-  CQS.value='48';NWS.checked=!!o.nw&&!NWS.closest?.('[hidden]');
+  CQS.value=['48','72','90','97'].includes(String(o.cq))?String(o.cq):'48';NWS.checked=!!o.nw&&!NWS.closest?.('[hidden]');
   NOCK=new Set(o.nock||[]);DONE=new Set(o.done||[]);ODN=new Set(o.od||[]);
   const moves=Array.isArray(o.mv)?o.mv:[];
   MSEL=[...new Set(moves.filter(m=>typeof m==='string').map(MVFIX).filter(m=>Object.hasOwn(MVI,m)))].slice(0,MVCAP());
@@ -4349,7 +4349,9 @@ if(required)return [...required].every(name=>end.known.has(name)||
 const mainRows=targeted?ROWS.filter(r=>r.querySelector('.bmn').checked&&!r.querySelector('.bnu').checked&&!RESX0.has(r._bid)&&(!window.__bcSM||window.__bcSM===(r._bid||r.querySelector('.bnm').id))):[];
 const mainMoves=new Set(mainRows.length===1?mainRows[0]._mv||[]:[]);
 const guided=[...mainMoves].filter(n=>MLV[MVI[n]?.[1]]>=22).sort((a,b)=>MLV[MVI[b][1]]-MLV[MVI[a][1]]);
-const SEL=[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SEL.length)-1,LRN={};
+// A saved route brings the moves it was planned with: the step names hold them in that order.
+const SELF=fix&&fix.g&&!fix.keep&&mode!=='make'&&Array.isArray(fix.sel)&&fix.sel.length<=6&&fix.sel.every(m=>MVI[m])&&MS.every(m=>fix.sel.includes(m))?fix.sel:null;
+const SEL=SELF?[...SELF]:[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SEL.length)-1,LRN={};
   // Ultimate / Mega moves: two hidden move bits after the picked moves (VU, VM). An Ultimate learns "an Ultimate move" at EL 22, a Mega "a Mega move" at EL 32;
   // they pass on in DNA like any move and are lost when a parent still has them on its "to learn" list. Never required, only counted as work when lost.
   const VMON=mode!=='make'&&SEL.length<=6,VU=SEL.length,VM=SEL.length+1,VMASK=VMON?(1<<VU)|(1<<VM):0;SKW=Math.max(4,SEL.length+(VMON?2:0));SKM=(1<<SKW)-1;SKS=1<<(2*SKW);const BIG=SEL.length>5;
@@ -4467,7 +4469,7 @@ const SEL=[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SEL.length)-1,LRN
    const PK=KS.map((a,i)=>{if(!isD[i])return [];const L=[];for(let j=0;j<N;j++)if(isD[j]&&(RTi[i*N+j]>=0||RTi[j*N+i]>=0))L.push(j);return L});
    return {KS,N,KI,D1,M1,RTi,isD,SWI,SWT,EV,STI,UN,UND,LA,CEV,PK,EX_:KS.map(extraBits)};
   };
-  const searchCore=function*(seeds,o={}){const ANYR=anyT&&!o.tgt,TGK=o.tgt||tk,PEN=o.pen||null,QM=o.qc||null,MQ=!o.qc&&!o.nomain&&(!o.reach||!!o.mreach)&&MAINON,QX=QM||MQ,DL=Math.min(o.dl||Infinity,HARD),RQM=o.mu!=null?o.mu:FULL,RQS=o.sk!=null?o.sk:SFULL,N0=o.n0!=null?o.n0:need0;
+  const searchCore=function*(seeds,o={}){const QM_=new Map(),qLine=i=>{if(QM_.has(i))return QM_.get(i);const q=qLine0(i);QM_.set(i,q);return q},qLine0=i=>{const z=how.get(i);if(z.sid)return have[z.sid]?.q;if(z.t==='evo')return qLine(z.from);const A=dec(z.a),B=dec(z.b);if(A[6])return qLine(z.a);if(B[6])return qLine(z.b);if(A[5]||B[5])return null;const a=qLine(z.a),b=qLine(z.b),la=trained(A[2],1),lb=trained(B[2],1);return la>lb?a:lb>la?b:a==null||b==null?null:Math.max(a,b)};const ANYR=anyT&&!o.tgt,TGK=o.tgt||tk,PEN=o.pen||null,QM=o.qc||null,MQ=!o.qc&&!o.nomain&&(!o.reach||!!o.mreach)&&MAINON,QX=QM||MQ,DL=Math.min(o.dl||Infinity,HARD),RQM=o.mu!=null?o.mu:FULL,RQS=o.sk!=null?o.sk:SFULL,N0=o.n0!=null?o.n0:need0;
    const {KS,N,KI,D1,M1,RTi,isD,SWI,SWT,EV,STI,UN,UND,LA,CEV,PK,EX_}=common??=prepareSearch();
    // gp: the highest stage of your own Digimon's moves it carries (0-3), plus 4 while it still has to learn them.
    const GD=GUARD&&Math.log2(MB)<=28-2*SKW,GK=GD?8:1,GTOP=o.gx??(o.tgt||o.reach?3:GX);
@@ -4584,7 +4586,7 @@ const SEL=[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SEL.length)-1,LRN
       if(MQ){
         const main=qc?id:fI[q],other=qc?fI[q]:id,ml=qc?level:m2,ol=qc?m2:level;
         if(ol>=ml){
-          stop=partnerEL(ml,ol,HLV.get(other)||SB[STI[qc?k2:ki]],have[how.get(main).sid]?.q,have[how.get(other).sid]?.q);
+          stop=partnerEL(ml,ol,HLV.get(other)||SB[STI[qc?k2:ki]],qLine(main),qLine(other));
           if(!stop)continue;
           hi=ml;lo=stop;nq=1;
         }
@@ -5040,7 +5042,8 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
    if(GONE.length)ok=false;
    if(notes.length)FIXMSG='<div class="bcw bwarn">'+[...new Set(notes)].join('<br>')+'</div>';
    // re-check the saved route's moves with today's rules (a chain saved before a rule change could carry a move it can't really have)
-   const reSk=(how,x,M)=>{if(x in M)return M[x];const h=how[x],p=P(x);let v;if(!h||h.t==='have'||h.t==='catch')v=+p[4]||0;else if(h.t==='evo')v=evoSk(p[0],+p[2],reSk(how,h.from,M));else v=dnaSk(p[0],+p[2],reSk(how,h.a,M),reSk(how,h.b,M));M[x]=v;return v};
+   const reSk=(how,x,M)=>{if(x in M)return M[x];const h=how[x],p=P(x);let v;if(!h||h.t==='have'||h.t==='catch')v=+p[4]||0;else v=skAt(how,x,trained(+p[2],startEL(x,how)),M);M[x]=v;return v},
+    skAt=(how,x,l,M)=>{const h=how[x],k=P(x)[0];if(h?.t==='evo')return evoSk(k,l,reSk(how,h.from,M));if(h?.t!=='dna')return reSk(how,x,M);const cut=y=>fix.tc?.[y]!=null&&fix.tc[y]<+P(y)[2]?skAt(how,y,fix.tc[y],M):reSk(how,y,M);return dnaSk(k,l,cut(h.a),cut(h.b))};
    const movesOK=(how,g)=>{if(!SEL.length)return true;const M={};reSk(how,g,M);if(Object.keys(M).some(x=>M[x]!==(+P(x)[4]||0)))return false;const G=P(g);return skOK(G[0],+G[1],+G[2],M[g],SFULL)};
    // re-check every DNA step with today's DNA table (DW2 Online has changed results, e.g. the H-Kabuterimon + Data Mega fix)
    const dnaOK=how=>Object.keys(how).every(x=>{const h=how[x];if(!h||h.t!=='dna')return true;const A=ALL.find(d=>KEY(d.n)===KEY(P(h.a)[0])),B=ALL.find(d=>KEY(d.n)===KEY(P(h.b)[0]));if(!A||!B)return true;const r=combine(A,B,+P(x)[1]);const rn=String(r.nm);return KEY(PROP[rn.toLowerCase()]||rn)===KEY(P(x)[0])});
@@ -5066,6 +5069,8 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
     }else if(bad)FIXMSG+='<div class="bcw bwarn"><b>Check the levels in this chain.</b> '+bad.text+' Press Find Route for a new plan.</div>'}
    else if(GONE.length)FIXMSG=`<div class="bcw"><b>Some Digimon in this saved chain aren&rsquo;t in your list any more:</b> ${GONE.map(E_).join(', ')}. Here&rsquo;s a new route from your list. Your saved chain hasn&rsquo;t been changed.</div>`;
    else if(!FIXMSG)FIXMSG='<div class="bcw">Your Digimon have changed since this chain was saved, so I planned the route again. Your saved chain hasn&rsquo;t been changed.</div>'}
+  // The saved route can't be used: search again with today's move list, not the saved one.
+  if(SELF&&!FIXED)return yield* solveNow(mode,{...fix,sel:null},mkr);
   // which saved plan this route belongs to: only that plan's route is ever saved back when you press Done
   SRCN=FIXED?fix.src||null:(fix&&fix.keep?SRC0:null);
   if(!FIXED&&fix&&fix.src&&ACTIVE_SAVE===fix.src)FIXMSG+=`<div class="bcl bcrepl">Want to follow this new route instead? <button class="qbtn" type="button" data-k="repl">Replace &ldquo;${E_(fix.src)}&rdquo; with this route</button></div>`;
@@ -5096,14 +5101,14 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
      else if(h.t=='evo'){const f=sim(h.from),[k0,d,m,mk,sk,u]=P(f),k=P(x)[0],st=ST[k0];
       if(u!=='1'&&+m<EVL[st])fail(`${DISP(k0)}&rsquo;s Max level (${m}) is below EL ${EVL[st]}, so it can&rsquo;t digivolve into ${DISP(k)}`);
       const e=(DEK[k0]||[]).find(e=>e.k===k&&+d>=e.lo&&+d<=e.hi);if(!e)fail(`at DP ${d}, ${DISP(k0)} digivolves into something other than ${DISP(k)}`);
-      {const o0=[k,d,m,mk,evoSk(k,+m,+sk),u].join('|');o=o0+tail(x,o0)}H2[o]={t:'evo',from:f,dp:e.dp}}
+      {const o0=[k,d,m,mk,evoSk(k,trained(+m,startEL(f,H2)),+sk),u].join('|');o=o0+tail(x,o0)}H2[o]={t:'evo',from:f,dp:e.dp}}
      else{const a=sim(h.a),b=sim(h.b),A=P(a),B=P(b),k=P(x)[0];
       // you choose when to digivolve, so a parent can be trained to its Max level and stay as it is
       // ...but a partner the route trains only part way (so your Main stays the higher-level parent) keeps that cap
       // (one already above its cap counts at the level it really has)
       const LT=LAST.tc||{},lvl=(Q,id,x2)=>LT[id]!=null?Math.min(+Q[2],Math.max(LT[id],startEL(x2,H2))):+Q[2];
       const la=lvl(A,h.a,a),lb=lvl(B,h.b,b),hi=Math.max(la,lb),lo=Math.min(la,lb),nm=Math.min(ML,hi+Math.floor(lo/5)),nd=Math.min(CAP,Math.max(+A[1],+B[1])+1);
-      {const o0=[k,nd,nm,(+A[3])|(+B[3]),dnaSk(k,nm,+A[4],+B[4]),(A[5]==='1'||B[5]==='1')?1:0].join('|');o=o0+tail(x,o0)}H2[o]={t:'dna',a,b,la,lb}}
+      {const kept=(s,X,l)=>l<+X[2]?learnedAt(X[0],l,+X[4],H2[s].t==='dna'?null:s,H2[s].from?()=>+P(H2[s].from)[4]:null):+X[4],o0=[k,nd,nm,(+A[3])|(+B[3]),dnaSk(k,trained(nm,1),kept(a,A,la),kept(b,B,lb)),(A[5]==='1'||B[5]==='1')?1:0].join('|');o=o0+tail(x,o0)}H2[o]={t:'dna',a,b,la,lb}}
      M[x]=o;return o};
     const g=sim(LAST.goal),G=P(g);
     if(!anyT&&G[0]!==tk)fail(`the chain would no longer end at ${DISP(tk)}`);
@@ -5128,7 +5133,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
   // Count actual resources separately from species so repeated partners remain legal.
 
   function* searchByRequirements(gd=0){
-    if(!targeted||anyT||PROBE||highest||!tk)return;
+    if(!targeted||anyT||PROBE||!tk)return;
     const owned=Object.keys(have),peak=Math.max(...owned.map(x=>+P(x)[1]));
     const parents=Object.entries(DEK).flatMap(([k,edges])=>edges.filter(e=>e.k===tk).map(e=>[k,e]));
     let longDP=parents.length>0&&parents.every(([,e])=>e.lo>=peak+6)&&!owned.some(x=>P(x)[0]===tk);
@@ -5469,17 +5474,18 @@ if(PL0&&!FIXED){
   if(!PL0&&LOSS)return warn(`<b>No route found that keeps the moves your Digimon know.</b><br>${lossText(LOSS)}<br>${TO||SAFEHIT?'The search stopped before it could check everything, so a safe route may still exist. ':''}You can also allow ${NOC?'':'more '}catches${trainLimit?' or raise the training limit':''}.`);
   if(!PL0&&REJECTED)return warn('<div class="bcw">The route found did not pass the final level check, so it isn&rsquo;t shown. Try more partners, allowing catches or a different training limit.</div>');
   if(!PL0&&TO)return toMsg();
-if(!PL0&&MAINON&&mainMoves.size)return warn('<div class="bcw">No verified route found with the stage and level needed to choose from your Main&rsquo;s moves. Try allowing more partners or raising the training limit.'+extraWhy()+'</div>');
+let movesWhy=false;if(!PL0&&MAINON&&mainMoves.size){HARD=VNOW()+2000;const g0=GUARD;GUARD=0;movesWhy=!!(yield* run(seeds.concat(mkCatch(CUk?2:1)),{sk:0})).goal;GUARD=g0;TO=false}
+ if(movesWhy)return warn('<div class="bcw">No verified route found with the stage and level needed to choose from your Main&rsquo;s moves. Try allowing more partners or raising the training limit.'+extraWhy()+'</div>');
   if(!PL0){
    // the exact search proved there's no route; the suggestions get their own small budget, and one that can't finish is just left out
    HARD=VNOW()+2000;const tries=[],base=seeds.concat(mkCatch(CUk?2:1));
    if(MAINON&&(yield* run(base,{nomain:1})).goal)tries.push('untick <b>Main</b> (or mark it <b>Must use</b> instead), so it doesn&rsquo;t have to stay the higher-level parent in every DNA');
    if(nb&&(yield* run(base,{mu:0})).goal)tries.push('untick &ldquo;Must use in chain&rdquo;'+(nb>1?' on some of your Digimon':''));
    if(SEL.length){const okm=[];for(let i=0;i<SEL.length;i++)if((yield* run(base,{sk:SFULL&~(1<<i)})).goal)okm.push(SEL[i]);if((yield* run(base,{sk:0})).goal)tries.push(okm.length?`remove ${okm.map(x=>'&ldquo;'+x+'&rdquo;').join(' or ')} from the moves`:'remove some of the moves you picked')}
-   if(skN&&(yield* run(base,{n0:tgt})).goal)tries.push('let it end below its own new move level (EL 12 Champion, 22 Ultimate, 32 Mega)');
+   const ownLv=!!skN&&!!(yield* run(base,{n0:tgt})).goal;
    if(tgt&&(yield* run(base,{n0:skN})).goal)tries.push('lower or clear the Final Max level target');
    TO=false;
-   const why=[];SEL.forEach(mv=>{const r=MVI[mv],ok=r[7].some(n=>{const k=KEY(PROP[n.toLowerCase()]||n);return ST[k]<3||canCatch(k)||Object.keys(have).some(x=>P(x)[0]==k)});if(!ok)why.push(`${mv} is only learned by ${r[7].join(', ')}, a Mega, at EL 32. The chain has to grow one, or add one you have.`)});
+   const why=[];if(ownLv)why.push(`There is a way to make ${DISP(tk)}, but its Max level would be below EL ${skN}, where it learns its own move. Partners with a higher Max level fix that.`);SEL.forEach(mv=>{const r=MVI[mv],ok=r[7].some(n=>{const k=KEY(PROP[n.toLowerCase()]||n);return ST[k]<3||canCatch(k)||Object.keys(have).some(x=>P(x)[0]==k)});if(!ok)why.push(`${mv} is only learned by ${r[7].join(', ')}, a Mega, at EL 32. The chain has to grow one, or add one you have.`)});
    Object.keys(have).forEach(x=>{const [k]=P(x),hh=have[x];if(hh.ml&&ST[k]<3&&hh.ml<EVL[ST[k]])why.push(`${DISP(k)}&rsquo;s Max level (${hh.ml}) is below EL ${EVL[ST[k]]}, so it can&rsquo;t digivolve. It can still be DNA Digivolved.`)});
    if(anyT)return warn(`<b>No route to a Digimon knowing ${SEL.join(', ')} with these settings.</b>`+(why.length?'<br>'+why.join('<br>'):'')+extraWhy()+(tries.length?`<br><b>A route is possible if you</b> ${tries.join(', or ')}.`:'<br>Try adding more Digimon you have.'));
    const par=(PAR[tk]||[]).map(x=>`digivolving ${DISP(KEY(x.p))}${x.dp&&x.dp!='0+'?' (DP '+x.dp+')':''}`),pc=(()=>{if(!PAIRS)buildPairs();const o=PAIRS[tk];return o?o.list.length:0})();
@@ -5669,7 +5675,7 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
     out.querySelector('.bcsum')?.insertAdjacentHTML('afterend',`<details class="bsmd bcwhy"><summary>Why this route?</summary><p>${why} ${checks.join(' ')}</p></details>`);
   }
   VW.hidden=!steps.length;out.dataset.v=VIEW;
-  LAST={goal,how,need,have,moves:moveTrace,lvl:tvL,mainB,main:MAINON?[...mainMoves]:[],mvl,mlr,unk,P,qOf,occ:OCC,row:AS?AS.row:{},qO,made:{},odone:new Set([...ODN].map(x=>x.split('@')).filter(([x,q])=>OCC[x]&&OCC[x].includes(q)).map(([,q])=>q)),skw:SKW,qn:QNB,mk:!!MKR,src:SRCN,tc:Object.keys(TCV).length?TCV:null,tl:TLV};out.querySelectorAll('.bcs li:not(.isdone) .bdck[data-s]').forEach(c=>{const x=c.dataset.s,L=OCC[x];if(!L)return;const n=L.filter(q=>LAST.odone.has(q)).length;if(n>0&&n<L.length)c.closest('li')._left=L.length-n});markNext();if(window.__bcUsed)__bcUsed(USED)};
+  LAST={goal,how,need,have,moves:moveTrace,lvl:tvL,mainB,main:MAINON?[...mainMoves]:[],mvl,mlr,unk,P,qOf,occ:OCC,row:AS?AS.row:{},qO,made:{},odone:new Set([...ODN].map(x=>x.split('@')).filter(([x,q])=>OCC[x]&&OCC[x].includes(q)).map(([,q])=>q)),skw:SKW,qn:QNB,mk:!!MKR,src:SRCN,tc:Object.keys(TCV).length?TCV:null,tl:TLV,sel:[...SEL]};out.querySelectorAll('.bcs li:not(.isdone) .bdck[data-s]').forEach(c=>{const x=c.dataset.s,L=OCC[x];if(!L)return;const n=L.filter(q=>LAST.odone.has(q)).length;if(n>0&&n<L.length)c.closest('li')._left=L.length-n});markNext();if(window.__bcUsed)__bcUsed(USED)};
   // ---- Optimize stats (BETA): look for routes that end with better stats, score each with the DNA Stats formulas, and offer the best next to the fastest ----
   const markF=F=>{if(!F||!F.size)return;out.querySelectorAll('.bdck[data-s]').forEach(c=>{if(!F.has(c.dataset.s))return;const li=c.closest('li');if(!li||li.classList.contains('bfodl'))return;li.classList.add('bfodl');const k=li.querySelector('.k');if(k)k.insertAdjacentHTML('beforeend',' <span class="brole brlf">Fodder</span>')});
    // Steps: fold each run of fodder steps into one closed block, so the main route stays easy to follow
@@ -5729,7 +5735,7 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
   // catches: Rookies at the level picked (their Max level follows from it); Champions, Ultimates and Megas at the lowest level of their stage
   // catches: up to the level picked for each stage (Max level follows from the level); catch Quality is random, so the level picked is assumed
   const gv=id=>+((document.getElementById(id)||{}).value)||0;
-  const CLM=CLF,CQ=48;// catches are planned at Average Quality (the Catch Quality option is hidden for now; it may come back for hardcore players)
+  const CLM=CLF,CQ=+CQS.value||48,OQ=48;// CQ: catches, as picked in the options. OQ: one of yours without a Quality
   const rowL=(st,lv)=>(CATCHT[st]||[]).find(r=>r[0]===lv),mlAt=(st,lv)=>{const r=rowL(st,lv);return r?r[1]:CMX[st]},cmxOf=CL=>[mlAt(0,CL[0]),mlAt(1,CL[1]),mlAt(2,CL[2]),CL[3]?mlAt(3,CL[3]):CMX[3]];
   // the catch levels worth comparing: the first level of each Max level step, up to the highest level picked
   const stepsOf=(st,mx)=>{const o=[];let pm=-1;(CATCHT[st]||[]).forEach(r=>{if(r[0]<=mx&&r[1]!==pm&&(r[0]<28||r[0]%5===0||r[0]===[1,11,21,31][st])){o.push(r[0]);pm=r[1]}});if(rowL(st,mx)&&!o.includes(mx))o.push(mx);return o.length?o:[mx]};
@@ -5761,7 +5767,7 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
     else if(h.t==='catch'){cat++;q=CQ;const cr=catchRow(r0,+pr[2],lvOf(r));if(cr){st0=cr.r.slice(2);l0=cr.r[0];if(!cr.ex){e++;ex.push(DISP(rk)+' (caught, stats from the nearest level)')}}else{st0=estAt(rk,SL[r0]);l0=SL[r0];e++;ex.push(DISP(rk)+' (caught)')}}
     else{const ar=AS&&AS.row[rp],row=ar||(hv&&hv.rows&&hv.rows[0]),bk=bankOf(row),S=(bk&&bk.st)||(row&&row._st)||null,ok=S&&['hp','mp','at','df','sp'].every(z=>S[z]!=null&&S[z]!=='');
      // Quality not entered: counted the same as a catch (your Catch Quality), so a fresh catch never looks better than the same Digimon you already have
-     const rq=ar?rQ(ar):hv?hv.q:null;if(rq!=null){q=rq;qk=true}else{q=CQ;missingQ=true}
+     const rq=ar?rQ(ar):hv?hv.q:null;if(rq!=null){q=rq;qk=true}else{q=OQ;missingQ=true}
      const fr=!ok&&hv&&hv.lv&&hv.ml?rowL(r0,hv.lv):null;
      if(ok){st0=[+S.hp,+S.mp,+S.at,+S.df,+S.sp];l0=Math.max(1,(bk&&bk.lv)||(hv&&hv.lv)||SL[r0])}
      // its Level and Max level match a fresh catch: every fresh catch at that stage and level has the same stats
@@ -6136,7 +6142,7 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
       return list;
     };
     const roots=rows.map(r=>{
-      const [k,d,m,mk,sk]=P(r.seed),l0=Math.max(1,+r.row.querySelector('.blv').value||have[r.seed].lv||1),q=rQ(r.row)??CQ;
+      const [k,d,m,mk,sk]=P(r.seed),l0=Math.max(1,+r.row.querySelector('.blv').value||have[r.seed].lv||1),q=rQ(r.row)??OQ;
       return {...r,k,d:+d,m:+m,l0,q,sk:+sk,st0:r.st};
     });
     const power=u=>Math.max(...forms(u).map(f=>worth(f.st)))+u.m/400;
@@ -6735,7 +6741,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
     const assumed=s.e>0||s.cat||s.missingQ||s.tableStats||!s.qk;
     const facts=[];
     if(s.cat)facts.push(`Catches use Quality ${CQ}. Actual Quality varies. Recheck after adding them to your DigiBank.`);
-    if(s.missingQ)facts.push(`Missing DigiBank Quality uses ${CQ}. Enter the actual value to refine the result.`);
+    if(s.missingQ)facts.push(`Missing DigiBank Quality uses ${OQ}. Enter the actual value to refine the result.`);
     if(s.tableStats)facts.push('Missing starting stats use the catch table where Level and Max EL match.');
     if(s.ex.length)facts.push('Estimated inputs include '+s.ex.map(E_).join(', ')+'.');
     if(s.fromBase)facts.push(`Missing starting stats without a table match use growth from a fresh Rookie at Quality ${QD}.`);
@@ -6874,7 +6880,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
  function rowIds(){const m=new Map();let t=0;own.querySelectorAll('.bcrow').forEach(r=>m.set(r._bid?'b'+r._bid:'t'+(t++),r));return m}
  function routeData(){if(!LAST||!LAST.goal||solve._pend||(CUR&&!PROBE))return null;const ids=new Map();rowIds().forEach((r,k)=>ids.set(r,k));const hv={};
   Object.keys(LAST.have).forEach(k=>{const o=LAST.have[k];hv[k]={n:o.n,lv:o.lv,ml:o.ml,mu:o.mu,mn:o.mn,fz:o.fz,q:o.q,r:(o.rows||[]).filter(r=>r.isConnected&&ids.has(r)).map(r=>ids.get(r))}});
-  const o={g:LAST.goal,how:LAST.how,hv,qn:LAST.qn||''};if(LAST.mk)o.mk=1;if(LAST.sm)o.sm=LAST.sm;if(LAST.tc)o.tc=LAST.tc;if(LAST.tl)o.tl=LAST.tl;return o}
+  const o={g:LAST.goal,how:LAST.how,hv,qn:LAST.qn||''};if(LAST.mk)o.mk=1;if(LAST.sm)o.sm=LAST.sm;if(LAST.tc)o.tc=LAST.tc;if(LAST.tl)o.tl=LAST.tl;if(LAST.sel)o.sel=LAST.sel;return o}
  function usedIds(){return [...own.querySelectorAll('.bcrow.bused')].map(r=>r._bid).filter(Boolean)}
  function pjKeep(merge){if(!ACTIVE_SAVE)return;const P=pjGet();if(!P[ACTIVE_SAVE])return;P[ACTIVE_SAVE].d=snap();{const rd=routeData();if(rd&&LAST&&LAST.src===ACTIVE_SAVE)P[ACTIVE_SAVE].r=rd}const k=new Set(merge?P[ACTIVE_SAVE].res||[]:[]);usedIds().forEach(i=>k.add(i));P[ACTIVE_SAVE].res=[...k];pjSet(P)}
  const pjRaw=()=>{try{return JSON.parse(localStorage.getItem('dw2-bc-proj')||'{}')||{}}catch(e){return {}}},pjPut=o=>{try{localStorage.setItem('dw2-bc-proj',JSON.stringify(o))}catch(e){}};
@@ -6887,7 +6893,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
  let PJM={};const PJK='dw2-bc-proj',pjGet=()=>{try{return JSON.parse(localStorage.getItem(PJK)||'{}')||{}}catch(e){return PJM}},pjSet=o=>{PJM=o;try{localStorage.setItem(PJK,JSON.stringify(o))}catch(e){}};
  const PM=document.getElementById('bcpm'),PLs=document.getElementById('bcpl'),pmsg=m=>{PM.textContent=m;clearTimeout(PM._t);PM._t=setTimeout(()=>{PM.textContent=""},6000)};
  const enc64=o=>'c1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec64=c=>{try{c=c.trim();if(!c.startsWith('c1-'))return null;return JSON.parse(decodeURIComponent(escape(atob(c.slice(3)))))}catch(e){return null}};
- const applySnap=o=>{own.innerHTML='';(o.rows&&o.rows.length?o.rows:[['','','','']]).forEach(addRow);restoreSettings(o);window.__bcDl?.();if(window.__bcLoad)__bcLoad(o);store();LAST=null;VW.hidden=true;if(window.__bcUsed)__bcUsed(null);out.innerHTML=T.value||routeRules().any?'<div class="bcl" style="padding:8px 0">Press <b>Find Route</b> to plan this chain.</div>':''};
+ const applySnap=o=>{own.innerHTML='';(o.rows&&o.rows.length?o.rows:[['','','','']]).forEach(addRow);restoreSettings(o);window.__bcDl?.();if(typeof o.dw==='boolean')window.__bcDw?.(o.dw);if(window.__bcLoad)__bcLoad(o);store();LAST=null;VW.hidden=true;if(window.__bcUsed)__bcUsed(null);out.innerHTML=T.value||routeRules().any?'<div class="bcl" style="padding:8px 0">Press <b>Find Route</b> to plan this chain.</div>':''};
  // A bank-code import creates local IDs. A legacy chain only tells us
  // the species behind each old ID, never which physical copy to use.
  function chainBankRows(list,manual){
@@ -7049,7 +7055,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
      'Result: '+(!z?'no search was run':g?DISP(g[0])+', DP '+g[1]+', Max EL '+g[2]+', Quality '+(o.route.q==null?'unknown':o.route.q):o.text.split('\n').slice(0,2).join(' ').slice(0,200)),'Time: '+(!z?'-':z.running?'still searching after '+z.secs+' seconds':z.ends.length?z.ends[z.ends.length-1].s+' seconds':'-'),'Made: '+new Date(o.made).toLocaleString(),
      '','CODE (needed to repeat the problem, please leave it whole):',code,''].join('\r\n')};
    const dlg=document.createElement('dialog');dlg.id='rpDlg';dlg.setAttribute('aria-labelledby','rpH');
-   dlg.innerHTML='<h3 id="rpH">Report a problem</h3><p>This makes a report of your last search, so the problem can be repeated and fixed. It works for wrong routes, no route found and searches that take too long.</p><label for="rpNote">What went wrong? (optional)</label><textarea id="rpNote" rows="3" maxlength="2000" placeholder="e.g. My Main isn&rsquo;t in the route"></textarea><p class="bcl">The report holds your DigiBank, your chain settings, the names of your saved chains, the result, and your browser type. Nothing is sent by itself: give it to whoever is helping you.</p><p id="rpMsg" role="status"></p><textarea id="rpCode" rows="4" readonly hidden aria-label="Report code"></textarea><div class="rpact"><button type="button" class="qbtn" data-rp="close">Close</button><button type="button" class="qbtn" data-rp="copy">Copy report</button><button type="button" class="qbtn" data-rp="file">Save as file</button></div>';
+   dlg.innerHTML='<h3 id="rpH">Report a problem</h3><p>This makes a report of your last search, so the problem can be repeated and fixed. It works for wrong routes, no route found and searches that take too long.</p><label for="rpNote">What went wrong? (optional)</label><textarea id="rpNote" rows="3" maxlength="2000" placeholder="e.g. My Main isn&rsquo;t in the route"></textarea><p class="bcl">The report holds your DigiBank, your chain settings, the names of your saved chains, the result, and your browser type. Nothing is sent by itself: give it to me (Adept Zeno).</p><p id="rpMsg" role="status"></p><textarea id="rpCode" rows="4" readonly hidden aria-label="Report code"></textarea><div class="rpact"><button type="button" class="qbtn" data-rp="close">Close</button><button type="button" class="qbtn" data-rp="copy">Copy report</button><button type="button" class="qbtn" data-rp="file">Save as file</button></div>';
    document.body.append(dlg);const q=s=>dlg.querySelector(s),say=t=>{q('#rpMsg').textContent=t};
    document.getElementById('bcrep').onclick=()=>{say('');q('#rpCode').hidden=true;dlg.showModal()};
    dlg.addEventListener('click',async e=>{const b=e.target.closest('button[data-rp]');if(!b)return;const a=b.dataset.rp;if(a==='close'){dlg.close();return}
@@ -7548,7 +7554,7 @@ if(window.__navReady)__navReady();
  const dlSave=()=>{LS('dw2-dl',DL.value);const b=$('bkdl');if(b&&b.value!==DL.value)b.value=DL.value};
  DL.addEventListener('change',()=>{dlToSel();dlTicks();dlSave()});DL.addEventListener('input',dlHelp);dlFromSel();window.__bcDl=()=>{dlFromSel();dlToSel()};
  {const v=LS('dw2-dl');if(!DL.value&&v){DL.value=v;dlToSel();dlTicks()}const b=$('bkdl');if(b){b.value=DL.value;b.addEventListener('change',()=>{DL.value=b.value;DL.dispatchEvent(new Event('change'))})}}
- const DWB_=$('bcdw');if(DWB_){DWB_.checked=LS('dw2-bc-dw')==='1';if(window.__setDW)window.__setDW(DWB_.checked);DWB_.addEventListener('change',()=>{LS('dw2-bc-dw',DWB_.checked?'1':'0');if(window.__setDW)window.__setDW(DWB_.checked)})}
+ const DWB_=$('bcdw');if(DWB_){window.__bcDw=v=>{DWB_.checked=v;LS('dw2-bc-dw',v?'1':'0');if(window.__setDW)window.__setDW(v)};DWB_.checked=LS('dw2-bc-dw')==='1';if(window.__setDW)window.__setDW(DWB_.checked);DWB_.addEventListener('change',()=>{LS('dw2-bc-dw',DWB_.checked?'1':'0');if(window.__setDW)window.__setDW(DWB_.checked)})}
  // ---- your Digimon: counts, Mains, Start from, show/hide list
  const rows=()=>[...own.querySelectorAll('.bcrow')].filter(r=>{const e=r.querySelector('.bnm');return e&&e.value.trim()});
  const rk=r=>r._bid||r.querySelector('.bnm').id;
@@ -7681,7 +7687,7 @@ if(window.__navReady)__navReady();
   if(!M0)return fail('Pick your Main first. Mark it as <b>Main</b> in your list (step 1), or tick <b>Use my DigiBank</b>.');
   if(!M0.st)return fail(`Your plan needs ${esc(NM(M0.k))}&rsquo;s real stats. Import it from the game into your <b>DigiBank</b> (or import again if its stats are out of date).`);
   if(!M0.lv)return fail(`Enter ${esc(NM(M0.k))}&rsquo;s Level in your list.`);
-  if(!window.__bcALLK[M0.k])return fail(`${esc(NM(M0.k))} can&rsquo;t DNA Digivolve, so it can&rsquo;t be built up this way.`);
+  if(!window.__bcALLK[M0.k]){const L=Math.max(M0.lv,Math.min(TL,M0.ml||99));if(!window.__bcALLK[formAt(lineOf(M0.k,M0.dp),L)])return fail(ST[M0.k]===0&&L<11?`${esc(NM(M0.k))}&rsquo;s Max level (${M0.ml}) is below 11, so it can&rsquo;t digivolve, and Rookies can&rsquo;t DNA Digivolve. Pick another Main.`:`${esc(NM(M0.k))} can&rsquo;t DNA Digivolve, so it can&rsquo;t be built up this way.`)}
   const S0=prev?prev.set:{m:MM.value,g:GG.value,v:GV.value,e:EE.value,t:ET.value,p:PP.value,n:NG.value};
   const gk=S0.g,[gN,goal]=GOALS[gk]||GOALS.atk,want=parseInt(S0.v)||null;
   let tgt=null;if(S0.e==='own')tgt=prev&&prev.own0?prev.own0:M0.k;else if(S0.e==='pick'){const t=K(String(S0.t||'').trim());if(!t||ST[t]==null)return fail('Type the Digimon it should end as, or pick another <b>End as</b> option.');tgt=t}
@@ -7710,8 +7716,8 @@ if(window.__navReady)__navReady();
   const comT=new Set(best(F1.filter(x=>(x.rc||0)<=2.01),12));F1=best(F1,12,x=>keepS.has(sigOf(x))||keepL.has(x)||comT.has(x));TIERS[1]=F1;for(let t=2;t<=6;t++){TIERS[t]=TIERS[t-1].map(x=>dna(x,x,goal)).filter(Boolean)}
   // the Main: train it to the end of its growth first (EL 41) when it isn't there yet
   const pre=[];let M=Object.assign({},M0,{cat:0,dn:0,xp:0});
-  if(M.lv<TL){const ml=M.ml||99,L=Math.min(TL,ml);if(L>M.lv){const path=lineOf(M.k,M.dp),st=grow(M.st,path,M.lv,L,M.q);
-   pre.push({L,from:M.lv,k2:formAt(path,L),st,v:goal(st),xp:xpAt(L)-xpAt(M.lv),steps:[{id:'pre|'+M0.id+'|'+L,n:1,html:`Train ${D(M0.k)} from Lv ${M.lv} to Lv ${L}${formAt(path,L)!==M0.k?`, digivolving into ${D(formAt(path,L))}`:''}.`}]});
+  if(M.lv<TL||!window.__bcALLK[M.k]){const ml=M.ml||99,L=Math.max(M.lv,Math.min(TL,ml));if(L>M.lv||!window.__bcALLK[M.k]){const path=lineOf(M.k,M.dp),st=grow(M.st,path,M.lv,L,M.q);
+   pre.push({L,from:M.lv,k2:formAt(path,L),st,v:goal(st),xp:xpAt(L)-xpAt(M.lv),steps:[{id:'pre|'+M0.id+'|'+L,n:1,html:L===M.lv?`Digivolve ${D(M0.k)} into ${D(formAt(path,L))}.`:`Train ${D(M0.k)} from Lv ${M.lv} to Lv ${L}${formAt(path,L)!==M0.k?`, digivolving into ${D(formAt(path,L))}`:''}.`}]});
    M=Object.assign({},M,{k:formAt(path,L),st,lv:L})}}
   const onLine=c=>!tgt||tgt.has(c.k);
   // can a Main of this form and DP get back to the line in one DNA, with something you can catch or use?
@@ -7781,7 +7787,7 @@ if(window.__navReady)__navReady();
   if(!M.gens.length&&!(M.pre||[]).length)h+=`<div class="bcw">${msg||'Your Main is already at its best for this goal.'}</div>`;else if(msg)h+=`<p class="tip">${msg}</p>`;
   if(M.want&&!reached&&M.stop==='flat')h+=`<p class="tip">Reaching ${M.want} ${esc(gN)} isn&rsquo;t realistic with catches alone from here.</p>`;
   h+=`<div class="bcgor"><button class="qbtn" type="button" data-u="upd">Update plan</button><span class="tip">Works it out again from your Main&rsquo;s stats now (import first). It keeps the same Digimon while they still give the gain, and says what changed if they don&rsquo;t.${SAVED?'':' Save it under <b>Saved chains</b> to keep it or share it.'}</span></div>`;
-  h+=`<p class="tip">Every catch is planned at Average Quality and at the level your best cleared domain allows. Stats are expected values: real ones vary a little with each level-up. Train the last Main further for more HP and MP and a higher Max level.</p>`;
+  h+=`<p class="tip">Every catch is planned at the Quality you picked for catches and at the level your best cleared domain allows. Stats are expected values: real ones vary a little with each level-up. Train the last Main further for more HP and MP and a higher Max level.</p>`;
   OUT.innerHTML=h;if(y!=null)window.scrollTo(0,y)}
  if(CUR&&CUR.gens){OUT.hidden=window.__bcMode!=='build';draw()}
 }catch(e){console.error(e)}})();</script>

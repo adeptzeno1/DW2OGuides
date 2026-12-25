@@ -4144,7 +4144,7 @@ if(required)return [...required].every(name=>end.known.has(name)||
   let MKMAIN=false;try{MKMAIN=localStorage.getItem('dw2-mkmain')==='1'}catch(e){}const MKVER=60;
  const mainCheck=()=>{if(!LAST||!LAST.goal||LAST.mk||DONE.size||out.querySelector('.bcnomain'))return;const M=[...own.querySelectorAll('.bcrow')].filter(r=>r.querySelector('.bmn').checked&&!r.querySelector('.bnu').checked&&r.querySelector('.bnm').value.trim());if(!M.length)return;const U=new Set(Object.values(LAST.row||{}));if(M.some(r=>U.has(r)))return;
    out.insertAdjacentHTML('afterbegin',`<div class="bcw bcnomain"><b>This route doesn&rsquo;t use your Main (${E_(M.map(r=>r.querySelector('.bnm').value).join(', '))}).</b> That shouldn&rsquo;t happen. Please press <b>Report a problem</b>.</div>`)};
-  function solve(mode,fix,mkr){if(!solve._retry)window.__rpStart?.(mode,fix,mkr);if(solve._retry)solve._retry=false;else{solve._end=null;solve._from=performance.now();window.__bcLowCL=false;window.__bcMainOnly=false;window.__bcCEon=false}solve._args=[mode,fix,mkr];SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
+  function solve(mode,fix,mkr){if(!solve._retry)window.__rpStart?.(mode,fix,mkr);if(solve._retry)solve._retry=false;else{solve._end=null;solve._deep=null;solve._from=performance.now();window.__bcLowCL=false;window.__bcMainOnly=false;window.__bcCEon=false}solve._args=[mode,fix,mkr];SRC0=LAST&&LAST.src||null;TABTOK++;LASTRES=null;mode=mode==='make'?'make':undefined;clearTimeout(solve._t);PTOK++;cancelRun();solve._pend=true;
   out.innerHTML='<div class="bcl bwait">'+SPIN+'Finding a route&hellip; '+STOPB+'</div>';busy(true,'Searching&hellip;');if(window.__bcUsed)__bcUsed(null);if(window.__bcStart)__bcStart();
   solve._t=setTimeout(()=>{solve._pend=false;NEXTP=null;try{BASE_LSIG=sigList()}catch(e){}let g;try{g=solveNow(mode,fix,mkr)}catch(e){out.innerHTML='<div class="bcw">Something went wrong finding that route.</div>';busy(false);throw e}
    drive(g,(err,why)=>{window.__rpEnd?.(err,why);if(KEEPY)setTimeout(restoreY,90);
@@ -5127,17 +5127,17 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
   // a new route you'll see (not a background check for the route option tabs) starts the copy counts again
   if(!FIXED&&!PROBE&&!MKR)CSADD={};
   let progression=false,searchByMoves=false;
-  const longPlans=[];
+  const longPlans=[];let deepLater=null,ahead=null;
   if(!FIXED){
   // Minimum DP for the final evolution, including DP-dependent DNA results.
   // Count actual resources separately from species so repeated partners remain legal.
 
-  function* searchByRequirements(gd=0){
+  function* searchByRequirements(gd=0,deep=false){
     if(!targeted||anyT||PROBE||!tk)return;
     const owned=Object.keys(have),peak=Math.max(...owned.map(x=>+P(x)[1]));
     const parents=Object.entries(DEK).flatMap(([k,edges])=>edges.filter(e=>e.k===tk).map(e=>[k,e]));
-    let longDP=parents.length>0&&parents.every(([,e])=>e.lo>=peak+6)&&!owned.some(x=>P(x)[0]===tk);
-    if(!longDP&&SEL.length<3)return;
+    let longDP=parents.length>0&&parents.every(([,e])=>e.lo>=peak+(deep?3:6))&&!owned.some(x=>P(x)[0]===tk);
+    if(deep&&!longDP||!longDP&&SEL.length<3)return;
     const minimum=Math.min(...parents.map(([,e])=>e.lo));
     const swaps=new Map(),outputs=new Set();
     for(const table of Object.values(RT))for(const r of Object.values(table))outputs.add(r);
@@ -5193,7 +5193,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
       const sig=JSON.stringify(pl.order.map(s=>[s,how[s].a,how[s].b,how[s].from]));
       if(!routes.has(sig))routes.set(sig,{r,pl,cost:pl.acq*3000+pl.dna*1000+x.steps+x.work+VP*(x.missed||0)});
     };
-    for(const catches of [false,true]){
+    for(const catches of deep===2?[]:[false,true]){
       if(catches&&(NOC||routes.size))break;
       const pool=[],roots=seeds.concat(catches?mkCatch(3):[]);
       for(const [sid] of roots){
@@ -5212,6 +5212,17 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
       if(statSearch)pool.sort((a,b)=>b.strength-a.strength||b.m-a.m||a.k.localeCompare(b.k));
       let beam=pool.filter(a=>a.main===MAINON&&(moveSearch||MAINON||a.d===peak)).map(a=>({...a,used:new Map([[a.sid,1]])}));
       const partners=pool.filter(a=>!a.main);
+      // Partners made with one DNA first (Megas only: Omnimon needs Mega + Mega at the end). One DP above your highest is fine: with a DP 0 bank nothing could be made otherwise.
+      if(deep&&longDP){const N=new Map(),per=new Map(),base=partners.slice();
+       for(let i=0;i<base.length;i++){if(performance.now()>SLICE_END)yield 0;for(let j=i;j<base.length;j++){const a=base[i],b=base[j];
+        if(a.mask&b.mask||a.gp>3||b.gp>3)continue;
+        const u=new Map([[a.sid,1]]);u.set(b.sid,(u.get(b.sid)||0)+1);if([...u].some(([z,n])=>have[z]&&n>have[z].n))continue;
+        const d=Math.max(a.d,b.d)+1;if(d>peak+1)continue;
+        const m=Math.min(ML,Math.max(a.level,b.level)+Math.floor(Math.min(a.level,b.level)/5)),level=trained(m,1),g=Math.max(a.gp,b.gp);
+        for(const k of outputsOf(a.k,b.k,d)){if(level<1+10*ST[k])continue;
+         const root={gp:g&&!got(g,ST[k],level,m,ST[k])?g+4:g,k,d,m,mask:a.mask|b.mask,level,a,b,main:false,acq:a.acq+b.acq,rounds:1,missed:0,strength:0,sk:dnaSk(k,level,a.sk,b.sk),work:a.work+b.work,steps:a.steps+b.steps,used:u};
+         for(const x of forms(root)){if(ST[x.k]!==3||!ALLK[x.k]||x.gp>3)continue;x.used=u;const id=x.k+'|'+[...u.keys()].filter(z=>have[z]&&have[z].n<3).sort().join('+'),o=N.get(id);if(o?x.level>o.level:(per.get(x.k)||0)<12){if(!o)per.set(x.k,(per.get(x.k)||0)+1);N.set(id,x)}}}}}
+       partners.push(...N.values())}
       const cap=width+(catches?Math.ceil(Math.sqrt(pool.length)):0);
       if(routes.size)break;
       // Work back from each desired form through evolutions and possible DNA
@@ -5245,6 +5256,32 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
         return dist;
       };
       const toGoal=distance([tk]);
+      // High-DP chains: work back from the goal, one DP at a time, to know which Digimon can still finish.
+      const canFinish=new Map();
+      if(deep&&longDP){
+        const kinds=[...new Set(partners.map(p=>p.k))],parentsOf=Object.keys(RT).filter(k=>ALLK[k]);
+        let want=targetLine;
+        for(let d=minimum-1;d>=peak;d--){
+          const ok=new Set();
+          const reaches=c=>{for(let k=c,i=0;i<4;i++){if(want.has(k))return true;const e=(DEK[k]||[]).find(e=>d+1>=e.lo&&d+1<=e.hi);if(!e)return false;k=e.k}return false},memo=new Map();
+          for(const a of parentsOf){
+            if(performance.now()>SLICE_END)yield 0;
+            if(kinds.some(b=>outputsOf(a,b,d+1).some(c=>{if(!memo.has(c))memo.set(c,reaches(c));return memo.get(c)})))ok.add(a);
+          }
+          canFinish.set(d,ok);want=ok;
+        }
+      }
+      // The last DNA: which of your own Digimon each possible partner for it uses, and from which forms it can still be reached (the last 5 DNAs).
+      let LASTP=null;const fits=(u,p,q)=>u.every(([s,n])=>n+(p.get(s)||0)+(q&&q.get(s)||0)<=have[s].n);
+      if(deep===3&&longDP){
+        const M=new Map(),kindsAll=[...new Set(partners.map(p=>p.k))],PK=Object.keys(RT).filter(k=>ALLK[k]);
+        const back=function*(want,kinds,d){const ok=new Set(),memo=new Map(),to=c=>{if(memo.has(c))return memo.get(c);let r=false;for(let k=c,i=0;i<4;i++){if(want.has(k)){r=true;break}const e=(DEK[k]||[]).find(e=>d+1>=e.lo&&d+1<=e.hi);if(!e)break;k=e.k}memo.set(c,r);return r};
+          for(const a of PK){if(performance.now()>SLICE_END)yield 0;if(kinds.some(b=>outputsOf(a,b,d+1).some(to)))ok.add(a)}return ok};
+        const good=new Set();for(const b of kindsAll)if((yield* back(targetLine,[b],minimum-1)).size)good.add(b);
+        for(const p of partners)if(good.has(p.k)){const u=[...(p.used||new Map([[p.sid,1]]))].filter(([s])=>have[s]),id=u.map(String).sort().join('+');if(!M.has(id))M.set(id,{u,k:new Set(),at:new Map()});M.get(id).k.add(p.k)}
+        if(M.size&&M.size<=8){LASTP=[...M.values()];
+          for(const z of LASTP){let want=targetLine,kinds=[...z.k];for(let d=minimum-1;d>=Math.max(peak,minimum-5);d--){want=yield* back(want,kinds,d);z.at.set(d,want);kinds=kindsAll}}}
+      }
       const donors=moveSearch?SEL.map((mv,i)=>({
         bit:1<<i,sources:new Set(partners.filter(x=>x.sk&(1<<i)).map(x=>x.sid)),
         dist:distance(Object.keys(LRN).filter(k=>LRN[k].some(([b])=>b===i)))
@@ -5272,7 +5309,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
       }
       let tick=0;
       // Keep a separate lane that saves scarce move donors for the last rounds.
-      const scarce=new Set(partners.filter(p=>!p.catch&&have[p.sid].n<2).map(p=>p.sid));
+      const scarce=new Set(partners.filter(p=>!p.catch&&p.sid&&have[p.sid].n<2).map(p=>p.sid));
       for(let step=1;beam.length&&step<=maxSteps;step++){
         if(performance.now()-IDLE>SAFE){SAFEHIT=true;return}
         const status=out.querySelector('.bwait');
@@ -5289,12 +5326,13 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
           const n=a.used.get(b.sid)||0;
           if((a.mask&b.mask)||a.main&&a.level<=b.level||a.gp>3||b.gp>3)continue;
           if(b.rounds){
-            if((a.sk&b.sk&SFULL)===(b.sk&SFULL))continue;
+            if(!longDP&&(a.sk&b.sk&SFULL)===(b.sk&SFULL))continue;
             let clash=false;
             for(const [sid,num] of b.used)if(have[sid]&&num+(a.used.get(sid)||0)>have[sid].n){clash=true;break}
             if(clash)continue;
           }else if(!b.catch&&n>=have[b.sid].n)continue;
           const d=Math.min(CAP,Math.max(a.d,b.d)+1);if(longDP&&d>minimum)continue;
+          const ends=LASTP&&d<minimum?LASTP.filter(z=>fits(z.u,a.used,b.used||{get:s=>b.sid===s?1:0})):null;if(ends&&!ends.length)continue;
           const m=Math.min(ML,Math.max(a.level,b.level)+Math.floor(Math.min(a.level,b.level)/5));
           const level=trained(m,1),mask=a.mask|b.mask,g=Math.max(a.gp,b.gp);
           for(const k of outputsOf(a.k,b.k,d)){
@@ -5315,6 +5353,8 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
               }
               }
               if((longDP&&d>=minimum)||!ALLK[x.k])continue;
+              // (below your highest DP a Main may still be building its level: no DP there is worked back to)
+              if(deep&&longDP&&(x.gp>3||d>=peak&&(!canFinish.get(d)?.has(x.k)||ends&&!ends.some(z=>!z.at.has(d)||z.at.get(d).has(x.k)))))continue;
               const learned=x.sk&SFULL,held=learned|((x.sk>>SKW)&SFULL);
               const priority=1000*count(mask&FULL)+600*count(learned)+150*count(held)-250*x.acq+
                 Math.min(need0,m)*2+Math.min(99,m)-x.steps-x.work/40+
@@ -5358,8 +5398,136 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
           const id=x.k+'/'+(x.sk&SFULL);
           if(!diverse.has(id))diverse.set(id,x);
         }
-        beam=[...new Set([...ranked.slice(0,cap),...reserve.slice(0,cap),...diverse.values()])];
+        // some chains that still have each last partner's Digimon free
+        const free=LASTP?LASTP.flatMap(z=>{const o=[];for(const x of ranked){if(o.length>=cap/2)break;if(fits(z.u,x.used)&&(!z.at.has(x.d)||z.at.get(x.d).has(x.k)))o.push(x)}return o}):[];
+        beam=[...new Set([...ranked.slice(0,cap),...reserve.slice(0,cap),...diverse.values(),...free])];
       }
+      }
+    }
+    // ===== LAST TRY FOR HIGH-DP GOALS: work back from the goal, with your own Digimon only =====
+    // Partners may be made from up to 4 of your Digimon first. Working back keeps the rare ones free for the last DNAs.
+    // It only proposes chains. Each one is then played forward with the same rules as above, and materialize() checks it.
+    if(deep===2&&longDP){
+      const SID=Object.keys(have),GI=new Map(SID.map((s,i)=>[s,i])),CNT=SID.map(s=>have[s].n),W=CNT.map(n=>1+3/n);
+      let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed};
+      const HASH=SID.map(()=>rnd()*4096+rnd()%4096);// a sum of these names a set of Digimon
+      const leaves=[],spine=[];
+      for(const [sid] of seeds){
+        const hv=have[sid];if(!hv)continue;const [k,d,m,mask,sk,u]=P(sid);if(+u)continue;
+        const start=startEL(sid,{}),level=trained(+m,start),gs=hv.g||0;if(gs>GX)continue;
+        const root={sid,gp:gs,k,d:+d,m:+m,mask:+mask,sk:+sk,level,main:!!hv.mn,catch:false,strength:0,steps:0,work:Math.max(0,level-start),rounds:0,acq:0},i=GI.get(sid);
+        for(const x of forms(root)){if(!ALLK[x.k]||x.gp>3)continue;x.g=gs;x.u=[[i,1]];x.c=W[i];x.h=HASH[i];x.n=1;(x.main?spine:leaves).push(x)}
+      }
+      if(!MAINON)spine.push(...leaves);
+      // partners: 1 to 4 of yours, and only those that have learned again every move they must keep
+      const LV=[null,leaves],T0B=performance.now(),slow=()=>performance.now()-T0B>12000;
+      for(let n=2;n<5&&!slow();n++){
+        const B=new Map();
+        for(let p=1;p<=n>>1;p++)for(const a of LV[p]){
+          if(performance.now()>SLICE_END)yield 0;if(slow()||B.size>250000)break;
+          for(const b of LV[n-p]){
+            const d=Math.max(a.d,b.d)+1;if(d>=minimum)continue;
+            const os=outputsOf(a.k,b.k,d);if(!os.length)continue;
+            let u=a.u;
+            {const t=new Map(a.u);let ok=true;for(const [i,c] of b.u){const v=(t.get(i)||0)+c;if(v>CNT[i]){ok=false;break}t.set(i,v)}if(!ok)continue;u=[...t]}
+            const m=Math.min(ML,Math.max(a.level,b.level)+Math.floor(Math.min(a.level,b.level)/5)),level=trained(m,1),g=Math.max(a.gp&3,b.gp&3);
+            for(const k of os){
+              if(level<1+10*ST[k])continue;
+              const root={gp:g&&!got(g,ST[k],level,m,ST[k])?g+4:g,k,d,m,mask:a.mask|b.mask,level,a,b,main:false,acq:0,rounds:a.rounds+b.rounds+1,missed:0,strength:0,sk:dnaSk(k,level,a.sk,b.sk),work:a.work+b.work+level-1-10*ST[k],steps:a.steps+b.steps};
+              for(const x of forms(root)){
+                if(!ALLK[x.k]||x.gp>3)continue;x.g=g;x.u=u;x.c=a.c+b.c;x.h=a.h+b.h;x.n=n;
+                const id=x.k+'|'+d+'|'+x.h,o=B.get(id);if(!o||o.level<x.level)B.set(id,x);
+              }
+            }
+          }
+        }
+        LV[n]=[...B.values()];
+      }
+      const need=SFULL,seenOf=z=>(z.sk&need)|((z.mask&FULL)<<8),bits=n=>count(n);
+      const teach=k=>(LRN[k]||[]).reduce((b,[i,l])=>l<=32&&i<SEL.length?b|1<<i:b,0);
+      const BY=new Map();for(const z of [].concat(...LV.slice(1).filter(Boolean))){if(MAINON&&trainLimit&&z.level>=trainLimit)continue;if(!BY.has(z.k))BY.set(z.k,[]);BY.get(z.k).push(z)}
+      const cost=z=>z.c-3*bits(seenOf(z));
+      for(const [k,L] of BY){
+        // the cheapest ones, and for each picked move the cheapest one that brings it
+        L.sort((a,b)=>cost(a)-cost(b)||b.level-a.level);const one=L.filter(z=>z.n===1),big=L.filter(z=>z.n>1),S=new Set([...one,...big.slice(0,14)]);
+        for(let i=0;i<SEL.length;i++){let c=0;for(const z of big)if(z.sk&(1<<i)&&c<3){S.add(z);c++}}BY.set(k,[...S]);
+      }
+      const lineOf=new Map(),line=(k,d)=>{const id=k+'|'+d;let f=lineOf.get(id);if(!f){f=[k];while(ST[f[f.length-1]]<3){const e=(DEK[f[f.length-1]]||[]).find(e=>d>=e.lo&&d<=e.hi);if(!e)break;f.push(e.k)}lineOf.set(id,f)}return f};
+      const kinds=[...BY.keys()],topL=new Map(kinds.map(k=>[k,Math.max(...BY.get(k).map(z=>z.level))])),chains=[],lows=MAINON?[...new Set(spine.map(x=>x.d))]:[...new Set(spine.map(x=>x.d))].sort((a,b)=>b-a).slice(0,3);
+      let EDGE;
+      // Which Digimon can stand at each DP, and the highest level it can have there, whatever the partners.
+      // In the first round every step ends in a Mega, so all moves can be learned again at once.
+      const prepare=function*(tier,low){
+        const own=d=>{const R=new Map();for(const x of spine)if(x.d<=d&&(x.level>(R.get(x.k)||0)))R.set(x.k,x.level);return R};
+        let R=own(low);EDGE=new Map();
+        for(let d=low+1;d<=minimum;d++){
+          const N=d<minimum?own(d):new Map(),E=new Map();EDGE.set(d,E);
+          for(const [a,la] of R){
+            if(performance.now()>SLICE_END)yield 0;
+            for(const b of kinds){const os=outputsOf(a,b,d);if(!os.length)continue;const lb=topL.get(b),lv=trained(Math.min(ML,Math.max(la,lb)+Math.floor(Math.min(la,lb)/5)),1);
+              for(const c of os){if(lv<1+10*ST[c])continue;
+                for(const f of line(c,d)){
+                  if(ST[f]>ST[c]&&lv<EVL[ST[f]-1])break;if(d<minimum?!ALLK[f]||ST[f]<tier:f!==tk)continue;
+                  if(!E.has(f))E.set(f,[]);E.get(f).push([a,b,c]);if(d<minimum&&lv>(N.get(f)||0))N.set(f,lv);
+                }}}
+          }
+          R=N;
+        }
+      };
+      const play=(start,steps)=>{
+        let a={...start,used:new Map()};
+        for(const [z,want] of steps){
+          if(a.main&&a.level<=z.level)return null;
+          const d=Math.max(a.d,z.d)+1,m=Math.min(ML,Math.max(a.level,z.level)+Math.floor(Math.min(a.level,z.level)/5)),level=trained(m,1),g=Math.max(a.gp,z.gp);let nx=null;
+          for(const k of outputsOf(a.k,z.k,d)){
+            if(level<1+10*ST[k])continue;
+            const root={gp:g&&!got(g,ST[k],level,m,ST[k])?g+4:g,k,d,m,mask:a.mask|z.mask,level,a,b:z,main:a.main,acq:0,rounds:a.rounds+z.rounds+1,missed:0,strength:0,sk:dnaSk(k,level,a.sk,z.sk),work:a.work+z.work+level-1-10*ST[k],steps:a.steps+z.steps};
+            nx=forms(root).find(x=>x.k===want);if(nx)break;
+          }
+          if(!nx||nx.k!==tk&&nx.gp>3)return null;a=nx;
+        }
+        return a;
+      };
+      // Without a Main the chain starts with one of yours at the highest DP, or else at the next two. A lonely one isn't used up as a partner.
+      for(const [tier,low] of [3,1].flatMap(t=>lows.map(l=>[t,l]))){
+        if(routes.size||performance.now()-IDLE>SAFE-20000)break;chains.length=0;yield* prepare(tier,low);
+        const tops=new Set(spine.filter(x=>x.d===low).map(x=>x.u[0][0])),only=!MAINON&&[...tops].reduce((n,i)=>n+CNT[i],0)===1;
+        let layer=[{k:tk,h:0,seen:0,ms:3,c:0,u:new Uint8Array(SID.length),from:null,z:null}];
+        for(let d=minimum;d>low&&layer.length;d--){
+          if(performance.now()-IDLE>SAFE)break;
+          const status=out.querySelector('.bwait');if(status){let l=status.querySelector('[data-dp-progress]');if(!l){l=document.createElement('span');l.dataset.dpProgress='';status.append(l)}l.textContent=' Last try: working back from '+DISP(tk)+' with your own Digimon · DP '+d}
+          const next=new Map(),E=EDGE.get(d);let tick=0;
+          for(const s of layer)for(const [a,b,c] of E.get(s.k)||[]){
+                        if((++tick&63)===0&&performance.now()>SLICE_END)yield 0;
+            const tb=teach(s.k)|teach(c),ms=Math.min(s.ms,s.k===tk?3:ST[s.k]);// ms: the lowest stage used from here on. Moves above it would be lost.
+            for(const z of BY.get(b)){
+              if(z.d>d-1||z.g>ms||only&&z.u.some(([i])=>tops.has(i)))continue;let ok=true;for(const [i,n] of z.u)if(s.u[i]+n>CNT[i]){ok=false;break}if(!ok)continue;
+              if(d-1===low&&!spine.some(x=>x.k===a&&x.g<=ms&&(x.d===d-1||z.d===d-1)&&s.u[x.u[0][0]]<CNT[x.u[0][0]]))continue;
+              const seen=s.seen|tb|seenOf(z),h=s.h+z.h,id=a+'|'+h+'|'+seen+'|'+ms,cc=s.c+z.c,o=next.get(id);
+              // a partner as high as this step's DP: the other parent may be lower
+              if(!o||o.c>cc||o.c===cc&&z.d<o.z.d)next.set(id,{k:a,h,seen,ms,c:cc,u:null,from:s,z,d:d-1});
+            }
+          }
+          const all=[...next.values()];for(const s of all)s.v=s.c-3*bits(s.seen);all.sort((p,q)=>p.v-q.v);
+          const quota=new Map(),keep=[];
+          for(const s of all){const id=s.k+'|'+s.seen+'|'+s.ms,n=quota.get(id)||0;if(keep.length>=700&&n>=8||n>=60)continue;quota.set(id,n+1);keep.push(s);if(keep.length>=4500)break}
+          if(performance.now()>SLICE_END)yield 0;
+          for(const s of keep){s.u=s.from.u.slice();for(const [i,n] of s.z.u)s.u[i]+=n}
+          // chains that start with one of yours here
+          let ends=0;
+          for(const s of keep)for(const x of spine){
+            if(x.k!==s.k||!(x.d===d-1||x.d<d-1&&s.z.d===d-1))continue;const i=x.u[0][0];if(s.u[i]>=CNT[i])continue;
+            if(x.g>s.ms)continue;chains.push({x,s,v:s.v+x.c-3*bits(seenOf(x)&~s.seen)});if(++ends>4000)break;
+          }
+          layer=keep;
+        }
+        chains.sort((p,q)=>p.v-q.v);let tried=0;
+        for(const c of chains){
+          if(performance.now()>SLICE_END)yield 0;if(routes.size>=12||++tried>6000||performance.now()-IDLE>SAFE)break;
+          const steps=[];for(let s=c.s;s.from;s=s.from)steps.push([s.z,s.from.k]);
+          const x=play(c.x,steps);if(!x||x.k!==tk||x.m<need0||(x.mask&FULL)!==FULL||(x.sk&SFULL)!==SFULL)continue;
+          materialize(x);
+        }
       }
     }
     longPlans.push(...routes.values());longPlans.sort((a,b)=>a.cost-b.cost).splice(60);
@@ -5373,13 +5541,24 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
   yield* searchByRequirements();
   // Some of these would have lost a move: also look for ones that keep them on the way, and compare all of them.
   if(LOSS&&!SAFEHIT)yield* searchByRequirements(1);
+  // Nothing found: try the high-DP chain again, looking ahead and breeding partners.
+  const lookAhead=function*(){yield* searchByRequirements(0,true);if(LOSS&&!longPlans.length&&!SAFEHIT)yield* searchByRequirements(1,true);if(!longPlans.length&&!SAFEHIT){yield* searchByRequirements(0,3);if(LOSS&&!SAFEHIT)yield* searchByRequirements(1,3)}if(!longPlans.length&&!SAFEHIT)yield* searchByRequirements(1,2)};
+  if(!longPlans.length&&!SAFEHIT){
+   const needDP=Math.min(99,...Object.values(DEK).flatMap(E=>E.filter(e=>e.k===tk).map(e=>e.lo)));
+   const gap=needDP-Math.max(...Object.keys(have).map(x=>+P(x)[1])),hi=needDP>=15;
+   if(hi||solve._deep&&!PROBE)yield* lookAhead();
+   if(hi&&longPlans.length&&gap<=8&&!PROBE&&!SAFEHIT&&(PL0.acq||PL0.dna>gap)){
+    ahead={have,nb,MB,FULL,seeds,B:[...BITS],R,PL0,plans:longPlans.splice(0),moves:searchByMoves,SAFE};
+    progression=searchByMoves=false;PL0=null;R={};SAFE=Math.min(SAFE+kept,performance.now()-IDLE+60000)}
+   if(!hi&&!solve._deep)deepLater={go:lookAhead,have,nb,MB,FULL,seeds,B:[...BITS]};
+  }
   if(progression)GUARD=0;
   if(!progression){
   // The quick search assumes waiting moves are all learned at EL 12, 22 or 32. The check by name
   // knows better. If it refuses the route, search once more with the careful rule.
   // When it would lose a move one of your Digimon knows, search again with those kept safe on the way.
   const begin={have,nb,MB,FULL,seeds,B:[...BITS]},firstShare=HARD-T0;
-  let tries=[[0,false]];LOSS=null;
+  let tries=[[0,false]];LOSS=null;if(solve._deep&&!PROBE){tries=[];LOSS=solve._deep.LOSS;TO=solve._deep.TO}
   for(let pass=0;pass<tries.length;pass++){
   if(pass){
     if(SAFEHIT||PROBE&&!PROBE.full&&!tries[pass][0])break;
@@ -5413,6 +5592,19 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
   if(!pass)tries.push(...(lost.row?[[1,false],[1,true]]:targeted?[[0,true],...(HASG?[[1,true]]:[])]:[]));
   }
   }
+  }
+  // A look-ahead route was held: show it, unless the quick search has a complete route that costs no more (a catch counts as 3 DNA, as in the long-chain search).
+  if(ahead){
+   const cost=pl=>pl.acq*3+pl.dna,usable=pl=>{if(!pl||overOf(pl).length)return false;const now=have,z=splitStops(pl),ok=keepsMain(z)&&!checkRoute(z);have=now;return ok};
+   SAFE=ahead.SAFE;SAFEHIT=false;
+   if(!usable(PL0)||cost(PL0)>cost(ahead.PL0)){
+    ({have,nb,MB,FULL,seeds,R,PL0}=ahead);BITS.clear();ahead.B.forEach(x=>BITS.add(x));
+    longPlans.push(...ahead.plans);progression=true;searchByMoves=ahead.moves;GUARD=0;TO=false}
+  }
+  if(deepLater&&!PL0&&!SAFEHIT&&!PROBE&&!kept){
+   const now={have,nb,MB,FULL,seeds,B:[...BITS],R,TO},D=deepLater,back=o=>{have=o.have;nb=o.nb;MB=o.MB;FULL=o.FULL;seeds=o.seeds;BITS.clear();o.B.forEach(x=>BITS.add(x))};
+   back(D);yield* D.go();
+   if(progression){GUARD=0;TO=false}else{back(now);R=now.R;TO=now.TO}
   }
   if(NOC&&PL0&&PL0.acq>0){
     // A fallback can contain a missing copy even when no catch seed was generated.
@@ -5471,6 +5663,8 @@ if(PL0&&!FIXED){
   if(!NOC&&!PL0&&canRetry()&&!window.__bcCEon&&!window.__bcMainOnly&&mode!=='make'&&!MKR&&window.__bcCEn>0){window.__bcCEon=true;again();return warn('<div class="bwait">No route yet. Trying again without your Digimon that a fresh catch can replace&hellip;</div>')}
   // a Main route that finds nothing with all your Digimon: try once more with only the Main and Must use (your other Digimon make the search far bigger)
   if(!NOC&&!PL0&&canRetry()&&MAINON&&!window.__bcMainOnly&&mode!=='make'&&!MKR&&Object.keys(have).some(x=>!have[x].mn&&!have[x].mu)){window.__bcMainOnly=true;again();return warn('<div class="bwait">No route with all your Digimon. Trying again with only your Main and Must use&hellip;</div>')}
+  // The second tries above leave Digimon out. Before giving up, look ahead once with all of them.
+  if(!NOC&&!PL0&&!fix&&!MKR&&mode!=='make'&&deepLater&&solve._end!=null&&!solve._deep&&canRetry()){solve._deep={LOSS,TO};window.__bcLowCL=window.__bcCEon=window.__bcMainOnly=false;again();return warn('<div class="bwait">No route yet. Looking further ahead with all your Digimon&hellip;</div>')}
   if(!PL0&&LOSS)return warn(`<b>No route found that keeps the moves your Digimon know.</b><br>${lossText(LOSS)}<br>${TO||SAFEHIT?'The search stopped before it could check everything, so a safe route may still exist. ':''}You can also allow ${NOC?'':'more '}catches${trainLimit?' or raise the training limit':''}.`);
   if(!PL0&&REJECTED)return warn('<div class="bcw">The route found did not pass the final level check, so it isn&rsquo;t shown. Try more partners, allowing catches or a different training limit.</div>');
   if(!PL0&&TO)return toMsg();
@@ -7022,14 +7216,15 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
    // ===== REPORT A PROBLEM =====
   // Keeps what the last search STARTED with (every setting, also hidden ones, the bank and the reservations) and how it ended.
   // It only reads. Nothing is sent anywhere: the player copies the code or saves the file themselves.
-  {const RP={cur:null,errs:[]},RKEYS=['dw2-bank','dw2-bc2','dw2-bcresok','dw2-bc-mode','dw2-dl','dw2-bc-dw','dw2-bc-sm','dw2-bc-list','dw2-mkmain','dw2-bm'];
+  {const RP={cur:null,errs:[],last:null},RKEYS=['dw2-bank','dw2-bc2','dw2-bcresok','dw2-bc-mode','dw2-dl','dw2-bc-dw','dw2-bc-sm','dw2-bc-list','dw2-mkmain','dw2-bm'];
    const plain=v=>JSON.parse(JSON.stringify(v===undefined?null:v,(k,x)=>x instanceof Set?{$set:[...x]}:x instanceof Map?{$map:[...x]}:x));
    const safe=(f,d=null)=>{try{return f()}catch(e){return d}};
    // of the saved plans only the name, the reservations and the dates are needed, not their whole routes
    const plans=()=>safe(()=>{const P=pjRaw(),o={};Object.keys(P).forEach(n=>{o[n]={at:P[n].at,kind:P[n].kind,fo:P[n].fo,res:P[n].res||[]}});return o},{});
    const state=()=>({keys:Object.fromEntries(RKEYS.filter(k=>k!=='dw2-bank').map(k=>[k,safe(()=>localStorage.getItem(k))]).filter(x=>x[1]!=null)),bank:safe(()=>plain(DWB.get())),plans:plans(),snap:safe(()=>plain(snap())),
     order:[...own.querySelectorAll('.bcrow')].map(r=>r._bid||r.querySelector('.bnm').value),save:ACTIVE_SAVE,mode:window.__bcMode||null,sm:window.__bcSM||'',variant:safe(()=>plain(VAR)),reserved:safe(()=>[...resExcl()],[]),resok:!!(RESOK&&RESOK.checked)});
-   window.__rpStart=(mode,fix,mkr)=>{RP.errs=[];RP.cur={at:new Date().toISOString(),t0:performance.now(),args:safe(()=>plain([mode,fix,mkr])),start:safe(state),ends:[]}};
+   window.__rpStart=(mode,fix,mkr)=>{RP.errs=[];const o=RP.cur,fresh=o&&LAST&&LAST!==o.last;// the search that made the route now on screen
+    const by=fresh?o:o&&o.last===LAST?o.by:null;RP.cur={last:LAST,by:by&&{at:by.at,start:by.start},at:new Date().toISOString(),t0:performance.now(),args:safe(()=>plain([mode,fix,mkr])),start:safe(state),ends:[]}};
    window.__rpEnd=(err,why)=>{if(RP.cur)RP.cur.ends.push({s:+((performance.now()-RP.cur.t0)/1000).toFixed(1),why:why||null,err:err?String(err.stack||err).slice(0,1200):null})};
    window.addEventListener('error',e=>{if(RP.errs.length<10)RP.errs.push(String(e.error&&e.error.stack||e.message).slice(0,800))});
    window.addEventListener('unhandledrejection',e=>{if(RP.errs.length<10)RP.errs.push('promise: '+String(e.reason&&e.reason.stack||e.reason).slice(0,800))});
@@ -7041,19 +7236,25 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
    window.__rpRoute=route;
    const pageId=async()=>{try{const t=[...document.scripts].map(s=>s.textContent).join('\n'),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].slice(0,6).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return null}};
    // everything is read in one go before the first wait, so a running search can't change half of it
-   const collect=async note=>{const c=RP.cur,run=!!(solve._pend||(CUR&&!PROBE)),now=safe(state);
+   const collect=async note=>{const c=RP.cur,run=!!(solve._pend||(CUR&&!PROBE)),now=safe(state),old=!!(c&&LAST&&LAST===c.last);
     const o={v:1,note:note.slice(0,2000),made:new Date().toISOString(),device:{ua:navigator.userAgent,cores:navigator.hardwareConcurrency||null,w:innerWidth},
      search:c?{at:c.at,args:c.args,ends:c.ends,running:run,secs:+((performance.now()-c.t0)/1000).toFixed(1)}:null,start:c?c.start:null,now:c&&JSON.stringify(c.start)===JSON.stringify(now)?'same':now,
-     route:run&&!SPART?null:route(),text:out.innerText.replace(/\n{2,}/g,'\n').slice(0,3000),errors:RP.errs};
+     route:old||run&&!SPART?null:route(),
+     // the page keeps an earlier route in memory when a search finds nothing. It is useful, but it is NOT this search's result.
+     prev:old?{route:safe(route),at:c.by?c.by.at:null,snap:c.by&&c.by.start?c.by.start.snap:null}:null,text:out.innerText.replace(/\n{2,}/g,'\n').slice(0,3000),errors:RP.errs};
     o.page=await pageId();return o};
    const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
    // r1 = packed small, r0 = the same without packing (old browsers). ".end" shows that nothing was cut off.
    const pack=async o=>{const raw=new TextEncoder().encode(JSON.stringify(o));if(typeof CompressionStream==='function')try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'r1.'+b64(z)+'.end'}catch(e){}return 'r0.'+b64(raw)+'.end'};
    // what a person reads first: the player's own words and the search in plain text. The code below it holds everything.
+   const LBL={t:'Wanted',sm:'Best stats',smp:'Stats',sl:'Count stats up to Lv',smx:'No catches',cc2:'Catch Champions',cu2:'Catch Ultimates',cm2:'Catch Megas',hq:'Highest Quality',any:'Any Digimon',cq:'Catch Quality',cl:'Rookie catch level',ccl:'Champion catch level',cul:'Ultimate catch level',cml:'Mega catch level',mv:'Moves',mains:'Main',pins:'Must use',fods:'Fodder',skips:'Left out'};
+   const prevText=(o,nm)=>{const p=o.prev,r=p&&p.route;if(!r)return [];const g=r.goal.split('|');let dna=0,cat=0;(function w(n){if(!n)return;if(n.t==='dna')dna++;if(n.t==='catch')cat++;w(n.from);w(n.a);w(n.b)})(r.tree);
+    const a=p.snap||{},b=(o.start||{}).snap||{},yn=v=>v===true?'on':v===false?'off':Array.isArray(v)?v.map(nm).join(', ')||'none':v===''||v==null?'empty':String(v),d=p.snap?Object.keys(LBL).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(k=>LBL[k]+': '+yn(a[k])+' then, '+yn(b[k])+' now'):[];
+    return ['','PREVIOUS SEARCH (an older route the page still held, NOT the result of this search):',DISP(g[0])+', DP '+g[1]+', Max EL '+g[2]+', Quality '+(r.q==null?'unknown':r.q)+', '+dna+' DNA, '+cat+(cat===1?' catch':' catches'),p.snap?'Different settings: '+(d.join('; ')||'none (your Digimon may have changed)'):'Its settings are not known.']};
    const readable=(o,code)=>{const s=(o.start||o.now||{}).snap||{},B=(o.start||o.now||{}).bank||[],nm=i=>{const b=B.find(x=>x.id===i);return b?b.n+(b.q!=null?' Q'+b.q:''):i},M=(s.mains||[]).map(nm).concat((s.rows||[]).filter(r=>r[11]).map(r=>r[0])),g=o.route&&o.route.goal.split('|'),z=o.search,mode={build:'Build up my Main',now:'What can I make now?'}[(o.start||o.now||{}).mode];
     return ['DW2O PROBLEM REPORT','','WHAT WENT WRONG:',o.note||'(the player wrote nothing)','','THE SEARCH:','Wanted: '+(mode||s.t||'nothing picked'),'Main: '+(M.join(', ')||'none'),'Moves asked for: '+((s.mv||[]).join(', ')||'none'),'Route for: '+(s.sm?'Best stats':'Fewest steps'),
      'Result: '+(!z?'no search was run':g?DISP(g[0])+', DP '+g[1]+', Max EL '+g[2]+', Quality '+(o.route.q==null?'unknown':o.route.q):o.text.split('\n').slice(0,2).join(' ').slice(0,200)),'Time: '+(!z?'-':z.running?'still searching after '+z.secs+' seconds':z.ends.length?z.ends[z.ends.length-1].s+' seconds':'-'),'Made: '+new Date(o.made).toLocaleString(),
-     '','CODE (needed to repeat the problem, please leave it whole):',code,''].join('\r\n')};
+     ...prevText(o,nm),'','CODE (needed to repeat the problem, please leave it whole):',code,''].join('\r\n')};
    const dlg=document.createElement('dialog');dlg.id='rpDlg';dlg.setAttribute('aria-labelledby','rpH');
    dlg.innerHTML='<h3 id="rpH">Report a problem</h3><p>This makes a report of your last search, so the problem can be repeated and fixed. It works for wrong routes, no route found and searches that take too long.</p><label for="rpNote">What went wrong? (optional)</label><textarea id="rpNote" rows="3" maxlength="2000" placeholder="e.g. My Main isn&rsquo;t in the route"></textarea><p class="bcl">The report holds your DigiBank, your chain settings, the names of your saved chains, the result, and your browser type. Nothing is sent by itself: give it to me (Adept Zeno).</p><p id="rpMsg" role="status"></p><textarea id="rpCode" rows="4" readonly hidden aria-label="Report code"></textarea><div class="rpact"><button type="button" class="qbtn" data-rp="close">Close</button><button type="button" class="qbtn" data-rp="copy">Copy report</button><button type="button" class="qbtn" data-rp="file">Save as file</button></div>';
    document.body.append(dlg);const q=s=>dlg.querySelector(s),say=t=>{q('#rpMsg').textContent=t};

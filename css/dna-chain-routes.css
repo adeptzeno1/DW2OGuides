@@ -1,0 +1,15 @@
+
+/* DNA chain: route options and similar routes */
+.brtabs{margin:8px 0 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.brth{font-size:14px}.brth small{color:var(--mut);margin-left:4px}
+.brtl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.brt{flex:1 1 200px;max-width:320px;text-align:left;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--fg);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:3px}
+.brt b{font-size:14px}.brt small{font-size:12px;color:var(--mut);line-height:1.35}
+.brt:hover{border-color:rgb(var(--d))}
+.brt.on{border-color:rgb(var(--d));background:rgba(var(--d),.12);box-shadow:inset 0 0 0 1px rgb(var(--d))}
+.brsim{margin-top:8px}.bsimp{margin-top:8px}
+.bsimh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}.bsimh small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}
+.bsiml{font-size:13px;margin:4px 0}.bsiml>summary{cursor:pointer}.bsiml>summary small{color:var(--mut);margin-left:4px}.bsiml>div{margin:4px 0 6px 14px}
+.bswy{font-size:11px;font-weight:600;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:0 5px;margin:0 2px}.bswm{margin-top:6px}
+.bshort{font-size:11px;margin-left:4px;color:#3fa55b;border-color:#3fa55b}
+@media (max-width:600px){.brt{max-width:none;flex-basis:100%}}

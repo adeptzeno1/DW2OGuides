@@ -1,0 +1,2 @@
+(()=>{const sw=document.querySelector('.pnsw'),go=p=>{sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p==p));document.getElementById('pnN').hidden=p!='N';document.getElementById('pnT').hidden=p!='T';try{localStorage.setItem('dw2-pnt',p)}catch(e){}};
+sw.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)go(b.dataset.p)});let p='N';try{p=localStorage.getItem('dw2-pnt')=='T'?'T':'N'}catch(e){}go(p)})()

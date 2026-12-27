@@ -498,18 +498,25 @@ function dgType(key,raw){const g={'guardian-vaccine':0,'guardian-data':1,'guardi
 const dmv=r=>`<div class="wmv" style="--ec:${EC[r[2]]||'var(--mut)'}"><div class="t"><b>${r[0]}</b><span>${r[6]==null?'no listed power':r[6]+' power'}</span></div><div class="m">${r[3]}${r[2]!='None'?' &middot; '+r[2]:''} &middot; ${r[5]} MP &middot; ${r[4]}</div>${r[6]!=null?`<div class="wbar" style="width:${Math.round(r[6]/PWMAX*100)}%"></div>`:''}${r[8]?'<div class="m" style="margin-top:2px">'+r[8]+'</div>':''}</div>`;
 const DG={stack:[],cur:null};
 function dgBackLabel(){const v=DG.stack[DG.stack.length-1];if(!v)return '';return '← Back to '+(v.t=='dv'&&v.n?v.n:TABN[v.t])}
+// Digimon with their own DNA results (OWNDNA) don't follow their letter's group, so the combo lists leave them out of the groups and list them by name
+const isOwn=d=>!!OWNDNA[String(d.n).toLowerCase().replace(/[^a-z0-9]/g,'')],GRPM=(v,i)=>v.ins.filter(d=>d.g==L(i)&&!isOwn(d));
 let PAIRS=null;
 const tyG=(v,i)=>v.ty&&v.ty[i]!=null?v.ty[i]:i<v.cut[0]?0:i<v.cut[1]?1:2;
 function buildPairs(){PAIRS={};LV.forEach((v,k)=>{const n=v.m.length,seen={};
   v.m.forEach((row,r)=>{for(let c=0;c<n;c++){const code=row.substr(c*2,2),nm=v.res[code]||code,key=KEY(nm),a=Math.min(r,c),b=Math.max(r,c),kk=k+'-'+key+'-'+a+'-'+b;if(seen[kk])continue;seen[kk]=1;
    const o=PAIRS[key]||(PAIRS[key]={nm:nm,k:k,code:code,list:[]});o.list.push({k:k,a:a,b:b})}})});
  // same-line pairs: listed by name under their own result (the weaker parent's stage picks it)
- SLINES.forEach(L=>{if(L.from!=null&&Date.now()<L.from)return;const ms=L.m.map(n=>ALL.find(d=>KEY(d.n)===KEY(n))).filter(Boolean);
+ SLINES.forEach(L=>{if(L.from!=null&&Date.now()<L.from)return;const ms=ALL.filter(d=>slOf(d.n)===L);// with the line's fusion Digimon
   L.r.forEach((nm,w)=>{const left=ms.filter(d=>d.lv===w),right=ms.filter(d=>d.lv>=w);if(!left.length)return;const key=KEY(nm);
-   const o=PAIRS[key]||(PAIRS[key]={nm:nm,k:w,code:slCode(nm,w),list:[]});o.list.push({k:w,x:{L:left.map(d=>d.n),R:right.map(d=>d.n),line:L}})})})}
+   const o=PAIRS[key]||(PAIRS[key]={nm:nm,k:w,code:slCode(nm,w),list:[]});o.list.push({k:w,x:{L:left.map(d=>d.n),R:right.map(d=>d.n),line:L}})})});
+ // RustTyrannomon and Ebemon: every partner, from the same lookup as the DNA calculator. Partners with the same result and stage share a row, and so do the two when their partners are the same
+ const own={};ALL.filter(isOwn).forEach(d=>ALL.forEach(b=>{const r=ownDNA(d,b);if(!r||sameLine(d,b))return;const w=b.lv,c=KEY(r.nm)+'|'+w,o=own[c]||(own[c]={r,w,by:{}});if(!isOwn(b))(o.by[d.n]=o.by[d.n]||[]).push(b.n);else if(d.n<b.n)o.two=[d.n,b.n]}));// the pair of the two is listed once
+ Object.values(own).forEach(({r,w,by,two})=>{const g={};Object.keys(by).forEach(n=>{const j=by[n].join('|');(g[j]=g[j]||{L:[],R:by[n]}).L.push(n)});
+  const key=KEY(r.nm),o=PAIRS[key]||(PAIRS[key]={nm:r.nm,k:w,code:r.code,list:[]});
+  Object.values(g).forEach(x=>o.list.push({k:w,x:{L:x.L,R:x.R,own:1}}));if(two)o.list.push({k:w,x:{L:[two[0]],R:[two[1]],own:1}})})}
 // groups on both sides of a normal row that hold members of the same line: those member pairs make the line's Digimon instead
-const slExcept=(v,p)=>{if(p.x||p.via)return null;const A=v.ins.filter(d=>d.g==L(p.a)),B=v.ins.filter(d=>d.g==L(p.b));for(const Ln of SLINES){if(Ln.from!=null&&Date.now()<Ln.from)continue;const a=A.filter(d=>slOf(d.n)===Ln),b=B.filter(d=>slOf(d.n)===Ln);if(a.length&&b.length)return {a:a.map(d=>d.n),b:b.map(d=>d.n)}}return null};
-const GL=(v,i)=>v.ins.filter(d=>d.g==L(i)).map(d=>d.n.toLowerCase()).join('|');
+const slExcept=(v,p)=>{if(p.x||p.via)return null;const A=GRPM(v,p.a),B=GRPM(v,p.b);for(const Ln of SLINES){if(Ln.from!=null&&Date.now()<Ln.from)continue;const a=A.filter(d=>slOf(d.n)===Ln),b=B.filter(d=>slOf(d.n)===Ln);if(a.length&&b.length)return {a:a.map(d=>d.n),b:b.map(d=>d.n)}}return null};
+const GL=(v,i)=>GRPM(v,i).map(d=>d.n.toLowerCase()).join('|');
 // Mixed-stage parents: a higher-stage Digimon is brought down (combined with itself) to the other parent's stage first.
 const INCD=inc=>{const m=inc?ALL.filter(d=>d.n.toLowerCase()==inc):[];return m.length==1?m[0]:null};
 const DOWNC={};function downTo(d,k){const ck=d.n+'>'+k;if(DOWNC[ck])return DOWNC[ck];let x=d;const st=[];while(x&&x.g&&x.lv>k)x=down(x,st);return DOWNC[ck]=x}
@@ -518,7 +525,7 @@ function pairsOf(key,f){if(!PAIRS)buildPairs();const o=PAIRS[key];if(!o)return[]
  const out=o.list.filter(p=>{const v=LV[p.k];if(p.x)return !f.inc||[...p.x.L,...p.x.R].some(n=>n.toLowerCase().includes(f.inc));if(!ptok(v,p))return false;
   if(f.inc&&!(GL(v,p.a).includes(f.inc)||GL(v,p.b).includes(f.inc)))return false;return true});
  const D=INCD(f.inc);
- if(D)o.list.forEach(p=>{if(p.x||D.lv<=p.k)return;const x=downTo(D,p.k);if(!x||!x.g||x.lv!=p.k)return;const gi=x.g.charCodeAt(0)-65;
+ if(D&&!isOwn(D))o.list.forEach(p=>{if(p.x||D.lv<=p.k)return;const x=downTo(D,p.k);if(!x||!x.g||x.lv!=p.k)return;const gi=x.g.charCodeAt(0)-65;
   if(gi!=p.a&&gi!=p.b)return;const v=LV[p.k];if(!ptok(v,p))return;
   out.push({k:p.k,a:gi,b:gi==p.a?p.b:p.a,via:{n:D.n,lv:D.lv,as:x.n}})});
  return out}
@@ -526,9 +533,11 @@ function pairsOf(key,f){if(!PAIRS)buildPairs();const o=PAIRS[key];if(!o)return[]
 const swSrc=(nm,f)=>swInto(nm).map(s=>{const k=KEY(s.f);return {s,k,c:PAIRS&&PAIRS[k]?pairsOf(k,f).length:0}}).filter(x=>x.c>0);
 function dnaData(key,f){
  let out='',total=0;const ps=pairsOf(key,f);
- LV.forEach((v,k)=>{const gt=i=>v.ins.filter(d=>d.g==L(i)).map(d=>`<span class="pct t${tyG(v,i)}"><span class="dg" data-dg="${d.n}"><b>${d.n}</b></span></span>`).join(''),nl=ns=>ns.map(n=>`<span class="pct t${dgType(KEY(n),n)}"><span class="dg" data-dg="${n}"><b>${n}</b></span></span>`).join(''),rows=ps.filter(p=>p.k==k&&!p.via&&!p.x).map(p=>{const ex=slExcept(v,p);return `<div class="pcpair"><div class="pctl">${gt(p.a)}</div><span class="pcplus">+</span><div class="pctl">${gt(p.b)}</div></div>`+(ex?`<div class="dr pcex"><small>Except ${ex.a.join(' / ')} + ${ex.b.join(' / ')}: same-line pairs make that line&rsquo;s own Digimon.</small></div>`:'')});
+ LV.forEach((v,k)=>{const gt=i=>GRPM(v,i).map(d=>`<span class="pct t${tyG(v,i)}"><span class="dg" data-dg="${d.n}"><b>${d.n}</b></span></span>`).join(''),nl=ns=>ns.map(n=>`<span class="pct t${dgType(KEY(n),n)}"><span class="dg" data-dg="${n}"><b>${n}</b></span></span>`).join(''),rows=ps.filter(p=>p.k==k&&!p.via&&!p.x).map(p=>{const ex=slExcept(v,p);return `<div class="pcpair"><div class="pctl">${gt(p.a)}</div><span class="pcplus">+</span><div class="pctl">${gt(p.b)}</div></div>`+(ex?`<div class="dr pcex"><small>Except ${ex.a.join(' / ')} + ${ex.b.join(' / ')}: same-line pairs make that line&rsquo;s own Digimon.</small></div>`:'')});
   if(rows.length){total+=rows.length;out+=`<div class="pcgl">${v.t} <small>${rows.length} combo${rows.length==1?'':'s'}</small></div>`+rows.join('')}
-  const xr=ps.filter(p=>p.k==k&&p.x);
+  const or=ps.filter(p=>p.k==k&&p.x&&p.x.own);
+  if(or.length){total+=or.length;const who=[...new Set(or.flatMap(p=>p.x.L))];out+=`<div class="pcgl">${who.join(' / ')} <small>${or.length} combo${or.length==1?'':'s'}</small></div><div class="dr"><small>${who.length>1?'These have their':who[0]+' has '+(who[0]==='Ebemon'?'his':'its')} own DNA results, different from other Megas.</small></div>`+or.map(p=>`<div class="pcpair"><div class="pctl">${nl(p.x.L)}</div><span class="pcplus">+</span><div class="pctl">${nl(p.x.R)}</div></div>`).join('')}
+  const xr=ps.filter(p=>p.k==k&&p.x&&!p.x.own);
   if(xr.length){total+=xr.length;out+=`<div class="pcgl">Same-line DNA <small>${xr.length} combo${xr.length==1?'':'s'}</small></div><div class="dr"><small>Both parents from the same line make its own Digimon. The weaker parent (left) decides which one.</small></div>`+xr.map(p=>`<div class="pcpair"><div class="pctl">${nl(p.x.L)}</div><span class="pcplus">+</span><div class="pctl">${nl(p.x.R)}</div></div>`).join('')}
   const vr=ps.filter(p=>p.k==k&&p.via);
   if(vr.length){const w=vr[0].via;total+=vr.length;out+=`<div class="pcgl">${LN[w.lv]} + ${LN[k]} = ${RL[k]} <small>${vr.length} combo${vr.length==1?'':'s'}</small></div><div class="dr"><small>${w.n} is brought down to <span class="dg" data-dg="${w.as}">${w.as}</span> first (${w.n} + itself), then paired with a ${LN[k]}.</small></div>`+

@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digimon World 2 Online Tools</title>
-<link rel="stylesheet" href="css/main.css?v=311">
-<link rel="stylesheet" href="css/dna-chain.css?v=311">
-<link rel="stylesheet" href="css/dna-chain-routes.css?v=311">
+<link rel="stylesheet" href="css/main.css?v=312">
+<link rel="stylesheet" href="css/dna-chain.css?v=312">
+<link rel="stylesheet" href="css/dna-chain-routes.css?v=312">
 <div class="hdr"><h1>Digimon World 2 Online Tools</h1><button type="button" id="thm" class="thm" aria-label="Switch colour theme"></button></div>
-<script src="js/start.js?v=311"></script>
-<script src="js/theme.js?v=311"></script>
+<script src="js/start.js?v=312"></script>
+<script src="js/theme.js?v=312"></script>
 <p class="tip disc">Info on these pages comes from the original Digimon World 2 (PS1), plus the balance changes and info from DW2 Online. I&rsquo;ll keep updating it as things change.</p>
 <div class="tabs top" id="top"><button data-t="dv" onclick="showDv()">Digipedia</button><button data-t="dna" onclick="show()">DNA Digivolve</button><button data-t="bc" onclick="setTop('bc')">DNA Chain</button><button data-t="bank" onclick="setTop('bank')">DigiBank</button><button data-t="qv" onclick="showQv()">DNA Stats</button><button data-t="mv" onclick="showMv()">Digimon Moves</button><button data-t="wk" onclick="showWk()">Damage Formula</button><button data-t="mp" onclick="setTop('mp')">Mastery Planner</button><button data-t="pn" onclick="setTop('pn')">DW2Notes</button></div>
 <div id="pdna"><div class="how"><b>DNA Digivolve</b><ul>
@@ -27,7 +27,7 @@
 <p><b>Mutations</b> are special results that break the normal pattern:</p><ul>
 <li>M-Tyrannomon, MetalGreymon, Whamon or Zudomon + Cherrymon = Vademon</li>
 </ul><p class="bcl">DW2 Online fixed an original-game bug: H-Kabuterimon + a Data Mega used to give Yanmamon or SandYanmamon. It now gives MegaSeadramon with Rosemon or Gryphonmon, and MetalMamemon with Baihumon, P-Mamemon, M-Garurumon, SaberLeomon, Sakuyamon or Sakuyamon MM. Digimon already made this way don&rsquo;t change.</p>
-<p class="bcl"><b>Same-line DNA</b> (DW2 Online): two parents from the same special line make that line&rsquo;s own Digimon, picked by the weaker parent&rsquo;s stage. BlackGatomon line (BlackGatomon, LadyDevimon, Beelzemon, BeelStarmon): Champion &rarr; Gazimon, Ultimate &rarr; BlackGatomon, both Mega &rarr; LadyDevimon. Renamon line (Kyubimon, Taomon, Sakuyamon, Sakuyamon MM): Champion &rarr; Renamon, Ultimate &rarr; Kyubimon, both Mega &rarr; Taomon. Guilmon line (Growlmon, WarGrowlmon, Gallantmon, Gallantmon CM; from the Guilmon Hunt event, Dec 17): Champion &rarr; Guilmon, Ultimate &rarr; Growlmon, both Mega &rarr; WarGrowlmon. Two RustTyrannomon &rarr; MetalTyrannomon, two Ebemon &rarr; Vademon. A line Digimon with any other partner uses the normal table.</p></div></div>
+<p class="bcl"><b>Same-line DNA</b> (DW2 Online): two parents from the same special line make that line&rsquo;s own Digimon, picked by the weaker parent&rsquo;s stage. BlackGatomon line (BlackGatomon, LadyDevimon, Beelzemon, BeelStarmon, Lilithmon): Champion &rarr; Gazimon, Ultimate &rarr; BlackGatomon, both Mega &rarr; LadyDevimon. Renamon line (Kyubimon, Taomon, Sakuyamon, Sakuyamon MM): Champion &rarr; Renamon, Ultimate &rarr; Kyubimon, both Mega &rarr; Taomon. Guilmon line (Growlmon, WarGrowlmon, Gallantmon, Gallantmon CM; from the Guilmon Hunt event, Dec 17): Champion &rarr; Guilmon, Ultimate &rarr; Growlmon, both Mega &rarr; WarGrowlmon. Two RustTyrannomon &rarr; MetalTyrannomon, two Ebemon &rarr; Vademon. A line Digimon with any other partner uses the normal table.</p></div></div>
 <div id="dv" hidden><div class="leg"><span class="pill t0">Vaccine (green)</span><span class="pill t1">Data (blue)</span><span class="pill t2">Virus (red)</span></div><div class="how"><b>Digipedia</b><p>Every Digimon&rsquo;s family tree, from Rookie to Mega. Tap a name to open its info card, which shows its type, specialty, weaknesses, moves and digivolutions.</p><ul>
 <li><b>Levels:</b> a Digimon can digivolve at Lv 11 (Rookie to Champion), Lv 21 (Champion to Ultimate) and Lv 31 (Ultimate to Mega).</li>
 <li><b>DP (Digivolve Points):</b> where a tree branches, the game picks the branch whose <b>DP badge</b> matches your Digimon&rsquo;s DP. &ldquo;any DP&rdquo; means there is only one branch. A DNA result gets the higher parent&rsquo;s DP + 1.</li></ul></div>
@@ -183,7 +183,7 @@
 <p><b>Training.</b> A new form starts learning at its next level-up, usually Lv 12, 22 or 32. Digivolve at Lv 35 and you need Lv 36. Higher-stage moves wait until the right form. Several moves may take multiple levels. A battle at Max level cannot replace the first level-up.</p>
 <p><b>Choosing moves.</b> Train in the front row to choose up to 12 moves. The back row and Dojo only fill free slots. Choosing Later removes a move from the waiting list.</p>
 <p><b>Wizardmon.</b> At Guard Team HQ, reorder or forget moves for free (keep at least one). Restore a remembered move for 1 Microprocessor if its stage is eligible. Below Max level, queued moves must wait for training. Memory stays through normal digivolution and resets with DNA.</p>
-<p><b>Bonus moves.</b> Caught Digimon know their wild moves. Some Megas may gain extras on evolution or fusion. Check the game before relying on them. These include Baihumon, Omnimon, Diaboromon, Phoenixmon, Seraphimon, MarineAngemon, MetalEtemon, V-Myotismon, Jijimon, H-Kabuterimon, C-WarGreymon, C-Seadramon and Chaosdramon. Ebemon, BeelStarmon and Gallantmon CM also have a second move on their waiting list.</p></details></div>
+<p><b>Bonus moves.</b> Caught Digimon know their wild moves. Some Megas may gain extras on evolution or fusion. Check the game before relying on them. These include Baihumon, Omnimon, Diaboromon, Phoenixmon, Seraphimon, MarineAngemon, MetalEtemon, V-Myotismon, Jijimon, H-Kabuterimon, C-WarGreymon, C-Seadramon and Chaosdramon. Ebemon, BeelStarmon, Lilithmon and Gallantmon CM also have a second move on their waiting list.</p></details></div>
 <div class="mvf"><span class="acw"><input id="mvq" placeholder="Search a move, Digimon or effect (e.g. poison)" autocomplete="off"></span><select id="mvs"><option value="">Any specialty</option><option>None</option><option>Fire</option><option>Water</option><option>Nature</option><option>Machine</option><option>Darkness</option><option>Light</option></select><button class="qbtn" onclick="mvReset()">Reset</button></div>
 <div class="mvf" id="mvst"></div><div class="mvf" id="mvk"></div><div class="mvf" id="mve"></div>
 <div id="mvc" class="note"></div><div class="wrap"><table id="mvt"></table></div>
@@ -265,22 +265,22 @@
 <details class="pnv" open><summary><b>2.3.0</b><span class="pnd">Dec 2026</span><span class="pnt">Pick your digivolution and DNA child, DNA-UpChip 2</span></summary>
 <h5 class="new">New</h5><ul>
 <li><b>Pick your digivolution:</b> a Digimon can now become any form at or below its DP, not only the highest one its DP reaches. It keeps its DP when you pick a lower form. Works in the Digivolver and in the Digimon window. <i>The DNA Chain, DNA Stats and Build up my Main still plan with the old rule: their routes work, but a shorter one may exist.</i></li>
-<li><b>Pick your DNA child:</b> some pairs have two possible children, and you choose. Before, you always got the special one. <i>The DNA tools still show only the special one.</i></li></ul>
+<li><b>Pick your DNA child:</b> pairs that change with a high DP (like Gabumon into Renamon at child DP 5+) now let you choose either child. Before, you always got the special one. <i>The DNA tools still show only the special one.</i></li></ul>
 <h5 class="chg">Changes</h5><ul>
 <li><b>DNA-DnChip is now DNA-UpChip 2:</b> it gives +1 DP (before &minus;1), also the ones you already own. It no longer drops; the other stat chips share its drops.</li>
 <li><b>Quartermaster:</b> sells a chip of the week for 100 Merit from rank 6, 1 per week. It changes on Monday, 00:00 UTC.</li>
 <li><b>Guard commissions:</b> capture and recruit ones pay double, and from rank 7 all of them pay 20% more Merit.</li>
-<li><b>Skull Shards:</b> 1 in 2 from Bakemon, Soulmon, Phantomon, Pumpkinmon, SkullGreymon, S-Mammothmon and Apemon. You can hold at most 10 during chapter 5.</li></ul></details>
+<li><b>Skull Shards:</b> 1 in 2 from Bakemon, Soulmon, Phantomon, Pumpkinmon, SkullGreymon, S-Mammothmon and Apemon. <i>In the game files, Bakemon and Soulmon always drop one while your story still needs them.</i> You can hold at most 10 during chapter 5.</li></ul></details>
 <details class="pnv"><summary><b>2.2.6</b><span class="pnd">Dec 2026</span><span class="pnt">Lilithmon, Rot, two new digivolutions</span></summary>
 <h5 class="new">New</h5><ul>
-<li><b>Lilithmon</b> (Mega, Virus, Darkness): LadyDevimon digivolves into her at DP 20+ (Beelzemon 0&ndash;9, BeelStarmon 10&ndash;19). She can also be a rare wild Digimon. Two Lilithmon DNA into LadyDevimon. <i>She isn&rsquo;t in the tools yet: her other DNA results are still being checked.</i>
+<li><b>Lilithmon</b> (Mega, Virus, Darkness): LadyDevimon digivolves into her at DP 20+ (Beelzemon 0&ndash;9, BeelStarmon 10&ndash;19). She can also be a rare wild Digimon. In DNA she counts as part of the BlackGatomon line, so two Lilithmon give LadyDevimon. <i>Growth grades HP C, MP A, ATK A, DEF C, SPD B.</i>
 <ul><li><b>Phantom Pain:</b> all foes, 50 Power, 66 MP, 1 stack of Rot.</li>
-<li><b>Nazar Nail:</b> counter, one foe, 90 Power, 40 MP. +15% Power per Rot stack on the foe, and adds 1 Rot when it answers a hit.</li>
-<li><b>Rot:</b> 4% of max HP per stack at the end of each round, up to 3 stacks. On bosses 1% per stack, at most 10 HP each. Guarding or a status cure removes it.</li></ul></li>
+<li><b>Nazar Nail:</b> counter, one foe, 90 Power, 40 MP. +15% Power per Rot stack on the foe, and adds 1 Rot, but only when it answers a hit.</li>
+<li><b>Rot:</b> 4% of max HP per stack at the end of each round, up to 3 stacks. On bosses 1% per stack, at most 10 HP each. Guarding removes it, and so do items that cure poison, paralysis or confusion. <i>Of the skills, only Amethyst Mandala does.</i></li></ul></li>
 <li><b>SandYanmamon</b> now digivolves into Okuwamon and <b>Garbagemon</b> into MetalEtemon, both at any DP.</li>
 <li><b>Gazimon New Year Hunt:</b> 1 January 15:00 to 4 January 00:00 UTC. One level 1 Gazimon in every domain run, not in Darkweb Domains or the Infinity Tower.</li></ul>
 <h5 class="chg">Changes</h5><ul>
-<li>Vaccine, Data and Virus domains have more wild Digimon of their own type.</li>
+<li>Vaccine, Data and Virus domains have more wild Digimon of their own type: <i>70% (before 50%)</i>.</li>
 <li><b>Invisibility</b> and <b>Alias Fake</b> end when that Digimon picks an interrupt, and can&rsquo;t be used again while active.</li></ul></details>
 <details class="pnv"><summary><b>2.2.5</b><span class="pnd">Dec 2026</span><span class="pnt">Disk 4 and Driver 4, Salt Wave</span></summary>
 <h5 class="new">New</h5><ul>
@@ -1023,10 +1023,10 @@
 <li><b>Join level:</b> a recruit joins at its own level, up to the level of the highest domain you have cleared (at least 10, at most 99, and never below the first level of its stage). Its join chance isn&rsquo;t lowered for a wild Digimon up to 10 levels above your best Digimon in the battle. Its Max level: Lv 1&ndash;5 &rarr; level &divide; 3 + 13, Lv 6&ndash;17 &rarr; level &divide; 2 + 14, Lv 18&ndash;27 &rarr; level &divide; 2 + 17 (rounded down), and from Lv 28 it&rsquo;s 2&ndash;4 above its level. Example: a Lv 11 recruit has Max level 19.</li>
 <li><b>Ultimates and Megas above level 38 join with lower stats</b> (98% at 40, 75% at 60, 56% at 99). Raising your own with DNA ends stronger. Darkweb catches get 20% higher stats, and only Hacked toys work there.</li>
 <li>Twin Roll (part mod) and Perfect Bloodline (Mastery) roll a recruit&rsquo;s quality twice and keep the better one.</li>
-<li><b>Which Digimon spawn where:</b> no domain has its own list. Every domain picks at random from one shared list of wild Digimon, and the domain level only sets the stage: Rookies in domains 1&ndash;20, Champions 8&ndash;30, Ultimates from 18, Megas from 28. Data, Vaccine and Virus domains spawn their own type half the time (25% each other type); the others are 1/3 each.
+<li><b>Which Digimon spawn where:</b> no domain has its own list. Every domain picks at random from one shared list of wild Digimon, and the domain level only sets the stage: Rookies in domains 1&ndash;20, Champions 8&ndash;30, Ultimates from 18, Megas from 28. Data, Vaccine and Virus domains spawn their own type 70% of the time (15% each other type; 50% and 25% before 2.2.6); the others are 1/3 each.
 <ul><li>Data: SCSI, BIOS, Modem, Port, Mega, ROM. Vaccine: Video, Drive, Giga, Data, Bug. Virus: Disk, Web, Diode, Patch, RAM.</li>
 <li>A last-floor boss party&rsquo;s leader is always the domain&rsquo;s type. Infinity Tower uses its own list of the 181 original Digimon, all equally likely. Darkweb Blood Knight parties can be any of 37 Megas.</li></ul></li>
-<li><b>Rare spawns:</b> the Guilmon and Renamon lines, BlackGatomon, LadyDevimon, Beelzemon and BeelStarmon are 2&times; rarer than most; Sakuyamon MM 5&times;; Veemon, Flamedramon, Raidramon, I-dramon, RustTyrannomon and Gallantmon CM 10&times; (RustTyrannomon is common as a last-floor boss). Ebemon, Gundramon and Megidramon are slightly rarer.</li></ul></details>
+<li><b>Rare spawns:</b> the Guilmon and Renamon lines, BlackGatomon, LadyDevimon, Beelzemon and BeelStarmon are 2&times; rarer than most; Lilithmon and Sakuyamon MM 5&times;; Veemon, Flamedramon, Raidramon, I-dramon, RustTyrannomon and Gallantmon CM 10&times; (RustTyrannomon is common as a last-floor boss). Ebemon, Gundramon and Megidramon are slightly rarer.</li></ul></details>
 
 <details class="pnv"><summary><b>Battle</b><span class="pnt">Stats, buffs, running</span></summary><ul>
 <li><b>Damage</b> comes from the attacker&rsquo;s ATK against the target&rsquo;s DEF; the level itself doesn&rsquo;t count. Above level 35 domain enemies have less HP but hit much harder, and above 50 they get more Speed.</li>
@@ -1095,9 +1095,9 @@
 <li>The <b>Friday Weekly Tournament</b> starts every Friday at 16:00 UTC (sign-up from 15:00, 32 slots, Mega only).</li>
 <li>PvP gives no rewards beyond points, medals and titles, just for show.</li></ul></details>
 </div><p class="bcl qsrc">Source: tips posted by Halfwaynoob [tSR] and Wyrelade [GunZ] on the DW2 Online Discord, updated from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>.</p></div>
-<script src="js/patch-notes.js?v=311"></script></div>
+<script src="js/patch-notes.js?v=312"></script></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/map.css?v=311">
+<link rel="stylesheet" href="css/map.css?v=312">
 <div id="mp" hidden><div class="app">
   <div class="map" id="mp-map">
     <svg id="mp-svg" aria-label="Mastery tree">
@@ -1183,11 +1183,11 @@
     <section id="mp-flagsec"><h2>Needs checking</h2><p class="sub" style="margin:0 0 6px">These values came out unclear from the recordings. Tap one to find it on the tree.</p><div id="mp-flags"></div></section>
   </aside>
 </div></div>
-<script src="js/map.js?v=311"></script>
+<script src="js/map.js?v=312"></script>
 
-<script src="js/main.js?v=311"></script><script src="js/icons.js?v=311"></script><script src="js/main-2.js?v=311"></script>
-<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=311"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=311"></head><body>
+<script src="js/main.js?v=312"></script><script src="js/icons.js?v=312"></script><script src="js/main-2.js?v=312"></script>
+<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=312"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=312"></head><body>
 
-<script id="bk-v296" src="js/bk-v296.js?v=311"></script><script id="wild-v296" src="js/wild-v296.js?v=311"></script><script id="bc-v296js" src="js/bc-v296.js?v=311"></script><script id="bm-v296" src="js/bm-v296.js?v=311"></script>
+<script id="bk-v296" src="js/bk-v296.js?v=312"></script><script id="wild-v296" src="js/wild-v296.js?v=312"></script><script id="bc-v296js" src="js/bc-v296.js?v=312"></script><script id="bm-v296" src="js/bm-v296.js?v=312"></script>
 
 </body></html>

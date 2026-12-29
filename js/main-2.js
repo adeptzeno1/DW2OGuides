@@ -24,7 +24,7 @@ function renderDg(raw){
  /* digivolutions */
  let dv='<div class="dsub">Comes from</div>';
  const fu=FUS[name]||FUS[tn];if(fu&&!pars.length)dv+=`<div class="prow"><span class="dpa">Fusion</span> <b class="t${dty(fu.f)}">${IC[dty(fu.f)]}${NICE(fu.f)}</b> <small>Lv 31+ and ${fu.i} at the Digivolver${fu.c?'. Chaos: Quality +10 (up to 110), passed on to its DNA children':''}. For DNA it counts as ${fu.f}.</small></div>`;
- else dv+=pars.length?pars.map(x=>`<div class="prow">${x.dp=='0+'?'<span class="dpa">any DP</span>':'<span class="dpb">DP '+x.dp+'</span>'} <b class="t${dty(x.p)}">${IC[dty(x.p)]}${NICE(x.p)}</b></div>`).join(''):'<div class="dr"><small>'+(st===0?'A starting Rookie, nothing digivolves into it.':'No digivolution parent listed.')+'</small></div>';
+ else dv+=pars.length?pars.map(x=>`<div class="prow"><span class="${parseInt(x.dp)?'dpb':'dpa'}">${dpl(x.dp)}</span> <b class="t${dty(x.p)}">${IC[dty(x.p)]}${NICE(x.p)}</b></div>`).join(''):'<div class="dr"><small>'+(st===0?'A starting Rookie, nothing digivolves into it.':'No digivolution parent listed.')+'</small></div>';
  dv+='<div class="dsub" style="margin-top:12px">Digivolves into</div>';
  const fz=tn?fusOf(tn):[];if(fz.length)dv+=fz.map(x=>`<div class="prow"><span class="dpa">Fusion</span> <span class="dg t${dty(x)}" data-dg="${x}"><b>${x}</b></span> <small>Lv 31+ and ${FUS[x].i} at the Digivolver</small></div>`).join('');
  dv+=kids.length?`<div class="tg"><ul class="tree nr">${tr(tn,'',st==null?0:st)}</ul></div>`:fz.length?'':'<div class="dr"><small>'+(tn||st!=null?'No further digivolutions.':'No digivolution data.')+'</small></div>';

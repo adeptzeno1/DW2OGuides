@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digimon World 2 Online Tools</title>
-<link rel="stylesheet" href="css/main.css?v=312">
-<link rel="stylesheet" href="css/dna-chain.css?v=312">
-<link rel="stylesheet" href="css/dna-chain-routes.css?v=312">
+<link rel="stylesheet" href="css/main.css?v=313">
+<link rel="stylesheet" href="css/dna-chain.css?v=313">
+<link rel="stylesheet" href="css/dna-chain-routes.css?v=313">
 <div class="hdr"><h1>Digimon World 2 Online Tools</h1><button type="button" id="thm" class="thm" aria-label="Switch colour theme"></button></div>
-<script src="js/start.js?v=312"></script>
-<script src="js/theme.js?v=312"></script>
+<script src="js/start.js?v=313"></script>
+<script src="js/theme.js?v=313"></script>
 <p class="tip disc">Info on these pages comes from the original Digimon World 2 (PS1), plus the balance changes and info from DW2 Online. I&rsquo;ll keep updating it as things change.</p>
 <div class="tabs top" id="top"><button data-t="dv" onclick="showDv()">Digipedia</button><button data-t="dna" onclick="show()">DNA Digivolve</button><button data-t="bc" onclick="setTop('bc')">DNA Chain</button><button data-t="bank" onclick="setTop('bank')">DigiBank</button><button data-t="qv" onclick="showQv()">DNA Stats</button><button data-t="mv" onclick="showMv()">Digimon Moves</button><button data-t="wk" onclick="showWk()">Damage Formula</button><button data-t="mp" onclick="setTop('mp')">Mastery Planner</button><button data-t="pn" onclick="setTop('pn')">DW2Notes</button></div>
 <div id="pdna"><div class="how"><b>DNA Digivolve</b><ul>
@@ -27,10 +27,10 @@
 <p><b>Mutations</b> are special results that break the normal pattern:</p><ul>
 <li>M-Tyrannomon, MetalGreymon, Whamon or Zudomon + Cherrymon = Vademon</li>
 </ul><p class="bcl">DW2 Online fixed an original-game bug: H-Kabuterimon + a Data Mega used to give Yanmamon or SandYanmamon. It now gives MegaSeadramon with Rosemon or Gryphonmon, and MetalMamemon with Baihumon, P-Mamemon, M-Garurumon, SaberLeomon, Sakuyamon or Sakuyamon MM. Digimon already made this way don&rsquo;t change.</p>
-<p class="bcl"><b>Same-line DNA</b> (DW2 Online): two parents from the same special line make that line&rsquo;s own Digimon, picked by the weaker parent&rsquo;s stage. BlackGatomon line (BlackGatomon, LadyDevimon, Beelzemon, BeelStarmon, Lilithmon): Champion &rarr; Gazimon, Ultimate &rarr; BlackGatomon, both Mega &rarr; LadyDevimon. Renamon line (Kyubimon, Taomon, Sakuyamon, Sakuyamon MM): Champion &rarr; Renamon, Ultimate &rarr; Kyubimon, both Mega &rarr; Taomon. Guilmon line (Growlmon, WarGrowlmon, Gallantmon, Gallantmon CM; from the Guilmon Hunt event, Dec 17): Champion &rarr; Guilmon, Ultimate &rarr; Growlmon, both Mega &rarr; WarGrowlmon. Two RustTyrannomon &rarr; MetalTyrannomon, two Ebemon &rarr; Vademon. A line Digimon with any other partner uses the normal table.</p></div></div>
+<p class="bcl"><b>Same-line DNA</b> (DW2 Online): two parents from the same special line make that line&rsquo;s own Digimon, picked by the weaker parent&rsquo;s stage. BlackGatomon line (BlackGatomon, LadyDevimon, Beelzemon, BeelStarmon, Lilithmon): Champion &rarr; Gazimon, Ultimate &rarr; BlackGatomon, both Mega &rarr; LadyDevimon. Renamon line (Kyubimon, Taomon, Sakuyamon, Sakuyamon MM): Champion &rarr; Renamon, Ultimate &rarr; Kyubimon, both Mega &rarr; Taomon. Guilmon line (Growlmon, WarGrowlmon, Gallantmon, Gallantmon CM; from the Guilmon Hunt event, Dec 17): Champion &rarr; Guilmon, Ultimate &rarr; Growlmon, both Mega &rarr; WarGrowlmon. Two RustTyrannomon &rarr; MetalTyrannomon, two Ebemon &rarr; Vademon. Terriermon line (Gargomon, Rapidmon, MegaGargomon; from the Terriermon Hunt event, Jan 8): Champion &rarr; Terriermon, Ultimate &rarr; Gargomon, both Mega &rarr; Rapidmon. A line Digimon with any other partner uses the normal table. Same-line DNA has only one result, so there&rsquo;s nothing to choose.</p></div></div>
 <div id="dv" hidden><div class="leg"><span class="pill t0">Vaccine (green)</span><span class="pill t1">Data (blue)</span><span class="pill t2">Virus (red)</span></div><div class="how"><b>Digipedia</b><p>Every Digimon&rsquo;s family tree, from Rookie to Mega. Tap a name to open its info card, which shows its type, specialty, weaknesses, moves and digivolutions.</p><ul>
 <li><b>Levels:</b> a Digimon can digivolve at Lv 11 (Rookie to Champion), Lv 21 (Champion to Ultimate) and Lv 31 (Ultimate to Mega).</li>
-<li><b>DP (Digivolve Points):</b> where a tree branches, the game picks the branch whose <b>DP badge</b> matches your Digimon&rsquo;s DP. &ldquo;any DP&rdquo; means there is only one branch. A DNA result gets the higher parent&rsquo;s DP + 1.</li></ul></div>
+<li><b>DP (Digivolve Points):</b> where a tree branches, your Digimon can become any form whose <b>DP badge</b> it has reached, and you choose. &ldquo;any DP&rdquo; is always open, and &ldquo;DP 6+&rdquo; needs 6 DP or more. If you don&rsquo;t choose, the game takes the highest one. It keeps its DP either way. A DNA result gets the higher parent&rsquo;s DP + 1.</li></ul></div>
 <div class="stl"><b>Stages, left to right as it grows:</b> <span class="stg s0">Rookie</span> &rarr; <span class="stg s1">Champion</span> &rarr; <span class="stg s2">Ultimate</span> &rarr; <span class="stg s3">Mega</span></div><div class="finder"><b>Find a Digimon:</b> <input id="dq" placeholder="Type a name, e.g. Greymon" autocomplete="off"></div><p id="dqn" class="bcl" hidden>No Digimon found</p><div id="dgrec" class="dgrec" hidden></div><div id="dd" class="tg" hidden></div><details class="dsec grtw" id="grtw"><summary><b>Growth grades table</b> <small class="grtsm">Sort every Digimon by how well it grows in each stat</small></summary>
 <div class="grtf"><span class="grtfl">Stage</span><span id="grtst"><button type="button" class="pill on" data-v="">All</button><button type="button" class="pill" data-v="0">Rookie</button><button type="button" class="pill" data-v="1">Champion</button><button type="button" class="pill" data-v="2">Ultimate</button><button type="button" class="pill" data-v="3">Mega</button></span></div>
 <div class="grtf"><span class="grtfl">Type</span><span id="grtty"><button type="button" class="pill on" data-v="">All</button><button type="button" class="pill t0" data-v="0">Vaccine</button><button type="button" class="pill t1" data-v="1">Data</button><button type="button" class="pill t2" data-v="2">Virus</button></span></div>
@@ -265,7 +265,7 @@
 <details class="pnv" open><summary><b>2.3.0</b><span class="pnd">Dec 2026</span><span class="pnt">Pick your digivolution and DNA child, DNA-UpChip 2</span></summary>
 <h5 class="new">New</h5><ul>
 <li><b>Pick your digivolution:</b> a Digimon can now become any form at or below its DP, not only the highest one its DP reaches. It keeps its DP when you pick a lower form. Works in the Digivolver and in the Digimon window. <i>The DNA Chain, DNA Stats and Build up my Main still plan with the old rule: their routes work, but a shorter one may exist.</i></li>
-<li><b>Pick your DNA child:</b> pairs that change with a high DP (like Gabumon into Renamon at child DP 5+) now let you choose either child. Before, you always got the special one. <i>The DNA tools still show only the special one.</i></li></ul>
+<li><b>Pick your DNA child:</b> pairs that change with a high DP (like Gabumon into Renamon at child DP 5+) now let you choose either child. Before, you always got the special one. <i>DNA Digivolve and the Digipedia show both. The DNA Chain and Build up my Main still plan only with the special one.</i></li></ul>
 <h5 class="chg">Changes</h5><ul>
 <li><b>DNA-DnChip is now DNA-UpChip 2:</b> it gives +1 DP (before &minus;1), also the ones you already own. It no longer drops; the other stat chips share its drops.</li>
 <li><b>Quartermaster:</b> sells a chip of the week for 100 Merit from rank 6, 1 per week. It changes on Monday, 00:00 UTC.</li>
@@ -1044,7 +1044,7 @@
 <li><b>Max level</b> = higher parent&rsquo;s level + lower parent&rsquo;s level &divide; 5, rounded down. Example: 15 and 13 &rarr; 15 + 2 = 17. Which slot each goes in doesn&rsquo;t matter.</li>
 <li><b>Quality</b> comes from the <b>higher-level</b> parent, even if the other has more. Example: Lv 15 Q66 + Lv 12 Q87 &rarr; Q66. The Digivolver asks again when the child&rsquo;s quality would be lower.</li>
 <li>If both are the <b>same level</b>, the higher Quality is kept: Lv 15 Q66 + Lv 15 Q87 &rarr; Q87.</li>
-<li>The child&rsquo;s <b>DP</b> is the higher parent&rsquo;s DP + 1, and some results change with it (e.g. Devimon becomes BlackGatomon at DP 10+).</li>
+<li>The child&rsquo;s <b>DP</b> is the higher parent&rsquo;s DP + 1, and with enough DP some pairs let you choose a second result (e.g. BlackGatomon instead of Devimon at DP 10+).</li>
 <li>Favourites can&rsquo;t be DNA parents. The <b>DNA Chain</b> tab uses these rules, and &ldquo;Prefer highest Quality&rdquo; plans around them.</li></ul></details>
 
 <details class="pnv"><summary><b>Digivolving and skills</b><span class="pnt">Digivolver, Skill Teacher</span></summary><ul>
@@ -1095,9 +1095,9 @@
 <li>The <b>Friday Weekly Tournament</b> starts every Friday at 16:00 UTC (sign-up from 15:00, 32 slots, Mega only).</li>
 <li>PvP gives no rewards beyond points, medals and titles, just for show.</li></ul></details>
 </div><p class="bcl qsrc">Source: tips posted by Halfwaynoob [tSR] and Wyrelade [GunZ] on the DW2 Online Discord, updated from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>.</p></div>
-<script src="js/patch-notes.js?v=312"></script></div>
+<script src="js/patch-notes.js?v=313"></script></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/map.css?v=312">
+<link rel="stylesheet" href="css/map.css?v=313">
 <div id="mp" hidden><div class="app">
   <div class="map" id="mp-map">
     <svg id="mp-svg" aria-label="Mastery tree">
@@ -1183,11 +1183,11 @@
     <section id="mp-flagsec"><h2>Needs checking</h2><p class="sub" style="margin:0 0 6px">These values came out unclear from the recordings. Tap one to find it on the tree.</p><div id="mp-flags"></div></section>
   </aside>
 </div></div>
-<script src="js/map.js?v=312"></script>
+<script src="js/map.js?v=313"></script>
 
-<script src="js/main.js?v=312"></script><script src="js/icons.js?v=312"></script><script src="js/main-2.js?v=312"></script>
-<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=312"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=312"></head><body>
+<script src="js/main.js?v=313"></script><script src="js/icons.js?v=313"></script><script src="js/main-2.js?v=313"></script>
+<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=313"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=313"></head><body>
 
-<script id="bk-v296" src="js/bk-v296.js?v=312"></script><script id="wild-v296" src="js/wild-v296.js?v=312"></script><script id="bc-v296js" src="js/bc-v296.js?v=312"></script><script id="bm-v296" src="js/bm-v296.js?v=312"></script>
+<script id="bk-v296" src="js/bk-v296.js?v=313"></script><script id="wild-v296" src="js/wild-v296.js?v=313"></script><script id="bc-v296js" src="js/bc-v296.js?v=313"></script><script id="bm-v296" src="js/bm-v296.js?v=313"></script>
 
 </body></html>

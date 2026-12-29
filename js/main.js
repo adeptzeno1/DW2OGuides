@@ -121,7 +121,7 @@ const DPSW=[{f:'Gabumon',dp:5,t:'Renamon',lv:0},{f:'Wizardmon',dp:10,t:'Kyubimon
 const swOf=nm=>DPSW.find(s=>(s.from==null||Date.now()>=s.from)&&s.f.toLowerCase()===String(nm).toLowerCase())||null;
 const swInto=nm=>DPSW.filter(s=>(s.from==null||Date.now()>=s.from)&&s.t.toLowerCase()===String(nm).toLowerCase());
 // a short line under a result that a high DP changes
-const swLine=nm=>{const s=swOf(nm);return s?`<div class="dpsw"><span class="dpb">DP ${s.dp}+</span> You can choose <span class="dg" data-dg="${s.t}"><b>${s.t}</b></span> or <span class="dg" data-dg="${s.f}"><b>${s.f}</b></span> <small>when the higher parent has DP ${s.dp-1} or more. ${s.t} is picked unless you change it.</small></div>`:''};
+const swLine=nm=>{const s=swOf(nm);return s?`<div class="dpsw"><span class="dpb">DP ${s.dp}+</span> You can choose <span class="dg" data-dg="${s.t}"><b>${s.t}</b></span> or <span class="dg" data-dg="${s.f}"><b>${s.f}</b></span> <small>when the higher parent has DP ${s.dp-1} or more. The game asks which one you want.</small></div>`:''};
 const slCode=(nm,lv)=>{const l=[RK,CH,UL][lv]||[];const d=l.find(x=>x.n.toLowerCase()===String(nm).toLowerCase());return d?d.c:'DZ'};
 function down(d,st){const i=d.g.charCodeAt(0)-65,code=MX[d.lv][i].substr(i*2,2),e=(d.lv==2?ULC:CHC)[code],r=e?{n:e.n,lv:d.lv-1,g:e.g}:MUTE[code];st.push(`${d.n} (${LN[d.lv]}) + itself = <span class="t${rt(code)}">${r.n}</span> (${LN[r.lv]})`);return r}
 const pick=v=>{const q=v.trim().toLowerCase();if(!q)return [];let m=ALL.filter(d=>d.n.toLowerCase()==q);

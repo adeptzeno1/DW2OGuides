@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digimon World 2 Online Tools</title>
-<link rel="stylesheet" href="css/main.css?v=313">
-<link rel="stylesheet" href="css/dna-chain.css?v=313">
-<link rel="stylesheet" href="css/dna-chain-routes.css?v=313">
+<link rel="stylesheet" href="css/main.css?v=314">
+<link rel="stylesheet" href="css/dna-chain.css?v=314">
+<link rel="stylesheet" href="css/dna-chain-routes.css?v=314">
 <div class="hdr"><h1>Digimon World 2 Online Tools</h1><button type="button" id="thm" class="thm" aria-label="Switch colour theme"></button></div>
-<script src="js/start.js?v=313"></script>
-<script src="js/theme.js?v=313"></script>
+<script src="js/start.js?v=314"></script>
+<script src="js/theme.js?v=314"></script>
 <p class="tip disc">Info on these pages comes from the original Digimon World 2 (PS1), plus the balance changes and info from DW2 Online. I&rsquo;ll keep updating it as things change.</p>
 <div class="tabs top" id="top"><button data-t="dv" onclick="showDv()">Digipedia</button><button data-t="dna" onclick="show()">DNA Digivolve</button><button data-t="bc" onclick="setTop('bc')">DNA Chain</button><button data-t="bank" onclick="setTop('bank')">DigiBank</button><button data-t="qv" onclick="showQv()">DNA Stats</button><button data-t="mv" onclick="showMv()">Digimon Moves</button><button data-t="wk" onclick="showWk()">Damage Formula</button><button data-t="mp" onclick="setTop('mp')">Mastery Planner</button><button data-t="pn" onclick="setTop('pn')">DW2Notes</button></div>
 <div id="pdna"><div class="how"><b>DNA Digivolve</b><ul>
@@ -30,7 +30,7 @@
 <p class="bcl"><b>Same-line DNA</b> (DW2 Online): two parents from the same special line make that line&rsquo;s own Digimon, picked by the weaker parent&rsquo;s stage. BlackGatomon line (BlackGatomon, LadyDevimon, Beelzemon, BeelStarmon, Lilithmon): Champion &rarr; Gazimon, Ultimate &rarr; BlackGatomon, both Mega &rarr; LadyDevimon. Renamon line (Kyubimon, Taomon, Sakuyamon, Sakuyamon MM): Champion &rarr; Renamon, Ultimate &rarr; Kyubimon, both Mega &rarr; Taomon. Guilmon line (Growlmon, WarGrowlmon, Gallantmon, Gallantmon CM; from the Guilmon Hunt event, Dec 17): Champion &rarr; Guilmon, Ultimate &rarr; Growlmon, both Mega &rarr; WarGrowlmon. Two RustTyrannomon &rarr; MetalTyrannomon, two Ebemon &rarr; Vademon. Terriermon line (Gargomon, Rapidmon, MegaGargomon; from the Terriermon Hunt event, Jan 8): Champion &rarr; Terriermon, Ultimate &rarr; Gargomon, both Mega &rarr; Rapidmon. A line Digimon with any other partner uses the normal table. Same-line DNA has only one result, so there&rsquo;s nothing to choose.</p></div></div>
 <div id="dv" hidden><div class="leg"><span class="pill t0">Vaccine (green)</span><span class="pill t1">Data (blue)</span><span class="pill t2">Virus (red)</span></div><div class="how"><b>Digipedia</b><p>Every Digimon&rsquo;s family tree, from Rookie to Mega. Tap a name to open its info card, which shows its type, specialty, weaknesses, moves and digivolutions.</p><ul>
 <li><b>Levels:</b> a Digimon can digivolve at Lv 11 (Rookie to Champion), Lv 21 (Champion to Ultimate) and Lv 31 (Ultimate to Mega).</li>
-<li><b>DP (Digivolve Points):</b> where a tree branches, your Digimon can become any form whose <b>DP badge</b> it has reached, and you choose. &ldquo;any DP&rdquo; is always open, and &ldquo;DP 6+&rdquo; needs 6 DP or more. If you don&rsquo;t choose, the game takes the highest one. It keeps its DP either way. A DNA result gets the higher parent&rsquo;s DP + 1.</li></ul></div>
+<li><b>DP (Digivolve Points):</b> where a tree branches, your Digimon can become any form whose <b>DP badge</b> it has reached, and you choose. &ldquo;any DP&rdquo; is always open, and &ldquo;DP 6+&rdquo; needs 6 DP or more. The game asks which one you want. It keeps its DP either way. A DNA result gets the higher parent&rsquo;s DP + 1.</li></ul></div>
 <div class="stl"><b>Stages, left to right as it grows:</b> <span class="stg s0">Rookie</span> &rarr; <span class="stg s1">Champion</span> &rarr; <span class="stg s2">Ultimate</span> &rarr; <span class="stg s3">Mega</span></div><div class="finder"><b>Find a Digimon:</b> <input id="dq" placeholder="Type a name, e.g. Greymon" autocomplete="off"></div><p id="dqn" class="bcl" hidden>No Digimon found</p><div id="dgrec" class="dgrec" hidden></div><div id="dd" class="tg" hidden></div><details class="dsec grtw" id="grtw"><summary><b>Growth grades table</b> <small class="grtsm">Sort every Digimon by how well it grows in each stat</small></summary>
 <div class="grtf"><span class="grtfl">Stage</span><span id="grtst"><button type="button" class="pill on" data-v="">All</button><button type="button" class="pill" data-v="0">Rookie</button><button type="button" class="pill" data-v="1">Champion</button><button type="button" class="pill" data-v="2">Ultimate</button><button type="button" class="pill" data-v="3">Mega</button></span></div>
 <div class="grtf"><span class="grtfl">Type</span><span id="grtty"><button type="button" class="pill on" data-v="">All</button><button type="button" class="pill t0" data-v="0">Vaccine</button><button type="button" class="pill t1" data-v="1">Data</button><button type="button" class="pill t2" data-v="2">Virus</button></span></div>
@@ -147,7 +147,7 @@
  <div class="qsr3b"><div class="qsr"><label for="qxq">Quality <button type="button" class="qi" aria-label="What is this?" data-tip="0 to 100. Higher Quality means better level-up rolls and bigger gains, so more stats at Max level. 95 and above has the foil effect.">i</button></label><input id="qxq" type="number" min="0" max="110" inputmode="numeric" placeholder="0 to 110"><span class="qfrom" id="qxqf"></span></div>
  <div class="qsr"><label for="qxl0">Start level <button type="button" class="qi" aria-label="What is this?" data-tip="The level it is at now. A Digimon fresh from DNA starts at its stage&rsquo;s first level: Rookie 1, Champion 11, Ultimate 21.">i</button></label><input id="qxl0" type="number" min="1" max="98" inputmode="numeric" placeholder="e.g. 1"></div>
  <div class="qsr"><label for="qxl1">Max level <button type="button" class="qi" aria-label="What is this?" data-tip="The highest level it can reach, shown after the slash on its Status panel (Lv. 9 / 13).">i</button></label><input id="qxl1" type="number" min="2" max="99" inputmode="numeric" placeholder="e.g. 40"><span class="qfrom" id="qxlf"></span></div></div>
- <div class="qsr"><label for="qxdp">DP <button type="button" class="qi" aria-label="What is this?" data-tip="DP decides which form it digivolves into. A DNA result has the higher parent&rsquo;s DP + 1.">i</button></label><input id="qxdp" type="number" min="0" max="99" inputmode="numeric" placeholder="e.g. 3"><span class="qfrom" id="qxdf"></span></div>
+ <div class="qsr"><label for="qxdp">DP <button type="button" class="qi" aria-label="What is this?" data-tip="DP decides which forms it can digivolve into. A DNA result has the higher parent&rsquo;s DP + 1.">i</button></label><input id="qxdp" type="number" min="0" max="99" inputmode="numeric" placeholder="e.g. 3"><span class="qfrom" id="qxdf"></span></div>
  <div class="qsr qxgsr"><label for="qxgn">Growth grades of <button type="button" class="qi" aria-label="What is this?" data-tip="Each species grows better in some stats than others: A grows the most, C the least. Enter a Digimon to fill in its grades below. You can still change them by hand.">i</button></label><input id="qxgn" placeholder="e.g. Greymon" autocomplete="off"><span class="qfrom" id="qxgf"></span></div>
  <div class="qst"><span>Stat</span><span>At start</span><span>Growth <button type="button" class="qi" aria-label="What is this?" data-tip="How well the species grows in that stat: A grows the most, C the least. It changes to the new form&rsquo;s grades each time it digivolves.">i</button></span>
   <label for="qx0">HP</label><input id="qx0" type="number" min="1" max="2000" inputmode="numeric" placeholder="e.g. 60"><select id="qxg0" aria-label="HP growth"><option value="0">A (best)</option><option value="1" selected>B</option><option value="2">C</option></select>
@@ -159,7 +159,7 @@
  <div class="qsr"><label for="qxr0">Stage at the start level</label><select id="qxr0"><option value="0">Rookie</option><option value="1">Champion</option><option value="2">Ultimate</option><option value="3">Mega</option></select></div>
  <div class="qsr"><span class="qsh">Digivolving</span><div class="bcl" id="qxdvl"></div></div>
  <details class="qxdvx" id="qxdvx"><summary>Change digivolve levels</summary><div class="qsr3"><div class="qsr"><label for="qxd1">Champion</label><input id="qxd1" type="number" min="11" max="99" inputmode="numeric" value="11" placeholder="won&rsquo;t"><span class="qfrom" id="qxdn1"></span></div><div class="qsr"><label for="qxd2">Ultimate</label><input id="qxd2" type="number" min="21" max="99" inputmode="numeric" value="21" placeholder="won&rsquo;t"><span class="qfrom" id="qxdn2"></span></div><div class="qsr"><label for="qxd3">Mega</label><input id="qxd3" type="number" min="31" max="99" inputmode="numeric" value="31" placeholder="won&rsquo;t"><span class="qfrom" id="qxdn3"></span></div></div><p class="bcl">Leave a box empty if it won&rsquo;t digivolve at that stage. It can&rsquo;t digivolve earlier than Lv 11, 21 or 31. <button class="qbtn" type="button" id="qxdvr">Back to 11, 21, 31</button></p></details>
- <p class="bcl"><b>Starting stats</b> are the numbers on its status screen at the start level. <b>Growth</b> is the species&rsquo; grade for that stat (A grows best), filled in from <b>Growth grades of</b>. Each new stage restarts the big early Attack and Defense gains, and each digivolve adds <b>30 Max HP and 30 Max MP</b>. It&rsquo;s assumed to digivolve as soon as it can (Lv 11, 21 and 31), into the form its DP leads to, and the growth grades switch to that form&rsquo;s.</p>
+ <p class="bcl"><b>Starting stats</b> are the numbers on its status screen at the start level. <b>Growth</b> is the species&rsquo; grade for that stat (A grows best), filled in from <b>Growth grades of</b>. Each new stage restarts the big early Attack and Defense gains, and each digivolve adds <b>30 Max HP and 30 Max MP</b>. It&rsquo;s assumed to digivolve as soon as it can (Lv 11, 21 and 31), into the highest form its DP allows unless you pick another one above, and the growth grades switch to that form&rsquo;s.</p>
 </div>
 <div class="qso"><h4 style="margin:0"><span class="qn">3</span>Result<span id="qxrr"></span></h4>
 <div id="qxqsl" class="qxqsl" hidden><div class="qshead" id="qxqv"></div><div class="qxsl"><input type="range" id="qxqr" min="0" max="110" step="1" aria-label="Quality"><div class="qxslk"><span>Normal</span><span>Fine</span><span>Rare</span><span>Perfect</span></div></div>
@@ -264,8 +264,8 @@
 <div class="pnl">
 <details class="pnv" open><summary><b>2.3.0</b><span class="pnd">Dec 2026</span><span class="pnt">Pick your digivolution and DNA child, DNA-UpChip 2</span></summary>
 <h5 class="new">New</h5><ul>
-<li><b>Pick your digivolution:</b> a Digimon can now become any form at or below its DP, not only the highest one its DP reaches. It keeps its DP when you pick a lower form. Works in the Digivolver and in the Digimon window. <i>The DNA Chain, DNA Stats and Build up my Main still plan with the old rule: their routes work, but a shorter one may exist.</i></li>
-<li><b>Pick your DNA child:</b> pairs that change with a high DP (like Gabumon into Renamon at child DP 5+) now let you choose either child. Before, you always got the special one. <i>DNA Digivolve and the Digipedia show both. The DNA Chain and Build up my Main still plan only with the special one.</i></li></ul>
+<li><b>Pick your digivolution:</b> a Digimon can now become any form at or below its DP, not only the highest one its DP reaches. It keeps its DP when you pick a lower form. Works in the Digivolver and in the Digimon window. <i>The DNA Chain plans with every form and tells you which one to choose. In DNA Stats you can pick the form. Build up my Main still plans only with the highest form.</i></li>
+<li><b>Pick your DNA child:</b> pairs that change with a high DP (like Gabumon into Renamon at child DP 5+) now let you choose either child. Before, you always got the special one. <i>DNA Digivolve and the Digipedia show both, and the DNA Chain uses both. Build up my Main still plans only with the special one.</i></li></ul>
 <h5 class="chg">Changes</h5><ul>
 <li><b>DNA-DnChip is now DNA-UpChip 2:</b> it gives +1 DP (before &minus;1), also the ones you already own. It no longer drops; the other stat chips share its drops.</li>
 <li><b>Quartermaster:</b> sells a chip of the week for 100 Merit from rank 6, 1 per week. It changes on Monday, 00:00 UTC.</li>
@@ -1095,9 +1095,9 @@
 <li>The <b>Friday Weekly Tournament</b> starts every Friday at 16:00 UTC (sign-up from 15:00, 32 slots, Mega only).</li>
 <li>PvP gives no rewards beyond points, medals and titles, just for show.</li></ul></details>
 </div><p class="bcl qsrc">Source: tips posted by Halfwaynoob [tSR] and Wyrelade [GunZ] on the DW2 Online Discord, updated from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>.</p></div>
-<script src="js/patch-notes.js?v=313"></script></div>
+<script src="js/patch-notes.js?v=314"></script></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/map.css?v=313">
+<link rel="stylesheet" href="css/map.css?v=314">
 <div id="mp" hidden><div class="app">
   <div class="map" id="mp-map">
     <svg id="mp-svg" aria-label="Mastery tree">
@@ -1183,11 +1183,11 @@
     <section id="mp-flagsec"><h2>Needs checking</h2><p class="sub" style="margin:0 0 6px">These values came out unclear from the recordings. Tap one to find it on the tree.</p><div id="mp-flags"></div></section>
   </aside>
 </div></div>
-<script src="js/map.js?v=313"></script>
+<script src="js/map.js?v=314"></script>
 
-<script src="js/main.js?v=313"></script><script src="js/icons.js?v=313"></script><script src="js/main-2.js?v=313"></script>
-<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=313"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=313"></head><body>
+<script src="js/main.js?v=314"></script><script src="js/icons.js?v=314"></script><script src="js/main-2.js?v=314"></script>
+<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=314"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=314"></head><body>
 
-<script id="bk-v296" src="js/bk-v296.js?v=313"></script><script id="wild-v296" src="js/wild-v296.js?v=313"></script><script id="bc-v296js" src="js/bc-v296.js?v=313"></script><script id="bm-v296" src="js/bm-v296.js?v=313"></script>
+<script id="bk-v296" src="js/bk-v296.js?v=314"></script><script id="wild-v296" src="js/wild-v296.js?v=314"></script><script id="bc-v296js" src="js/bc-v296.js?v=314"></script><script id="bm-v296" src="js/bm-v296.js?v=314"></script>
 
 </body></html>

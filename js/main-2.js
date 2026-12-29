@@ -234,15 +234,16 @@ dnRender();
  let autoR=null,autoL=null,autoB=null,autoD=null;
  setTimeout(()=>{const r=$('qxdvr');if(r)r.onclick=()=>{[1,2,3].forEach(s=>$('qxd'+s).value=DVDEF[s]);sched()}},0);
  // the form it digivolves into at a stage, from the digivolution lines and its DP
- const inRng=(r,dp)=>{const m=String(r).match(/^(\d+)(?:-(\d+)|\+)$/);return m?dp>=+m[1]&&(m[2]==null||dp<=+m[2]):false};
- function nextForm(n,dp){const k=Object.keys(DE).find(x=>KEY(x)===KEY(n));if(!k)return null;const c=(DE[k]||[]).find(e=>inRng(e[1],dp));if(!c)return null;const d=ALL.find(x=>KEY(x.n)===KEY(c[0]));return d?d.n:(PROP[c[0].toLowerCase()]||c[0])}
+ // 2.3.0: any form whose lowest DP it has reached; the highest one unless another is picked in the drop-down (FPICK: stage -> name)
+ const FPICK={};
+ function openForms(n,dp){const k=Object.keys(DE).find(x=>KEY(x)===KEY(n));if(!k)return null;const L=(DE[k]||[]).filter(e=>dp>=(parseInt(e[1])||0)).map(c=>{const d=ALL.find(x=>KEY(x.n)===KEY(c[0]));return d?d.n:(PROP[c[0].toLowerCase()]||c[0])}).reverse();return L.length?L:null}
  // players digivolve as soon as they can: EL 11, 21 and 31. Works out each form and its growth grades.
  // LV = the level it digivolves at for each stage (null = it doesn't). Default 11 / 21 / 31.
  const DVDEF=[0,11,21,31];
- function formsOf(n,r0,dp,l0,l1,cls0,LV){LV=LV||DVDEF;const dv=[0,0,0,0],clsR=[],fn=[];clsR[r0]=cls0;fn[r0]=n||null;let cur=n,cl=cls0;
-  for(let s=r0+1;s<=3;s++){const at=LV[s];if(at==null||at<=l0||at>=l1)break;let nx=null;if(cur){nx=nextForm(cur,dp);if(!nx)break}
+ function formsOf(n,r0,dp,l0,l1,cls0,LV){LV=LV||DVDEF;const dv=[0,0,0,0],clsR=[],fn=[],op=[];clsR[r0]=cls0;fn[r0]=n||null;let cur=n,cl=cls0;
+  for(let s=r0+1;s<=3;s++){const at=LV[s];if(at==null||at<=l0||at>=l1)break;let nx=null;if(cur){op[s]=openForms(cur,dp);if(!op[s])break;nx=op[s].includes(FPICK[s])?FPICK[s]:op[s][0]}
    dv[s]=at;cur=nx;fn[s]=nx;const g=nx&&growOf(nx);if(g)cl=[...g].map(x=>'ABC'.indexOf(x));clsR[s]=cl;if(!nx)cur=null}
-  return {dv,clsR,fn,last:cur||(fn.filter(Boolean).pop()||null)}}
+  return {dv,clsR,fn,op,last:cur||(fn.filter(Boolean).pop()||null)}}
  // the "Change digivolve levels" boxes: blank = it doesn't digivolve at that stage; too early is moved up to the earliest level
  function dvLevels(r0){const L=[0,null,null,null];let prev=0,stop=false;
   for(let s=1;s<=3;s++){const i=$('qxd'+s),n=$('qxdn'+s);i.disabled=s<=r0;if(s<=r0){n.textContent='';prev=DVDEF[s];L[s]=DVDEF[s];continue}
@@ -278,8 +279,9 @@ dnRender();
    if(la!=null&&(lb==null||la>lb))return {lv:la,nm:na||'Parent A',st:fa?A:null};if(lb!=null&&(la==null||lb>la))return {lv:lb,nm:nb||'Parent B',st:fb?B:null};
    return {lv:la,nm:na&&nb&&KEY(na)===KEY(nb)?na:'the parents',st:fa&&fb?A.map((v,i)=>Math.max(v,B[i])):fa?A:fb?B:null}})();
   const c={l0,l1,st,cls:cls0,r0,dv:F.dv,clsR:F.clsR,fn:F.fn,arm:F.fn[3]==='Armageddemon',par:par&&par.lv>l0&&par.lv<=l1?par:null};
-  {const steps=[1,2,3].filter(s=>F.dv[s]).map(s=>`Lv ${F.dv[s]}${F.fn[s]?` into <span class="dg" data-dg="${F.fn[s]}">${F.fn[s]}</span>`:''}`),el=$('qxdvl');
+  {const steps=[1,2,3].filter(s=>F.dv[s]).map(s=>`Lv ${F.dv[s]}${F.fn[s]?F.op[s].length>1?` into <select class="qxfm" style="display:inline-block;width:auto;min-height:0;padding:2px 24px 2px 8px;margin:2px 0" data-s="${s}" aria-label="${STN[s]} form">${F.op[s].map(n=>`<option${n===F.fn[s]?' selected':''}>${n}</option>`).join('')}</select>`:` into <span class="dg" data-dg="${F.fn[s]}">${F.fn[s]}</span>`:''}`),el=$('qxdvl');
    el.innerHTML=steps.length?`Digivolves at ${steps.join(', then ')}.${sp0?' Growth grades change to each new form&rsquo;s.':' Pick a Digimon in <b>Growth grades of</b> to see what it digivolves into.'}${custom?' <b>(your levels)</b>':''}`:'It doesn&rsquo;t digivolve before its Max level.';
+   el.querySelectorAll('.qxfm').forEach(x=>x.onchange=()=>{FPICK[x.dataset.s]=x.value;render()});
    if(c.arm)el.innerHTML+=` <b>Armageddemon:</b> his first 10 level ups from Lv 42 (or right after the fusion, if he was fused later) grow Attack and Defense like Lv 38&ndash;41, about +1.5 a level instead of +0.5. This counts them from your starting level, so if he already had them, the result is too high.`;
    const fin=F.last||sp0;if(fin)$('qxrr').innerHTML=`: <span class="dg" data-dg="${fin}">${fin}</span> at Max level`}
   const cq=num('qxcq',0,110)??50,cur=sum(c,q,true,true),z=sum(c,0,true),hd=sum(c,100,true),og=sum(c,-1,true),cm=cq===q?cur:sum(c,cq,true);
@@ -774,7 +776,12 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  const CATCHT=[[[1,13,26,25,24,24,13],[2,13,34,30,33,32,20],[3,14,40,38,40,40,27],[4,14,49,44,50,52,31],[5,14,68,61,50,52,42],[6,17,77,70,50,52,43],[7,17,86,80,51,52,45],[8,18,95,90,52,53,46],[9,18,104,99,53,54,48],[10,19,113,109,54,55,49],[11,19,122,119,55,56,51],[12,20,131,128,56,57,52],[13,20,140,138,57,58,54],[14,21,149,148,58,59,55],[15,21,159,158,59,60,57],[16,22,160,159,59,60,57],[17,22,161,160,59,60,57],[18,26,161,161,60,60,57],[19,26,162,161,60,60,57],[20,27,163,162,60,60,57]],[[11,19,96,96,59,60,47],[12,20,111,112,59,60,47],[13,20,135,135,59,60,53],[14,21,159,159,63,63,59],[15,21,183,182,68,68,65],[16,22,184,183,68,68,65],[17,22,185,184,68,68,65],[18,26,186,185,69,68,65],[19,26,187,186,69,68,65],[20,27,187,187,69,68,65],[21,27,187,187,69,68,65],[22,28,187,187,69,68,65],[23,28,187,187,69,68,65],[24,29,192,193,74,74,65],[25,29,201,202,78,79,65],[26,30,211,212,83,85,65],[27,30,213,213,85,85,65],[28,30,216,214,86,85,65],[29,31,218,215,88,85,65],[30,32,220,216,90,85,65]],[[21,27,216,215,80,79,75],[22,28,216,215,80,79,75],[23,28,216,215,80,79,75],[24,29,221,221,85,85,75],[25,29,232,233,90,91,75],[26,30,242,244,95,97,75],[27,30,245,245,97,97,75],[28,30,248,246,99,97,75],[29,31,251,248,101,97,75],[30,32,254,249,103,97,75],[31,33,254,249,103,97,75],[32,34,254,249,103,97,75],[33,35,254,249,107,104,75],[34,36,254,250,115,114,75],[35,37,264,261,123,124,75],[36,38,270,267,127,128,75],[37,39,277,273,131,132,75],[38,40,283,279,135,137,75],[39,41,286,282,137,139,74],[40,42,290,285,140,142,73],[41,43,292,288,142,144,72],[42,44,296,290,144,146,72],[43,45,296,290,145,147,72],[44,46,299,292,147,149,72],[45,47,301,295,149,151,72],[46,48,304,297,151,154,72],[47,49,306,300,154,156,72],[48,50,305,299,154,156,72],[49,51,307,301,156,158,72],[50,52,309,302,158,159,72],[51,53,311,304,159,161,72],[52,54,313,305,161,162,71],[53,55,311,303,160,162,70],[54,56,312,304,162,163,70],[55,57,313,305,163,165,70],[56,58,315,306,164,166,70],[57,59,315,307,165,167,70],[58,60,313,304,164,166,69],[59,61,317,308,167,169,69],[60,62,318,309,168,170,69],[61,63,323,314,171,173,70],[62,64,324,314,172,173,70],[63,65,328,318,175,177,71],[64,66,328,319,175,178,70],[65,67,333,323,178,181,71],[66,68,333,323,179,181,71],[67,69,338,327,182,184,72],[68,70,337,327,182,184,71],[69,71,342,331,185,187,72],[70,72,342,331,185,187,72],[71,73,346,335,188,190,72],[72,74,346,334,188,191,72],[73,75,350,339,191,193,73],[74,76,350,338,191,193,72],[75,77,354,342,194,196,73],[76,78,353,341,194,196,73],[77,79,357,345,196,198,73],[78,80,356,344,196,198,73],[79,81,361,348,199,201,73],[80,82,359,347,198,201,73],[81,83,364,351,201,204,74],[82,84,362,349,200,203,72],[83,85,366,353,203,206,73],[84,86,364,351,202,205,73],[85,87,369,355,205,207,73],[86,88,367,354,205,207,73],[87,89,370,357,207,209,73],[88,90,369,355,206,208,73],[89,91,372,359,209,211,73],[90,92,370,357,208,210,73],[91,93,374,360,210,213,73],[92,94,372,358,209,211,73],[93,95,375,361,211,214,73],[94,96,372,359,210,212,73],[95,97,377,362,212,215,73],[96,98,373,359,211,213,72],[97,99,377,363,213,216,73],[98,99,374,360,212,215,72],[99,99,378,364,215,217,73]],[[31,33,292,286,119,112,87],[32,34,292,286,119,112,87],[33,35,292,286,123,120,87],[34,36,292,287,132,132,87],[35,37,303,300,141,143,87],[36,38,311,307,146,148,87],[37,39,318,314,150,152,87],[38,40,325,321,155,157,87],[39,41,329,324,158,160,86],[40,42,333,328,160,163,85],[41,43,337,331,163,165,84],[42,44,340,335,167,168,83],[43,45,341,334,168,170,82],[44,46,344,337,170,172,82],[45,47,346,340,172,174,83],[46,48,350,343,175,177,83],[47,49,352,345,177,180,83],[48,50,352,344,177,179,82],[49,51,354,346,180,181,82],[50,52,356,348,181,184,82],[51,53,358,350,183,186,82],[52,54,360,351,185,187,82],[53,55,358,348,184,186,81],[54,56,359,349,186,188,81],[55,57,360,351,188,190,81],[56,58,362,352,188,191,81],[57,59,363,353,190,192,81],[58,60,360,349,189,191,79],[59,61,365,354,193,195,80],[60,62,366,355,193,195,80],[61,63,372,360,197,199,81],[62,64,372,361,198,200,80],[63,65,378,366,201,203,82],[64,66,378,366,202,204,81],[65,67,383,371,205,208,82],[66,68,383,371,205,208,82],[67,69,388,376,209,211,82],[68,70,389,376,210,212,82],[69,71,394,381,213,215,83],[70,72,393,380,213,216,82],[71,73,399,385,217,219,83],[72,74,398,385,217,219,83],[73,75,403,389,220,222,84],[74,76,402,388,220,223,83],[75,77,407,393,223,225,84],[76,78,406,392,223,225,83],[77,79,411,397,226,229,84],[78,80,410,396,226,228,83],[79,81,415,400,229,231,84],[80,82,413,399,228,231,83],[81,83,418,403,232,234,85],[82,84,416,401,231,233,84],[83,85,421,406,234,236,85],[84,86,419,404,233,236,84],[85,87,423,408,236,239,85],[86,88,422,406,235,238,84],[87,89,426,411,238,241,84],[88,90,424,408,237,240,84],[89,91,428,412,240,243,84],[90,92,426,410,239,241,84],[91,93,430,414,242,244,85],[92,94,427,411,240,243,84],[93,95,432,415,243,246,84],[94,96,429,412,242,244,84],[95,97,433,417,244,247,84],[96,98,430,413,243,246,83],[97,99,434,417,246,248,84],[98,99,431,414,244,246,83],[99,99,435,418,246,249,84]]];window.__CATCHT=CATCHT;window.__CATCHTN=CATCHT.map(x=>x.map(r=>r.slice()));window.__CATCHTDW={"2":[[21,27,216,215,80,79,75],[22,28,216,215,80,79,75],[23,28,216,215,80,79,75],[24,29,221,221,85,85,75],[25,29,232,233,90,91,75],[26,30,242,244,95,97,75],[27,30,245,245,97,97,75],[28,30,248,246,99,97,75],[29,31,251,248,101,97,75],[30,32,254,249,103,97,75],[31,33,254,249,103,97,75],[32,34,254,249,103,97,75],[33,35,254,249,107,104,75],[34,36,254,250,115,114,75],[35,37,264,261,123,124,75],[36,38,270,267,127,128,75],[37,39,277,273,131,132,75],[38,40,283,279,135,137,75],[39,41,289,285,139,141,75],[40,42,296,291,143,145,75],[41,43,302,297,147,149,75],[42,44,309,303,151,153,76],[43,45,315,309,155,157,77],[44,46,322,315,159,161,78],[45,47,328,321,163,165,79],[46,48,335,327,167,170,80],[47,49,341,334,172,174,81],[48,50,347,340,176,178,82],[49,51,354,346,180,182,83],[50,52,360,352,184,186,84],[51,53,367,358,188,190,85],[52,54,373,364,192,194,85],[53,55,372,362,192,194,84],[54,56,374,364,194,195,84],[55,57,376,366,195,198,84],[56,58,375,364,195,198,83],[57,59,376,366,197,199,83],[58,60,374,364,196,199,82],[59,61,380,369,200,202,83],[60,62,382,371,202,204,83],[61,63,387,377,206,207,84],[62,64,385,374,205,206,83],[63,65,390,379,208,211,84],[64,66,391,380,209,212,84],[65,67,397,385,213,215,85],[66,68,398,386,214,216,85],[67,69,404,391,217,220,86],[68,70,404,391,218,221,85],[69,71,410,396,221,224,86],[70,72,410,397,222,225,86],[71,73,415,402,225,228,87],[72,74,411,397,223,227,86],[73,75,416,403,227,230,86],[74,76,417,403,228,230,86],[75,77,422,408,231,234,87],[76,78,422,408,232,234,87],[77,79,427,412,235,237,88],[78,80,426,412,235,237,87],[79,81,432,417,238,240,88],[80,82,431,416,238,241,88],[81,83,436,421,241,244,88],[82,84,430,414,238,241,86],[83,85,435,419,241,244,87],[84,86,434,418,241,244,87],[85,87,439,423,244,247,87],[86,88,438,422,244,247,87],[87,89,442,426,247,250,88],[88,90,441,425,247,249,87],[89,91,446,429,250,253,88],[90,92,444,428,249,252,87],[91,93,449,432,252,255,88],[92,94,441,424,248,251,86],[93,95,445,429,251,254,87],[94,96,443,427,250,253,86],[95,97,448,431,253,255,87],[96,98,446,429,252,255,87],[97,99,450,433,255,258,87],[98,99,448,431,254,257,87],[99,99,452,435,257,259,87]],"3":[[31,33,292,286,119,112,87],[32,34,292,286,119,112,87],[33,35,292,286,123,120,87],[34,36,292,287,132,132,87],[35,37,303,300,141,143,87],[36,38,311,307,146,148,87],[37,39,318,314,150,152,87],[38,40,325,321,155,157,87],[39,41,333,328,160,162,87],[40,42,340,335,164,167,87],[41,43,348,342,169,171,87],[42,44,355,349,174,176,87],[43,45,363,356,179,181,88],[44,46,370,363,183,185,89],[45,47,377,370,188,190,91],[46,48,385,377,193,195,92],[47,49,392,384,197,200,93],[48,50,400,391,202,204,94],[49,51,407,398,207,209,95],[50,52,414,405,211,214,96],[51,53,422,412,216,219,97],[52,54,429,418,221,223,98],[53,55,428,416,220,223,97],[54,56,430,419,223,226,97],[55,57,432,421,225,228,97],[56,58,431,419,224,227,96],[57,59,433,421,226,229,96],[58,60,431,418,226,229,95],[59,61,437,424,231,233,96],[60,62,439,426,232,234,96],[61,63,446,432,236,239,97],[62,64,442,429,235,238,95],[63,65,449,435,239,242,97],[64,66,450,436,240,243,97],[65,67,456,442,245,247,98],[66,68,458,443,245,249,98],[67,69,464,449,250,252,98],[68,70,465,450,251,254,98],[69,71,471,456,255,258,99],[70,72,472,456,256,259,99],[71,73,478,462,260,262,99],[72,74,473,457,258,260,99],[73,75,479,463,261,264,100],[74,76,479,463,262,265,99],[75,77,485,468,266,268,100],[76,78,485,468,266,269,100],[77,79,491,474,270,273,100],[78,80,491,474,270,273,100],[79,81,496,479,274,277,101],[80,82,496,478,274,277,100],[81,83,502,484,278,281,102],[82,84,494,477,274,277,100],[83,85,500,482,278,281,101],[84,86,499,481,278,281,100],[85,87,504,486,281,285,101],[86,88,503,485,281,284,100],[87,89,509,490,284,287,101],[88,90,508,489,284,287,100],[89,91,513,494,287,291,101],[90,92,511,492,287,290,101],[91,93,516,497,290,293,102],[92,94,507,488,285,289,100],[93,95,513,493,289,292,100],[94,96,510,491,288,291,100],[95,97,515,496,291,294,100],[96,98,513,493,290,293,99],[97,99,518,498,293,296,100],[98,99,515,495,292,295,99],[99,99,520,500,295,298,101]]};window.__setDW=on=>{[2,3].forEach(st=>CATCHT[st].forEach((r,i)=>{const src=on?window.__CATCHTDW[st].find(x=>x[0]===r[0]):window.__CATCHTN[st][i];if(src)src.forEach((v,j)=>r[j]=v)}))};
  const pr=x=>{if(x.endsWith('+'))return[+x.slice(0,-1),1e9];const a=x.split('-');return[+a[0],+(a[1]??a[0])]};
  const DEK={};let CAP=1;
- Object.keys(DE).forEach(p=>{DEK[KEY(p)]=DE[p].map(c=>{const r=pr(c[1]);CAP=Math.max(CAP,r[1]<1e9?r[1]+1:r[0]);return{k:KEY(c[0]),lo:r[0],hi:r[1],dp:c[1]}})});
+ // 2.3.0: a form is open when DP >= the lowest DP of its range, with no upper limit. Highest first, like the game's preselected one:
+ // find() gives the form the game picks by itself, some()/filter() every form you can choose.
+ Object.keys(DE).forEach(p=>{DEK[KEY(p)]=DE[p].map(c=>{const r=pr(c[1]);CAP=Math.max(CAP,r[1]<1e9?r[1]+1:r[0]);return{k:KEY(c[0]),lo:r[0],hi:1e9,h0:r[1],dp:r[0]+'+'}}).sort((a,b)=>b.lo-a.lo)});
+ const openF=(k,d)=>(DEK[k]||[]).filter(e=>d>=e.lo);
+ // 2.3.0: a DP swap is a choice. swTo = the child the game preselects, isKid = can this DNA (table result r, child DP d) give k?
+ const swTo=(r,d)=>{const s=swOf(CNAME[r]||TNAME[r]||r);return s&&d>=s.dp&&ST[KEY(s.t)]!=null?KEY(s.t):r},isKid=(r,d,k)=>r===k||swTo(r,d)===k;
  window.__levelUpOf=n=>(DEK[KEY(n)]||[]).map(e=>e.k);
  const dnaK=Object.keys(ALLK),RT={},red=d=>down(d,[]);
  dnaK.forEach(a=>{RT[a]={};dnaK.forEach(b=>{const S=sameLine(ALLK[a],ALLK[b]);if(S){const r=KEY(S.nm);if(ST[r]!=null)RT[a][b]=r;return}{const O=ownDNA(ALLK[a],ALLK[b]);if(O){const r=KEY(O.nm);if(ST[r]!=null)RT[a][b]=r;return}}let x=ALLK[a],y=ALLK[b];while(x&&y&&x.lv>y.lv)x=red(x);while(x&&y&&y.lv>x.lv)y=red(y);if(!x||!y)return;
@@ -1437,7 +1444,7 @@ const SEL=SELF?[...SELF]:[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SE
    const KS=Object.keys(ST),N=KS.length,KI={};KS.forEach((k,i)=>KI[k]=i);const D1=CAP+1,M1=ML+1;
    const RTi=new Int16Array(N*N).fill(-1),isD=KS.map(k=>!!ALLK[k]);KS.forEach((a,i)=>{if(!isD[i])return;KS.forEach((b,j)=>{const r=RT[a]&&RT[a][b];if(r&&KI[r]!=null)RTi[i*N+j]=KI[r]})});
    const SWI=new Int16Array(N).fill(-1),SWT=new Int16Array(N).fill(999);KS.forEach((k,i)=>{const s=swOf(CNAME[k]||TNAME[k]||k);if(s&&KI[KEY(s.t)]!=null){SWI[i]=KI[KEY(s.t)];SWT[i]=s.dp}});
-   const EV=KS.map(k=>(DEK[k]||[]).filter(e=>KI[e.k]!=null).map(e=>({j:KI[e.k],lo:e.lo,hi:e.hi,dp:e.dp})));
+   const EV=KS.map(k=>(DEK[k]||[]).filter(e=>KI[e.k]!=null).map(e=>({j:KI[e.k],lo:e.lo,hi:e.hi,h0:e.h0,dp:e.dp})));
    const STI=KS.map(k=>ST[k]),UN=new Uint16Array(4*M1),UND=new Uint16Array(4*M1);for(let st=0;st<4;st++)for(let m=0;m<M1;m++){UN[st*M1+m]=UNL(st,m);UND[st*M1+m]=UNLx(st,m,st)}
    const LA=KS.map(k=>{const a=new Uint16Array(M1);for(let m=0;m<M1;m++)a[m]=learn(k,m);return a});
    const CEV=new Uint8Array(N*D1);KS.forEach((k,ki)=>EV[ki].forEach(e=>{for(let d=e.lo;d<=Math.min(e.hi,D1-1);d++)CEV[ki*D1+d]=1}));
@@ -1539,7 +1546,7 @@ const SEL=SELF?[...SELF]:[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SE
     if(RCH){if(c>3999)break;if((!o.mreach||qc)&&gEnd(gp,KS[ki],d,m)&&(mk&RQM)==RQM&&(RCH[ki]==null||c<RCH[ki])){RCH[ki]=c;if(o.rid)o.rid[ki]=id}}
     const floor=HLV.get(id)||SB[STI[ki]],level=trained(m,floor);
    if(!RCH&&(ANYR||ki==tki)&&m>=N0&&(mk&RQM)==RQM&&((sk&RQS)==RQS||((((sk&SKM)|((sk>>SKW)&RM(ki,d,level)))&RQS)==RQS))&&(!QX||qc)&&gEnd(gp,KS[ki],d,m)){goal=id;break}
-    const st=ST[KS[ki]];let evd=false;if(st<3&&level>=EVL[st])for(const e of EV[ki])if(d>=e.lo&&d<=e.hi){evd=true;{
+    const st=ST[KS[ki]];let evd=false;if(st<3&&level>=EVL[st])for(const e of EV[ki])if(d>=e.lo&&d<=(o.top?e.h0:e.hi)){evd=true;{
       // No level-up left after digivolving: what the new form brings stays on its list. An extra Mega move only stays there too.
       const stuck=Math.max(floor,EVL[st])>=level,la=stuck?0:LA[e.j][level],Hd=sk>>SKW,ex=EX_[e.j]&~sk&~Hd,wait=ex|(stuck?LA[e.j][level]&~sk:0);
       const uu=UN[STI[stuck?ki:e.j]*M1+learnLv(level,m)]|la,ng=gp>3&&!stuck&&gGot(gp&3,STI[e.j],level,m,0)?gp&3:gp,nid=enc(e.j,d,m,mk,((sk&SKM)|la|(Hd&uu))|(((Hd&~uu)|wait)<<SKW),u,qc,ng);
@@ -1551,7 +1558,7 @@ const SEL=SELF?[...SELF]:[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SE
     if(isD[ki]&&gp<4){const f=nF++;fG[f]=gp;fI[f]=id;fC[f]=c;fXC[f]=XC(id,ki,d,level,u,sk);fD[f]=d;fM[f]=level;fMk[f]=mk;fSk[f]=sk;fMax[f]=m;fU[f]=u;fQ[f]=qc;BYK[ki].push(f);if(qc)BYQ[ki].push(f);
      const pk=PK[ki];for(let pi=0;pi<pk.length;pi++){const k2=pk[pi],L=QM&&!qc?BYQ[k2]:BYK[k2],r10=RTi[ki*N+k2],r20=k2!=ki?RTi[k2*N+ki]:-1;
       for(let li=0;li<L.length;li++){const q=L[li],mk2=fMk[q];if(mk&mk2)continue;
-      const m2=fM[q],u2=fU[q],q2=fQ[q],nd=Math.min(CAP,Math.max(d,fD[q])+1),r1=swp(r10,nd),r2=swp(r20,nd),nmk=mk|mk2,cc=c+fC[q]+1000+fXC[f]+(TWON?XC(fI[q],k2,fD[q],m2,u2,fSk[q]):fXC[q]);let ns=(sk|fSk[q])&SKM,hi=Math.max(level,m2),lo=Math.min(level,m2),stop=0,nu=u|u2,nq=0;
+      const m2=fM[q],u2=fU[q],q2=fQ[q],nd=Math.min(CAP,Math.max(d,fD[q])+1),r1=swp(r10,nd),r2=swp(r20,nd),r3=!o.top&&r10!==r1?r10:-1,r4=!o.top&&r20!==r2&&r20!==r10?r20:-1,nmk=mk|mk2,cc=c+fC[q]+1000+fXC[f]+(TWON?XC(fI[q],k2,fD[q],m2,u2,fSk[q]):fXC[q]);let ns=(sk|fSk[q])&SKM,hi=Math.max(level,m2),lo=Math.min(level,m2),stop=0,nu=u|u2,nq=0;
       // Main: two Main lines never combine, and the Main's line has to stay the higher-level parent (or the same level)
       if(MQ&&qc&&q2)continue;
       if(QX&&(qc||q2)){
@@ -1585,7 +1592,10 @@ const SEL=SELF?[...SELF]:[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SE
       // A reversed pair with the same child would lose the identical-cost tie.
       // Charge its virtual work so search limits stay identical.
       if(r2>=0&&r2===r1)GS+=0.0595;
-      else if(r2>=0)push(enc(r2,nd,nm,nmk,dsk(r2),nu,nq,ngp(r2)),PEN?cc+(PZ+GRC[r2])*FW(r2,nd):cc,{t:'dna',a:fI[q],b:id,stop,side:qc?"a":"b"})}}}}
+      else if(r2>=0)push(enc(r2,nd,nm,nmk,dsk(r2),nu,nq,ngp(r2)),PEN?cc+(PZ+GRC[r2])*FW(r2,nd):cc,{t:'dna',a:fI[q],b:id,stop,side:qc?"a":"b"});
+      // the normal child of a DP swap can be chosen too
+      if(r3>=0)push(enc(r3,nd,nm,nmk,dsk(r3),nu,nq,ngp(r3)),PEN?cc+(PZ+GRC[r3])*FW(r3,nd):cc,{t:'dna',a:id,b:fI[q],stop,side:qc?"b":"a"});
+      if(r4>=0)push(enc(r4,nd,nm,nmk,dsk(r4),nu,nq,ngp(r4)),PEN?cc+(PZ+GRC[r4])*FW(r4,nd):cc,{t:'dna',a:fI[q],b:id,stop,side:qc?"a":"b"})}}}}
    if(goal==null&&!o.rid)return {goal:null};
    const H2={},str=id=>{const h=how.get(id);if(h.sid){H2[h.sid]={t:h.t};return h.sid}const [ki,d,m,mk,sk,u,qc,gp]=dec(id),sid=[KS[ki],d,m,mk,sk,u].join('|')+(gp?'|g'+gp:'')+(qc?'|q':'');if(H2[sid])return sid;
     const o={t:h.t,dp:h.dp};if(h.t=='evo')o.from=str(h.from);if(h.t=='dna'){o.a=str(h.a);o.b=str(h.b);if(h.stop){o.stop=h.stop;o.side=h.side}}H2[sid]=o;return sid};
@@ -1806,11 +1816,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
     const stop=text=>{throw {fatal:true,text}};
     const note=text=>{soft=soft||{fatal:false,text}};
     const isMain=x=>/\|q$/.test(x)||!!have[x]?.mn;
-    const result=(a,b,d)=>{
-      const r=RT[a]?.[b];if(!r)return null;
-      const w=swOf(CNAME[r]||TNAME[r]||r);
-      return w&&d>=w.dp&&ST[KEY(w.t)]!=null?KEY(w.t):r;
-    };
+    const makes=(a,b,d,k)=>{const r=RT[a]?.[b];return !!r&&isKid(r,d,k)};
     const visit=(x,p)=>{
       const h=how[x],[k,d,m,,,u]=P(x),base=1+10*ST[k],n={k,d:+d,m:+m,lv:base,q:null,unknown:u==='1',main:MAINON&&isMain(x)};
       if(!h)stop('a step is missing');
@@ -1847,7 +1853,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
         return {...a,L:Math.max(L,a.unknown?0:a.lv)};
       };
       const a=parent(h.a,p+'a'),b=parent(h.b,p+'b'),dp=Math.min(CAP,Math.max(a.d,b.d)+1);
-      if(result(a.k,b.k,dp)!==k||dp!==n.d)stop('a DNA gives a different Digimon');
+      if(!makes(a.k,b.k,dp,k)||dp!==n.d)stop('a DNA gives a different Digimon');
       if(a.unknown||b.unknown)return n;
       if(Math.min(ML,Math.max(a.L,b.L)+Math.floor(Math.min(a.L,b.L)/5))!==n.m){
         if(FIXED)note('A Max level no longer matches this route.');else stop('a Max level is wrong');
@@ -1950,7 +1956,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
      :SEL.length>=3?`${SEL.length} moves make the search very big.`
      :rowsN>24?`${rowsN} Digimon in your list make the search very big.`:'the route is too long to find in time.';
     if(!PROBE&&!MKR)NEXTP={kind:'stop',noCatches:NOC,par:par.length>0};
-    const step=par.length?`<div class="bml2" style="margin-top:6px"><small>Or a step at a time:</small> ${par.map(x=>`<button type="button" class="bmkc btgt" data-k="${DISP(x.k)}">${PIC[x.k]?`<img src="${PIC[x.k]}" alt="">`:''}${DISP(x.k)}${x.dp&&x.dp!='0+'?` <small>DP ${x.dp}</small>`:''}</button>`).join('')}</div>`:'';
+    const step=par.length?`<div class="bml2" style="margin-top:6px"><small>Or a step at a time:</small> ${par.map(x=>`<button type="button" class="bmkc btgt" data-k="${DISP(x.k)}">${PIC[x.k]?`<img src="${PIC[x.k]}" alt="">`:''}${DISP(x.k)}${parseInt(x.dp)?` <small>${dpl(x.dp)}</small>`:''}</button>`).join('')}</div>`:'';
     return warn(`<b>Stopped: no route found in time${tk?' for '+dn(tk):''}.</b><div>Why: ${why}${SAFEHIT?' The search reached its time limit.':''}</div><div class="bcopts" style="margin-top:6px"><small>Checking what would help&hellip;</small></div>`+step)};
   const overOf=pl=>Object.keys(have).filter(s=>have[s]&&(pl.need[s]||0)>have[s].n);
   const grow=over=>{{const x=over.find(s=>{const q=P(s);return have[s]&&!(+q[1]===0&&canCatch(q[0]))});if(x){const q=P(x);LASTOVER={k:q[0],d:+q[1],n:have[x].n}}}const k0=Object.keys(have).join();over.forEach(s=>have[s].rows.forEach(r=>BITS.add(r._ri)));build(BITS);seeds=Object.keys(have).map(s=>[s,0,{t:'have'}]);return Object.keys(have).join()!==k0};
@@ -2035,7 +2041,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
     skAt=(how,x,l,M)=>{const h=how[x],k=P(x)[0];if(h?.t==='evo')return evoSk(k,l,reSk(how,h.from,M));if(h?.t!=='dna')return reSk(how,x,M);const cut=y=>fix.tc?.[y]!=null&&fix.tc[y]<+P(y)[2]?skAt(how,y,fix.tc[y],M):reSk(how,y,M);return dnaSk(k,l,cut(h.a),cut(h.b))};
    const movesOK=(how,g)=>{if(!SEL.length)return true;const M={};reSk(how,g,M);if(Object.keys(M).some(x=>M[x]!==(+P(x)[4]||0)))return false;const G=P(g);return skOK(G[0],+G[1],+G[2],M[g],SFULL)};
    // re-check every DNA step with today's DNA table (DW2 Online has changed results, e.g. the H-Kabuterimon + Data Mega fix)
-   const dnaOK=how=>Object.keys(how).every(x=>{const h=how[x];if(!h||h.t!=='dna')return true;const A=ALL.find(d=>KEY(d.n)===KEY(P(h.a)[0])),B=ALL.find(d=>KEY(d.n)===KEY(P(h.b)[0]));if(!A||!B)return true;const r=combine(A,B,+P(x)[1]);const rn=String(r.nm);return KEY(PROP[rn.toLowerCase()]||rn)===KEY(P(x)[0])});
+   const dnaOK=how=>Object.keys(how).every(x=>{const h=how[x];if(!h||h.t!=='dna')return true;const A=ALL.find(d=>KEY(d.n)===KEY(P(h.a)[0])),B=ALL.find(d=>KEY(d.n)===KEY(P(h.b)[0]));if(!A||!B)return true;return [combine(A,B,+P(x)[1]),combine(A,B)].some(r=>{const rn=String(r.nm);return KEY(PROP[rn.toLowerCase()]||rn)===KEY(P(x)[0])})});
    if(ok&&fix.how[fix.g]&&((!anyT&&P(fix.g)[0]!==tk)||(NOC&&Object.values(fix.how).some(h=>h.t==='catch')))){
      ok=false;FIXMSG='<div class="bcw">The saved route conflicts with the current target or catch restrictions. Searching again with your settings.</div>';
    }
@@ -2215,16 +2221,16 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
     const outputsOf=(a,b,d)=>{
       const id=a+'/'+b;
       if(!edges.has(id))edges.set(id,[...new Set([RT[a]?.[b],RT[b]?.[a]].filter(Boolean))]);
-      return edges.get(id).map(r=>{const s=swaps.get(r);return s&&d>=s.d?s.k:r});
+      return edges.get(id).flatMap(r=>{const s=swaps.get(r);return s&&d>=s.d?[s.k,r]:[r]});
     };
     // Moves of your own Digimon it carries, as in the quick search.
     const got=(g,st,lv,max,born)=>st>=g&&(lv<max&&lv%10>1&&lv%10<5?lv-lv%10+1:lv)>=10*Math.max(g,born)+2;
     const forms=root=>{
-      const list=[root];let a=root;
-      while(ST[a.k]<3&&a.level>=EVL[ST[a.k]]){
-        const e=(DEK[a.k]||[]).find(e=>a.d>=e.lo&&a.d<=e.hi);if(!e)break;
-        a={...a,k:e.k,sk:evoSk(e.k,a.level,a.sk),prev:a,edge:e.dp,steps:a.steps+1,gp:a.gp>3&&got(a.gp&3,ST[e.k],a.level,a.m,0)?a.gp&3:a.gp};
-        list.push(a);
+      const list=[root];
+      for(let i=0;i<list.length;i++){
+        const a=list[i];if(ST[a.k]>=3||a.level<EVL[ST[a.k]])continue;
+        for(const e of openF(a.k,a.d))
+          list.push({...a,k:e.k,sk:evoSk(e.k,a.level,a.sk),prev:a,edge:e.dp,steps:a.steps+1,gp:a.gp>3&&got(a.gp&3,ST[e.k],a.level,a.m,0)?a.gp&3:a.gp});
       }
       return list;
     };
@@ -2328,7 +2334,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
         let want=targetLine;
         for(let d=minimum-1;d>=peak;d--){
           const ok=new Set();
-          const reaches=c=>{for(let k=c,i=0;i<4;i++){if(want.has(k))return true;const e=(DEK[k]||[]).find(e=>d+1>=e.lo&&d+1<=e.hi);if(!e)return false;k=e.k}return false},memo=new Map();
+          const reaches=k=>want.has(k)||openF(k,d+1).some(e=>reaches(e.k)),memo=new Map();
           for(const a of parentsOf){
             if(performance.now()>SLICE_END)yield 0;
             if(kinds.some(b=>outputsOf(a,b,d+1).some(c=>{if(!memo.has(c))memo.set(c,reaches(c));return memo.get(c)})))ok.add(a);
@@ -2340,7 +2346,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
       let LASTP=null;const fits=(u,p,q)=>u.every(([s,n])=>n+(p.get(s)||0)+(q&&q.get(s)||0)<=have[s].n);
       if(deep===3&&longDP){
         const M=new Map(),kindsAll=[...new Set(partners.map(p=>p.k))],PK=Object.keys(RT).filter(k=>ALLK[k]);
-        const back=function*(want,kinds,d){const ok=new Set(),memo=new Map(),to=c=>{if(memo.has(c))return memo.get(c);let r=false;for(let k=c,i=0;i<4;i++){if(want.has(k)){r=true;break}const e=(DEK[k]||[]).find(e=>d+1>=e.lo&&d+1<=e.hi);if(!e)break;k=e.k}memo.set(c,r);return r};
+        const back=function*(want,kinds,d){const ok=new Set(),memo=new Map(),to=c=>{if(memo.has(c))return memo.get(c);const r=want.has(c)||openF(c,d+1).some(e=>to(e.k));memo.set(c,r);return r};
           for(const a of PK){if(performance.now()>SLICE_END)yield 0;if(kinds.some(b=>outputsOf(a,b,d+1).some(to)))ok.add(a)}return ok};
         const good=new Set();for(const b of kindsAll)if((yield* back(targetLine,[b],minimum-1)).size)good.add(b);
         for(const p of partners)if(good.has(p.k)){const u=[...(p.used||new Map([[p.sid,1]]))].filter(([s])=>have[s]),id=u.map(String).sort().join('+');if(!M.has(id))M.set(id,{u,k:new Set(),at:new Map()});M.get(id).k.add(p.k)}
@@ -2517,7 +2523,7 @@ const keepsMain=pl=>{const z=lostIn(pl);if(z?.row)LOSS=z;return !z};
         L.sort((a,b)=>cost(a)-cost(b)||b.level-a.level);const one=L.filter(z=>z.n===1),big=L.filter(z=>z.n>1),S=new Set([...one,...big.slice(0,14)]);
         for(let i=0;i<SEL.length;i++){let c=0;for(const z of big)if(z.sk&(1<<i)&&c<3){S.add(z);c++}}BY.set(k,[...S]);
       }
-      const lineOf=new Map(),line=(k,d)=>{const id=k+'|'+d;let f=lineOf.get(id);if(!f){f=[k];while(ST[f[f.length-1]]<3){const e=(DEK[f[f.length-1]]||[]).find(e=>d>=e.lo&&d<=e.hi);if(!e)break;f.push(e.k)}lineOf.set(id,f)}return f};
+      const lineOf=new Map(),line=(k,d)=>{const id=k+'|'+d;let f=lineOf.get(id);if(!f){f=[k];for(let i=0;i<f.length;i++)for(const e of openF(f[i],d))if(!f.includes(e.k))f.push(e.k);lineOf.set(id,f)}return f};
       const kinds=[...BY.keys()],topL=new Map(kinds.map(k=>[k,Math.max(...BY.get(k).map(z=>z.level))])),chains=[],lows=MAINON?[...new Set(spine.map(x=>x.d))]:[...new Set(spine.map(x=>x.d))].sort((a,b)=>b-a).slice(0,3);
       let EDGE;
       // Which Digimon can stand at each DP, and the highest level it can have there, whatever the partners.
@@ -2768,7 +2774,7 @@ let movesWhy=false;if(!PL0&&MAINON&&mainMoves.size){HARD=VNOW()+2000;const g0=GU
    const why=[];if(ownLv)why.push(`There is a way to make ${DISP(tk)}, but its Max level would be below Lv ${skN}, where it learns its own move. Partners with a higher Max level fix that.`);SEL.forEach(mv=>{const r=MVI[mv],ok=r[7].some(n=>{const k=KEY(PROP[n.toLowerCase()]||n);return ST[k]<3||canCatch(k)||Object.keys(have).some(x=>P(x)[0]==k)});if(!ok)why.push(`${mv} is only learned by ${r[7].join(', ')}, a Mega, at Lv 32. The chain has to grow one, or add one you have.`)});
    Object.keys(have).forEach(x=>{const [k]=P(x),hh=have[x];if(hh.ml&&ST[k]<3&&hh.ml<EVL[ST[k]])why.push(`${DISP(k)}&rsquo;s Max level (${hh.ml}) is below Lv ${EVL[ST[k]]}, so it can&rsquo;t digivolve. It can still be DNA Digivolved.`)});
    if(anyT)return warn(`<b>No route to a Digimon knowing ${SEL.join(', ')} with these settings.</b>`+(why.length?'<br>'+why.join('<br>'):'')+extraWhy()+(tries.length?`<br><b>A route is possible if you</b> ${tries.join(', or ')}.`:'<br>Try adding more Digimon you have.'));
-   const par=(PAR[tk]||[]).map(x=>`digivolving ${DISP(KEY(x.p))}${x.dp&&x.dp!='0+'?' (DP '+x.dp+')':''}`),pc=(()=>{if(!PAIRS)buildPairs();const o=PAIRS[tk];return o?o.list.length:0})();
+   const par=(PAR[tk]||[]).map(x=>`digivolving ${DISP(KEY(x.p))}${parseInt(x.dp)?' ('+dpl(x.dp)+')':''}`),pc=(()=>{if(!PAIRS)buildPairs();const o=PAIRS[tk];return o?o.list.length:0})();
    const made=[...par,pc?`DNA Digivolving (${pc} combo${pc==1?'':'s'} on the DNA Digivolve tab)`:''].filter(Boolean);
    // only made by digivolving, and every way needs DP: say the DP is what's missing
    const dpMin=!pc&&(PAR[tk]||[]).length?Math.min(...(PAR[tk]||[]).map(x=>{const m=String(x.dp||'0+').match(/^(\d+)/);return m?+m[1]:0})):0;
@@ -2898,6 +2904,10 @@ let movesWhy=false;if(!PL0&&MAINON&&mainMoves.size){HARD=VNOW()+2000;const g0=GU
    if(own&&!unk(x)){if(mx<=lv)L.push(`Max level ${mlt(mx)} reached. No level-up left to learn ${own}.`);else if(lv>el||s===goal)L.push(`${t} starts learning at its next level-up, Lv ${lv+1}.`)}
    if(ex.length&&s!==goal)L.push(`Check ${andL(ex)} in game. This DNA doesn&rsquo;t rely on ${ex.length>1?'them':'it'}.`);
    return L.length?`<br>${L.join(' ')}`:''};
+  // 2.3.0 choices: the game asks which form or DNA child you want, so every step with a choice says which one this route needs
+  const pickW=(k,L)=>` <span class="bpick"><b>When the game asks, choose ${DISP(k)}</b>, not ${L.map(DISP).join(', ').replace(/, ([^,]*)$/,' or $1')}.</span>`;
+  const pickEvo=(from,k,d)=>{const L=openF(from,d).map(e=>e.k).filter(x=>x!==k);return L.length?pickW(k,L):''};
+  const pickDna=(a,b,k,d)=>{for(const r of [RT[a]?.[b],RT[b]?.[a]])if(r&&isKid(r,d,k)){const L=[...new Set([swTo(r,d),r])].filter(x=>x!==k);return L.length?pickW(k,L)+'<br>':''}return ''};
   const roomB=x=>{const z=roomOf(x,'roomB');return z?` <b>Make room at ${WIZ}.</b> ${DISP(P(x)[0])} needs up to ${z.all} free place${z.all>1?'s':''} in total${z.n<z.all?`, so you may have to free ${z.n}`:''}. Win battles until ${andL(z.L)} appear${z.L.length>1?'':'s'} as known.`:''};
   const lwTip=x=>LW[x]?`Train it to Lv ${LW[x].L} before the DNA, to unlock ${LW[x].mv.join(' and ')}`:'';
   const lwB=x=>LW[x]?`<span class="blx" role="img" aria-label="${lwTip(x)}" title="${lwTip(x)}">!</span>`:'';
@@ -2937,10 +2947,10 @@ let movesWhy=false;if(!PL0&&MAINON&&mainMoves.size){HARD=VNOW()+2000;const g0=GU
      let L=Math.min(nl,lm);while(L<lm&&Math.min(ML,hm+Math.floor(L/5))<res)L++;
      if(L<lm){SCs=ls;SCL=L;const hv=have[ls],nm=DISP(lk);sct=`<br><b>Shortcut:</b> ${nm} only needs <b>Lv ${L}</b>: anything up to ${lm} gives the same Max level (${mlt(res)}).${hv&&hv.lv&&hv.lv>=L?` Already Lv ${hv.lv}, so it&rsquo;s ready.`:''}`}}
     steps.push(`<li${DONE.has(s)?' class="isdone"':''}><div class="bstep"><label class="bdn"><input type="checkbox" class="bdck" data-s="${s}"${DONE.has(s)?' checked':''}> Mark as done</label><span class="k">DNA Digivolve${tag}${(LW[h.a]||LW[h.b])?`<span class="blx" role="img" aria-label="A parent has to learn a move first" title="A parent has to learn a move first">!</span>`:''}</span><div class="bdna">${(L=>mainB(h)?L.reverse():L)([mon(h.a,0,qL(s)&&qL(h.b)&&!qL(h.a),SCs===h.a&&h.a!==h.b?SCL:0),mon(h.b,0,qL(s)&&qL(h.a)&&!qL(h.b),SCs===h.b&&h.a!==h.b?SCL:0)]).join('<span class="bop">+</span>')}<span class="bop">=</span>${mon(s,1)}</div>`+
-     `${lwBox(h.a)}${h.b!==h.a?lwBox(h.b):''}${vlBox(h.a)}${h.b!==h.a?vlBox(h.b):''}<div class="bmath">DP: higher parent ${Math.max(da,db)} + 1 = <b>${+d>=CAP?d+'+':d}</b><br>${mx}${qt}${cOf(s)&&!cOf(h.a)!==!cOf(h.b)&&qOf(s)!=null?`<br>Chaos: one parent is Chaos, so the new Digimon is too. DNA passes on the Quality without the Chaos 10, then adds 10: <b>Quality ${qF(s)}</b>.`:cOf(s)&&qOf(s)!=null?`<br>Chaos: both parents are Chaos, so the new Digimon is too: <b>Quality ${qF(s)}</b>.`:''}${sct}</div>${tip}${swaps(s,h,k)}${doneBtn(s)}</div></li>`)}
+     `${lwBox(h.a)}${h.b!==h.a?lwBox(h.b):''}${vlBox(h.a)}${h.b!==h.a?vlBox(h.b):''}<div class="bmath">${pickDna(P(h.a)[0],P(h.b)[0],k,+d)}DP: higher parent ${Math.max(da,db)} + 1 = <b>${+d>=CAP?d+'+':d}</b><br>${mx}${qt}${cOf(s)&&!cOf(h.a)!==!cOf(h.b)&&qOf(s)!=null?`<br>Chaos: one parent is Chaos, so the new Digimon is too. DNA passes on the Quality without the Chaos 10, then adds 10: <b>Quality ${qF(s)}</b>.`:cOf(s)&&qOf(s)!=null?`<br>Chaos: both parents are Chaos, so the new Digimon is too: <b>Quality ${qF(s)}</b>.`:''}${sct}</div>${tip}${swaps(s,h,k)}${doneBtn(s)}</div></li>`)}
    if(h.t=='evo'){nE+=n;const kf=P(h.from)[0],el=EVL[ST[kf]],v=mlr(h.from);
     steps.push(`<li${DONE.has(s)?' class="isdone"':''}><div class="bstep"><label class="bdn"><input type="checkbox" class="bdck" data-s="${s}"${DONE.has(s)?' checked':''}> Mark as done</label><span class="k">Level up${tag}</span><div class="bdna">${mon(h.from,2)}<span class="bop ar">&rarr;</span>${mon(s,1)}</div>`+
-     `<div class="bmath">${DISP(kf)} digivolves into ${DISP(k)} at Lv ${el}${!unk(h.from)&&startEL(h.from,how)>el?` (yours is already Lv ${startEL(h.from,how)})`:''}. ${h.dp=='0+'?'Any DP works':`DP ${+d>=CAP?d+'+':d} is in the ${h.dp} range`}.${unk(h.from)?'':` Its Max level stays ${mlt(v)}.`}${evoNote(s,h.from,el)}</div>${unk(h.from)&&lb(h.from)<el?(nU++,`<div class="bwarn"><b>Needs a Max level of ${el} or more.</b> ${DISP(kf)}&rsquo;s Max level isn&rsquo;t known, so check it in game before you start. If it&rsquo;s below ${el}, it can&rsquo;t digivolve: add it to your Digimon with its real Max level and find the route again.</div>`):''}${doneBtn(s)}</div></li>`)}});
+     `<div class="bmath">${DISP(kf)} digivolves into ${DISP(k)} at Lv ${el}${!unk(h.from)&&startEL(h.from,how)>el?` (yours is already Lv ${startEL(h.from,how)})`:''}. ${parseInt(h.dp)?`It needs DP ${parseInt(h.dp)} or more and has ${+d>=CAP?d+'+':d}`:'Any DP works'}.${pickEvo(kf,k,+d)}${unk(h.from)?'':` Its Max level stays ${mlt(v)}.`}${evoNote(s,h.from,el)}</div>${unk(h.from)&&lb(h.from)<el?(nU++,`<div class="bwarn"><b>Needs a Max level of ${el} or more.</b> ${DISP(kf)}&rsquo;s Max level isn&rsquo;t known, so check it in game before you start. If it&rsquo;s below ${el}, it can&rsquo;t digivolve: add it to your Digimon with its real Max level and find the route again.</div>`):''}${doneBtn(s)}</div></li>`)}});
   const gEv=how[goal].t==='evo'?Math.max(startEL(goal,how),EVL[ST[P(goal)[0]]-1]):0,gOwn=Math.max(skN,gEv?gEv+1:0),gNo=!!gEv&&!unk(goal)&&gOwn>mlr(goal);
   const [gk,gd,gm]=P(goal),SLVS=trainLimit?Math.max(trainLimit,startEL(goal,how)):0,toL=()=>SLVS&&!unk(goal)&&mlr(goal)>SLVS?` to Lv ${SLVS}, ${SLVS>trainLimit?"its current level":"the level you picked"} (its Max level is ${mlt(mlr(goal))}, so it can go further)`:` to its Max level${unk(goal)?'':`, Lv ${mlt(mlr(goal))}`}, for the best stats`,fin2=`<li><div><span class="k">Train</span>${dn(gk)}${toL()}${skN?gNo?`. It can&rsquo;t learn its own new move: that needs Lv ${gOwn}, above its Max level`:`. It learns its new move at Lv ${gOwn}${SLVS&&gOwn>SLVS?', beyond the level used for these stats':''}`:''}${(()=>{const gs=+P(goal)[4]||0,L=[];SEL.forEach((x,i)=>{const l=lrnAt(goal,i);if(l!=null)L.push(`${x} by Lv ${l}`);else if(!knowsIt(goal,x)&&moveTrace.waits(x)){const b=moveTrace.by(x);L.push(b!=null?`${x} by Lv ${b}${SLVS&&b>SLVS?' (beyond the level used for these stats)':''}`:`${x} from Lv ${IL[MST[i]]}`)}});return L.length?`. It learns ${L.join(' and ')} from its &ldquo;to learn&rdquo; list on the way`:''})()}.${roomB(goal)}</div></li>`;
   const gq=qOf(goal),tgtTxt=tgt?(unk(goal)?` <span class="bdpb">Max level target ${tgt}: depends on Max levels you haven&rsquo;t entered</span>`:` <span class="bdpb">Max level target ${tgt} reached</span>`):'',qTxt=gq!=null?` <span class="bdpb">Quality ${gq}</span>`:(qLB(goal)!=null&&qLB(goal)>=0?` <span class="bdpb" title="A parent&rsquo;s Quality isn&rsquo;t known: the result gets the higher of the two">Quality ${qLB(goal)}+</span>`:'');
@@ -2983,7 +2993,7 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
   SMSW=null;
   const SMON=bestMode&&!FIXED&&!!PL0&&!overOf(PL0).length&&!!window.__dw2Stats;
   // ---- Swap one partner: the route with one DNA parent swapped for another Digimon that makes the same result, worked out again step by step ----
-  const swR=(r,d)=>{const s=swOf(CNAME[r]||TNAME[r]||r);return s&&d>=s.dp&&ST[KEY(s.t)]!=null?KEY(s.t):r};
+  const swR=swTo;
   const leafK=k=>k+'|0|'+CMXF[ST[k]]+'|0|'+(extraBits(k)|learn(k,CMXF[ST[k]]))+'|0'+CLTAG(ST[k]);
    const okCatch=canCatch;
   // ways to get Digimon x as a DNA parent: one of yours, a catch, or (a Champion) a caught Rookie levelled up into it
@@ -2998,7 +3008,7 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
     if(h.t=='have'){if(!(left[x]>0))throw 'none';left[x]--;o=x;put(o,{t:'have'})}
     else if(h.t=='catch'){o=x;put(o,{t:'catch'})}
     else if(h.t=='evo'){const f=sim(h.from),[k0,d,m,mk,sk,u]=P(f),k=P(x)[0],st=ST[k0];if(u!=='1'&&+m<EVL[st])throw 'evo';const e=(DEK[k0]||[]).find(e=>e.k===k&&+d>=e.lo&&+d<=e.hi);if(!e)throw 'evo';o=[k,d,m,mk,evoSk(k,+m,+sk),u].join('|')+gtag(x);if(have[o])throw 'own';put(o,{t:'evo',from:f,dp:e.dp})}
-    else{const a=sim(h.a),b=sim(h.b),A=P(a),B=P(b),k=P(x)[0];if((+A[3])&(+B[3]))throw 'twice';const nd=Math.min(CAP,Math.max(+A[1],+B[1])+1),r=RT[A[0]]&&RT[A[0]][B[0]];if(!r||swR(r,nd)!==k)throw 'result';
+    else{const a=sim(h.a),b=sim(h.b),A=P(a),B=P(b),k=P(x)[0];if((+A[3])&(+B[3]))throw 'twice';const nd=Math.min(CAP,Math.max(+A[1],+B[1])+1),r=RT[A[0]]&&RT[A[0]][B[0]];if(!r||!isKid(r,nd,k))throw 'result';
      const hi=Math.max(+A[2],+B[2]),lo=Math.min(+A[2],+B[2]),nu=(A[5]==='1'||B[5]==='1')?1:0,nm=Math.min(ML,hi+Math.floor(lo/5));o=[k,nd,nm,(+A[3])|(+B[3]),dnaSk(k,nm,+A[4],+B[4]),nu].join('|')+gtag(x);if(have[o])throw 'own';put(o,{t:'dna',a,b})}
     return o};
    const g=sim(g0),G=P(g);if(!anyT&&G[0]!==tk)return null;if(G[5]!=='1'&&+G[2]<need0)return null;if(!skOK(G[0],+G[1],+G[2],+G[4],SFULL))return null;if(((+G[3])&FULL)!==FULL)return null;
@@ -3087,7 +3097,7 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
    let vl=0;const lost=traceOf(pl)?.lost;{pl.order.forEach(s=>{const h=how[s];if(h&&h.t==='dna')vl+=(pl.need[s]||1)*(vlOf(h.a)+vlOf(h.b))})}
    if(lost!=null)vl=Math.min(vl,lost);
    return {missingQ,tableStats,fromBase,st:G.st,ml:G.Lr,q:G.q,qk:G.qk,e:G.e,ex:[...new Set(G.ex)],c:G.c,cat:pl.acq,dna:pl.dna,evo:nE,xp,xs,xu,M,vl,lost:lost??vl}};
-  const swK=(r,d)=>{const s=swOf(CNAME[r]||TNAME[r]||r);return s&&d>=s.dp&&ST[KEY(s.t)]!=null?KEY(s.t):r};
+  const swK=swTo;
   // work a changed route out again step by step (like repair, but it also checks every DNA result and the Main rules); F = the fodder steps
   const resim=(OH,g0,F0,stops=null)=>{try{const left={};Object.keys(have).forEach(x=>left[x]=have[x].n);const H2={},F=new Set(),MAP={},STOPS={},USED=new Map();
     // Each use of a state keeps its own training stop. A second use with a different
@@ -3131,7 +3141,7 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
      else if(h.t=='evo'){const f=sim(h.from),[k0,d,m,mk,sk,u]=P(f),k=P(x)[0],st=ST[k0];if(trained(+m,startEL(f,H2))<EVL[st])throw 'evo';
       const e=(DEK[k0]||[]).find(e=>e.k===k&&+d>=e.lo&&+d<=e.hi);if(!e)throw 'evo';o=[k,d,m,mk,evoSk(k,trained(+m,startEL(f,H2)),+sk),u].join('|')+gtag(x)+(tagd(f)?'|q':'');if(have[o])o+='|made1';put(o,{t:'evo',from:f,dp:e.dp})}
      else{const a=sim(h.a),b=sim(h.b),A=P(a),B=P(b),k=P(x)[0];if((+A[3])&(+B[3]))throw 'twice';
-      const nd=Math.min(CAP,Math.max(+A[1],+B[1])+1),r=RT[A[0]]&&RT[A[0]][B[0]];if(!r||swK(r,nd)!==k)throw 'result';
+      const nd=Math.min(CAP,Math.max(+A[1],+B[1])+1),r=RT[A[0]]&&RT[A[0]][B[0]];if(!r||!isKid(r,nd,k))throw 'result';
       const ta=tagd(a),tb=tagd(b),ua=A[5]==='1',ub=B[5]==='1';let la=useLevel(h.a,a,+A[2]),lb=useLevel(h.b,b,+B[2]),hi=Math.max(la,lb),lo=Math.min(la,lb),nu=(ua||ub)?1:0,tag=0;const TC={};if(la<+A[2])TC[a]=la;if(lb<+B[2])TC[b]=lb;
       if(MAINON&&(ta||tb)){if(ta&&tb)throw 'two mains';
        if(ua!==ub){const kt=ua?tb:ta,km=ua?lb:la,su=ST[(ua?A:B)[0]],pm=su>0?EVL[su-1]:1;if(!kt||km<pm)throw 'main';hi=km;lo=pm;nu=0;tag=1}
@@ -3197,8 +3207,9 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
   // The first search as before. If its route would lose a move your Digimon know, once more with those kept safe.
   const STRICT=GUARD,guards=STRICT?[1]:HASG?[0,1]:[0];
   const tryP=function*(PX,sx,dl){for(const gd of guards){if(gd&&!STRICT){if(!LOSS)break;HARD+=dl}LOSS=null;GUARD=gd;yield* tryOne(PX,sx,dl)}GUARD=STRICT};
+  let TOPF=false;
   const tryOne=function*(PX,sx,dl){restS2(base);if(GUARD&&!STRICT){build(BITS);seeds=Object.keys(have).map(s=>[s,0,{t:'have'}])}if(PX)PX.g=gcost;let pl=null;
-   for(let it=0;it<6;it++){const cs=NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX).map(x=>[x[0],Math.round(x[1]*(PX?PX.cm:1)+(PX&&PX.gs?PX.gs*gcost(P(x[0])[0]):0)),x[2]]);const deadline=Math.min(HARD,VNOW()+dl);const R2=yield* run(sx(sdOf(seeds)).concat(cs),PX?{pen:PX,dl:Math.min(HARD,VNOW()+dl)}:{dl:Math.min(HARD,VNOW()+dl)});if(!R2.goal&&(TO||VNOW()>=deadline))routeCuts++;TO=false;if(!R2.goal){pl=null;break}
+   for(let it=0;it<6;it++){const cs=NOCAT?[]:mkCatch(CUk?2:1,CMXS,CLX).map(x=>[x[0],Math.round(x[1]*(PX?PX.cm:1)+(PX&&PX.gs?PX.gs*gcost(P(x[0])[0]):0)),x[2]]);const deadline=Math.min(HARD,VNOW()+dl);const R2=yield* run(sx(sdOf(seeds)).concat(cs),PX?{pen:PX,top:TOPF,dl:Math.min(HARD,VNOW()+dl)}:{top:TOPF,dl:Math.min(HARD,VNOW()+dl)});if(!R2.goal&&(TO||VNOW()>=deadline))routeCuts++;TO=false;if(!R2.goal){pl=null;break}
     pl=plan(R2);const over=overOf(pl);if(!over.length)break;const rp=repair(pl,true);if(rp){pl=rp;break}if(!grow(over)){pl=null;break}}
    if(pl&&!overOf(pl).length&&(!NOCAT||!pl.acq)){
      const pc=capL(splitStops(pl)),sig=routeSig(pc);
@@ -3226,6 +3237,8 @@ if(mainMoves.size&&MAINON)out.querySelector('.bcsum')?.insertAdjacentHTML('after
    restS2(base);return false;
   };
   if(fs&&!progression)for(const PX of PENS){if(SAFEHIT||VNOW()>HARD-300){routeCuts++;break}yield* tryP(PX,x=>x,1800)}
+  // starting routes that use only the top forms and children: other places to begin from
+  if(fs&&!progression&&!SAFEHIT){TOPF=true;HARD=Math.max(HARD,VNOW()+3000);try{for(const PX of [null,PENS[1]]){if(SAFEHIT||VNOW()>HARD-300)break;yield* tryP(PX,x=>x,1800)}}finally{TOPF=false}}
   restS2(base);TO=false;
   // Best stats' own extra searches. In the searches above your Digimon are free and catches cost more, so a route that
   // catches a stronger Digimon instead of using one of yours rarely came up. These only add routes; the ranking still picks.
@@ -3289,14 +3302,11 @@ donorCalls:0,donorHits:0,donorSkipped:0,donorCuts:0,slotCuts:0,parentCuts:0,trai
       const hv=st.have[seed],p=P(seed),path=[];
       if(hv.mn||hv.mu||hv.fz||p[5]==='1'||(BNEW&&LINE.has(p[0])))continue;
       const limit=trained(+p[2],startEL(seed,H));
-      let k=p[0];
-      for(let g=0;g<4;g++){
-        if(ALLK[k]||k===tk)forms.push({seed,k,path:path.slice(),dp:+p[1]});
-        if(ST[k]>=3||limit<EVL[ST[k]])break;
-        const e=(DEK[k]||[]).find(e=>+p[1]>=e.lo&&+p[1]<=e.hi);
-        if(!e)break;
-        k=e.k;path.push(k);
-      }
+      const walk=(k,path)=>{
+        if(ALLK[k]||k===tk)forms.push({seed,k,path,dp:+p[1]});
+        if(ST[k]>=3||limit<EVL[ST[k]])return;
+        for(const e of openF(k,+p[1]))walk(e.k,path.concat(e.k));
+      };walk(p[0],path);
     }
     outer:for(const node of pl.order){
       const direct=!pl.dna&&node===pl.goal;
@@ -3311,7 +3321,7 @@ donorCalls:0,donorHits:0,donorSkipped:0,donorCuts:0,slotCuts:0,parentCuts:0,trai
           else{
             if(!ALLK[k])continue;
             const raw=side==='a'?RT[k]?.[q[0]]:RT[q[0]]?.[k];
-            if(!raw||swK(raw,Math.min(CAP,Math.max(dp,+q[1])+1))!==want)continue;
+            if(!raw||!isKid(raw,Math.min(CAP,Math.max(dp,+q[1])+1),want))continue;
           }
           const hv=st.have[seed];
           for(const row of uniqueRows(hv)){
@@ -3390,6 +3400,9 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
   }
   // Try every way to combine a short list of your Digimon. The searches above change one parent
   // at a time and can miss a tree in which several branches have to change together.
+  // TOPF (declared above): only the form and child with the highest DP. The two searches below run with it first, then with every choice, and keep what both find:
+  // with every choice there is much more to try, so on their own they can miss a strong route that uses only the top ones.
+  const both=function*(f){let r;try{TOPF=true;r=yield* f()}finally{TOPF=false}if(!r||SAFEHIT)return r;const z=yield* f();return z?r.concat(z):r};
   const treeSearch=function*(src,size,skip=0){
     restS2(src.st);
     const as=asgOf(src.pl);if(!as)return [];
@@ -3421,14 +3434,12 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
     };
     // Every form a Digimon can be used in, at the level the route may train it to.
     const forms=u=>{
-      const list=[];let line=[u.k],sk=u.sk;const L=trained(u.m,u.l0);
-      for(;;){
+      const list=[],L=trained(u.m,u.l0),walk=(line,sk)=>{
         const k=line[line.length-1];
         if(L>=1+10*ST[k])list.push({...u,k,line,L,sk,st:grown(u.st0,line,u.l0,L,u.q),low:Math.max(u.l0,1+10*ST[k])});
-        if(ST[k]>=3||L<EVL[ST[k]])break;
-        const e=(DEK[k]||[]).find(e=>u.d>=e.lo&&u.d<=e.hi);if(!e)break;
-        sk=evoSk(e.k,L,sk);line=line.concat(e.k);
-      }
+        if(ST[k]>=3||L<EVL[ST[k]])return;
+        for(const e of TOPF?openF(k,u.d).slice(0,1):openF(k,u.d))walk(line.concat(e.k),evoSk(e.k,L,sk));
+      };walk([u.k],u.sk);
       return list;
     };
     const roots=rows.map(r=>{
@@ -3481,12 +3492,13 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
               if(o===a)A=x;else B=x;
             }
           }
-          const d=Math.min(CAP,Math.max(a.d,b.d)+1),k=swK(raw,d),st=ST[k];if(st==null)continue;
+          const d=Math.min(CAP,Math.max(a.d,b.d)+1);
+          for(const k of TOPF?[swK(raw,d)]:new Set([swK(raw,d),raw])){const st=ST[k];if(st==null)continue;
           const m=Math.min(ML,Math.max(A.L,B.L)+Math.floor(Math.min(A.L,B.L)/5));if(m<1+10*st)continue;
           const o=v=>({hp:v[0],mp:v[1],at:v[2],df:v[3],sp:v[4]}),c=dnaStart(o(A.st),o(B.st),st);
           const u={k,d,m,l0:SL[st],q:A.L>B.L?A.q:B.L>A.L?B.q:Math.max(A.q,B.q),st0:[c.hp,c.mp,c.at,c.df,c.sp],
             sk:dnaSk(k,trained(m,1),A.sk,B.sk),main:a.main||b.main,mask,a:A,b:B};
-          for(const f of forms(u))put(map,f);
+          for(const f of forms(u))put(map,f);}
         }
       }
       close(mask,map);
@@ -3528,7 +3540,7 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
       const size=rowsN<=7?7:6;
       // With a longer list, keep the best tree's Digimon and try the next strongest ones around it.
       for(let round=0,skip=0,stale=0;round<(rowsN<=7?1:6)&&stale<2;round++){
-        const from=cands.slice().sort(rankStats)[0]||baseline,got=yield* treeSearch(from,size,skip);
+        const from=cands.slice().sort(rankStats)[0]||baseline,got=yield* both(()=>treeSearch(from,size,skip));
         if(!got)break;
         cands.push(...got);
         const now=cands.slice().sort(rankStats)[0];
@@ -3591,13 +3603,12 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
   const zList=pl=>{
    const u=usedOf(pl),Z=[];
    const add=(root,t,k,d,m,start)=>{
-    const ch=[],limit=trained(m,start);
-    for(let i=0;i<4&&ST[k]!=null;i++){
-     if(ST[k]>=1&&ALLK[k])Z.push({root,t,ch:ch.slice(),k,d,m});
-     if(ST[k]>=3||limit<EVL[ST[k]])break;
-     const e=(DEK[k]||[]).find(e=>d>=e.lo&&d<=e.hi);if(!e)break;
-     k=e.k;ch.push(k);
-    }
+    const limit=trained(m,start),walk=(k,ch)=>{
+     if(ST[k]==null)return;
+     if(ST[k]>=1&&ALLK[k])Z.push({root,t,ch,k,d,m});
+     if(ST[k]>=3||limit<EVL[ST[k]])return;
+     for(const e of openF(k,d))walk(e.k,ch.concat(e.k));
+    };walk(k,[]);
    };
    for(const [s,h] of Object.entries(have)){
     const p=P(s);if(!h.mn&&h.n>(u[s]||0)&&p[5]!=='1')add(s,'have',p[0],+p[1],+p[2],h.lv||1);
@@ -3618,9 +3629,9 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
   const roundTry=(S,si,part,val)=>{const pl=S.pl,sl=slotsOf(pl,S.sc.M)[si];if(!sl)return null;const fy=sl.fp,Py=P(fy),ky=Py[0],dy=+Py[1],my=+Py[2];if(Py[5]==='1')return null;
    let kz,dz,mz,zn0;if(part.z){const z=part.z;kz=z.k;dz=z.d;mz=z.m}else{const pid=part.id===-1?fy:S.vers[part.id];if(!pid)return null;const q=P(pid);if(q[5]==='1')return null;kz=q[0];dz=+q[1];mz=+q[2];zn0=pid}
    let best=null;
-   for(const ord of [0,1]){const a=ord?kz:ky,b=ord?ky:kz,r0=RT[a]&&RT[a][b];if(!r0)continue;const nd=Math.min(CAP,Math.max(dy,dz)+1),r=swK(r0,nd),nm=Math.min(ML,Math.max(my,mz)+Math.floor(Math.min(my,mz)/5));
+   for(const ord of [0,1]){const a=ord?kz:ky,b=ord?ky:kz,r0=RT[a]&&RT[a][b];if(!r0)continue;const nd=Math.min(CAP,Math.max(dy,dz)+1),nm=Math.min(ML,Math.max(my,mz)+Math.floor(Math.min(my,mz)/5));for(const r of new Set([swK(r0,nd),r0])){
     // the result can stop at any stage on its way up (Digimon don't digivolve on their own), as long as that one still makes the same result with the main line
-    const ends=[];{let c=r;const path=[];let g=0;for(;;){if(ST[c]>=1&&(S.C?S.C.has(c):c===ky))ends.push({c,path:path.slice()});if(g++>=4||ST[c]==null||ST[c]>=3||nm<EVL[ST[c]])break;const e=(DEK[c]||[]).find(e=>nd>=e.lo&&nd<=e.hi);if(!e)break;c=e.k;path.push(e)}}
+    const ends=[];{const walk=(c,path)=>{if(ST[c]>=1&&(S.C?S.C.has(c):c===ky))ends.push({c,path});if(ST[c]==null||ST[c]>=3||nm<EVL[ST[c]])return;for(const e of openF(c,nd))walk(e.k,path.concat(e))};walk(r,[])}
     for(const {c,path} of ends){
     const H={...pl.how},F0=new Set(S.F);let zn;
     if(part.z){const z=part.z;zn=z.root;H[zn]=H[zn]||{t:z.t};if(z.t==='catch')F0.add(zn);z.ch.forEach(k=>{const id=k+'|0|0|0|0|0|#z'+(++FCN);H[id]={t:'evo',from:zn};zn=id;F0.add(id)})}else zn=zn0;
@@ -3631,7 +3642,7 @@ const starts=[...new Map([...(BNEW?initial.slice(0,2):[baseline,...initial.slice
    const v=val(sc);if(best&&(v<best.v||v===best.v&&workOrder({pl:rv.pl,sc,v},best)>=0))continue;
     const vers=S.vers.map(x=>rv.MAP[x]||x).concat([rv.MAP[top]||top]),fs2=fstat(rv.pl,sc,si);
     const lab=part.z?(part.z.t==='catch'?`${/^[AEIOU]/i.test(DISP(P(part.z.root)[0]))?'an':'a'} ${DISP(P(part.z.root)[0])} you catch`:`your ${DISP(P(part.z.root)[0])}`):(part.id===-1||part.id===S.vers.length-1?'a twin (same build)':(part.id===0?'a copy of the start':`a copy of round ${part.id}`));
-    best={pl:rv.pl,F:rv.F,sc,v,vers,C:S.C,Y:DISP(c),n:S.n+1,kind:part.z?'f':'t',hist:S.hist.concat([{lab,...fs2,acq:rv.pl.acq,evo:cntEvo(rv.pl),dna:rv.pl.dna,kp:ST[c]<3&&+P(rv.MAP[top]||top)[2]>=EVL[ST[c]]&&(DEK[c]||[]).some(e=>nd>=e.lo&&nd<=e.hi)?DISP(c):''}])}}}
+    best={pl:rv.pl,F:rv.F,sc,v,vers,C:S.C,Y:DISP(c),n:S.n+1,kind:part.z?'f':'t',hist:S.hist.concat([{lab,...fs2,acq:rv.pl.acq,evo:cntEvo(rv.pl),dna:rv.pl.dna,kp:ST[c]<3&&+P(rv.MAP[top]||top)[2]>=EVL[ST[c]]&&(DEK[c]||[]).some(e=>nd>=e.lo&&nd<=e.hi)?DISP(c):''}])}}}}
    return best};
   // try whole plans of 1 to FMAX rounds (a small beam search), so a twin build that only pays off after a few rounds is still found
   const roundPlan=function*(S0,si,val,FMAX,cap,keepAll){
@@ -3701,7 +3712,7 @@ TO=false;return R2};
 // Reserve work for each donor slot, including options built from catches.
 HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexity))*(WIDER?1.5:1));
     const C=[];dnaK.forEach(Y=>{const r=sl.side==='a'?(RT[kt]&&RT[kt][Y]):(RT[Y]&&RT[Y][kt]);if(r&&(r===kx||swK(r,nd0)===kx))C.push(Y)});
-    const fdK=new Set();Object.keys(have).forEach(s=>{if(!have[s].fd)return;let k=P(s)[0];const d=+P(s)[1],m=+P(s)[2];let g=0;while(g++<4&&ST[k]<3&&m>=EVL[ST[k]]){const e=(DEK[k]||[]).find(e=>d>=e.lo&&d<=e.hi);if(!e)break;k=e.k}fdK.add(k)});
+    const fdK=new Set();Object.keys(have).forEach(s=>{if(!have[s].fd)return;let k=P(s)[0];const d=+P(s)[1],m=+P(s)[2];let g=0;while(g++<4&&ST[k]<3&&m>=EVL[ST[k]]){const e=(DEK[k]||[]).find(e=>d>=e.lo&&d<=e.hi);if(!e)break;k=e.k;fdK.add(k)}fdK.add(k)});
     // fodder kinds to try: any you marked Fodder, then up to 8 with the best growth for the stats you picked
     // (many kinds share the same grades, and one built from your own spare Digimon can beat one built from catches, so 3 was too few)
     const pick=[...new Set([...C.filter(Y=>fdK.has(Y)),...C.filter(Y=>Y!==kf0).sort((a,b)=>gcost(a)-gcost(b)).slice(0,8)])].slice(0,10);
@@ -3969,14 +3980,12 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
     };
     // every form a Digimon can be used in. gs: the highest stage of the moves it carries; they have to be learned again before the next DNA
     const forms=u=>{
-      const list=[],L=trained(u.m,u.l0);let line=[u.k],sk=u.sk;
-      for(;;){
+      const list=[],L=trained(u.m,u.l0),walk=(line,sk)=>{
         const k=line[line.length-1];
         if(L>=1+10*ST[k])list.push({...u,k,line,L,sk,st:grown(u.st0,line,u.l0,L,u.q),low:Math.max(u.l0,1+10*ST[k]),keeps:u.leaf!=null||!u.gs||ST[k]>=u.gs&&L>=10*u.gs+5});
-        if(ST[k]>=3||L<EVL[ST[k]])break;
-        const e=(DEK[k]||[]).find(e=>u.d>=e.lo&&u.d<=e.hi);if(!e)break;
-        sk=evoSk(e.k,L,sk);line=line.concat(e.k);
-      }
+        if(ST[k]>=3||L<EVL[ST[k]])return;
+        for(const e of TOPF?openF(k,u.d).slice(0,1):openF(k,u.d))walk(line.concat(e.k),evoSk(e.k,L,sk));
+      };walk([u.k],u.sk);
       return list;
     };
     const parent=f=>ST[f.k]>=1&&ALLK[f.k]&&f.keeps&&!(VMASK&&(f.sk>>SKW&VMASK));
@@ -4011,7 +4020,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
       if(hits(A,B))return null;
       if(A.main&&(B.L>A.L||B.L===A.L&&B.q>A.q)){const s=partnerEL(A.L,B.L,B.low,A.q,B.q);if(!s||B.gs&&B.leaf==null&&s<10*B.gs+5)return null;B={...B,L:s,st:grown(B.st0,B.line,B.l0,s,B.q)}}
       const raw=RT[A.k]?.[B.k],flip=!raw&&RT[B.k]?.[A.k];if(!raw&&!flip)return null;
-      const d=Math.min(CAP,Math.max(A.d,B.d)+1),k=swK(raw||flip,d),st=ST[k];if(st==null)return null;
+      const d=Math.min(CAP,Math.max(A.d,B.d)+1),r0=raw||flip,r1=swK(r0,d),k=r1!==r0&&d>=goalD&&!endsK(r1,d)&&endsK(r0,d)?r0:r1,st=ST[k];if(st==null)return null;
       const m=Math.min(ML,Math.max(A.L,B.L)+Math.floor(Math.min(A.L,B.L)/5));if(m<1+10*st)return null;
       const o=v=>({hp:v[0],mp:v[1],at:v[2],df:v[3],sp:v[4]}),c=dnaStart(o(A.st),o(B.st),st);
       const mx=A.main?Math.min(A.L,growthEnd(A.k)):A.L;
@@ -4019,7 +4028,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
         main:!!A.main,u0:A.u0|B.u0,u1:A.u1|B.u1,cat:A.cat+B.cat,dna:A.dna+B.dna+1,xs:A.xs+B.xs+(mx>A.l0?xpAt(mx)-xpAt(A.l0):0)+xpOf(B),a:flip?B:A,b:flip?A:B};
     };
     // ---- where the line has to end
-    const T=P(src.pl.goal),ends=(raw,d)=>{let k=swK(raw,d);for(let i=0;i<4;i++){if(k===tk)return true;const e=(DEK[k]||[]).find(e=>d>=e.lo&&d<=e.hi);if(!e)return false;k=e.k}return k===tk};
+    const T=P(src.pl.goal),endsK=(k,d)=>k===tk||openF(k,d).some(e=>endsK(e.k,d)),ends=(raw,d)=>endsK(raw,d)||endsK(swK(raw,d),d);
     const goalD=+T[1],lowD=Math.max(1,Math.min(goalD,...Object.values(DEK).flatMap(E=>E.filter(e=>e.k===tk).map(e=>e.lo)))),topD=Math.min(CAP,goalD+1);
     const lastOK=new Set();for(const x of Object.keys(ALLK))for(const y of Object.keys(RT[x]||{}))if(RT[x][y]&&ends(RT[x][y],goalD)){lastOK.add(x);lastOK.add(y)}
     // ---- partners built from your Digimon: up to 3 DNA, the best few per kind
@@ -4064,7 +4073,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
             const c=join(A,p);if(!c||c.d>topD)continue;
             // the best few partners for each result
             const id=c.k+'/'+c.d+'/'+(p.cat?1:0),fsx=forms(c);if(!fsx.length)continue;
-            const f=fsx[fsx.length-1],g=guess({...f}),l=best.get(id)||best.set(id,[]).get(id);
+            const g=Math.max(...fsx.map(f=>guess(f))),l=best.get(id)||best.set(id,[]).get(id);
             l.push({g,fsx,p});l.sort((x,y)=>y.g-x.g);if(l.length>3)l.pop();
           }
           for(const l of best.values())for(const {g,fsx,p} of l)for(const f of fsx){
@@ -4128,7 +4137,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
       const few0={sc:fs},old=PLANS.concat(few0).sort((a,b)=>val(b.sc)-val(a.sc))[0].sc;REFX=old.xp-old.xs;
       // the old "Worth it" can only be replaced by a plan that is at least as strong
       const vT=Math.max(...PLANS.concat(few0).map(p=>val(p.sc))),floor=Math.max(...PLANS.concat(few0).filter(p=>val(p.sc)>=vT-.01).map(p=>PSC(p.sc)));
-      const src=cands.slice().sort(rankStats)[0]||baseline,got=yield* lineSearch(src);
+      const src=cands.slice().sort(rankStats)[0]||baseline,got=yield* both(()=>lineSearch(src));
       // the one worth its work and the strongest one, each with better partners and only the training it needs
       const jobs=got.length?[[got.slice().sort((a,b)=>val(b.sc)-val(a.sc))[0],val,'Worth it'],[got.slice().sort(rankStats)[0],valR,'Max stats']]:[],add=[];
       for(const [c,goal,n] of jobs){
@@ -4276,12 +4285,12 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
     const cat={},own=[];const w=(x,n)=>{const h=pl.how[x];if(!h)return;if(h.t==='catch'){const k=P(x)[0];cat[k]=(cat[k]||0)+n;return}if(h.t==='have'){own.push(DISP(P(x)[0]));return}if(h.t==='evo')w(h.from,n);else{w(h.a,n);w(h.b,n)}};w(f,1);
     const fl=[...[...new Set(own)].map(n=>`your ${E_(n)}`),...Object.keys(cat).map(k=>`${cat[k]>1?cat[k]+' ':/^[AEIOU]/i.test(DISP(k))?'an ':'a '}${DISP(k)} you catch`)],from=fl.length>1?fl.slice(0,-1).join(', ')+' and '+fl[fl.length-1]:fl.join('');
     return `<li>For the <b>${DISP(it.kx)}</b> DNA with ${MAINON?'your Main line':'the main line'} (<b>${DISP(P(s0.tr)[0])}</b>): use <span class="dg" data-dg="${DISP(P(f)[0])}"><b>${DISP(P(f)[0])}</b></span> <span class="bsmp">${gl}</span>${from?`, built from ${from}`:''}${it.n?`, with <b>${it.n} fodder round${it.n>1?'s':''}</b>`:''}. ${(()=>{const l=it.hist&&it.hist[it.hist.length-1];return l&&l.kp?`<b>Keep it as ${l.kp}</b>: train it ${fm.L&&+P(f)[2]>fm.L?`to Lv ${fm.L}`:'to its Max level'} without digivolving it. `:''})()}${fm.st?`About ${SI.map(i=>`${Math.round(fm.st[i])} ${NM5[i]}`).join(', ')}, Lv ${fm.L} when used.`:''}${it.hist&&it.hist.length>1?`<details class="bfrd"><summary>Round by round</summary><div class="bfrw"><table class="bsmtb bfrt"><thead><tr><th>Round</th><th>Partner</th>${SI.map(i=>`<th>${SH[i]}</th>`).join('')}<th>Training</th><th>Catches</th><th>Owned</th><th>DNA</th><th>Quality</th><th>Max level</th><th>Move losses*</th></tr></thead><tbody>${it.hist.map((h,k)=>`<tr><td>${k||'Start'}</td><td>${k?h.lab:'the fodder before any rounds'}</td>${SI.map(i=>`<td>${h.fin?h.fin[i]:''}</td>`).join('')}<td>${h.xp!=null?xpS(h.xp)+' EXP':''}</td><td>${h.acq}</td><td>${h.owned}</td><td>${h.dna}</td><td>${h.q}</td><td>${h.ml}</td><td>${h.lost??h.vl}</td></tr>`).join('')}</tbody></table></div><p class="bcl">Planning estimates before later adjustments. Stats are the <b>final ${DISP(P(pl.goal)[0])}</b>&rsquo;s at its Max level after each round, so you can see what a round really adds. Training is the EXP the whole route needs (except the final Digimon); *Move losses count Ultimate/Mega move groups missed through early DNA.</p></details>`:''}</li>`}).join('');
-   const bv=FPLAN.base,dl=NMS.map((n,i)=>[n,Math.round(p.sc.st[i]-bv.st[i])]).filter(x=>x[1]&&(PIX.includes(NMS.indexOf(x[0]))||PRIO==='bal'||PRIO==='ml'));
+   const bv=FPLAN?.base||fs,dl=NMS.map((n,i)=>[n,Math.round(p.sc.st[i]-bv.st[i])]).filter(x=>x[1]&&(PIX.includes(NMS.indexOf(x[0]))||PRIO==='bal'||PRIO==='ml'));
    // what holds the result back
    const hold=[];{const s0=sl[0];if(s0){const ft=M[s0.fpk]||M[s0.fp],tr=M[s0.trk]||M[s0.tr];if(MAINON&&ft&&tr&&ft.L>=tr.L-1)hold.push(`Your Main line is at Lv ${tr.L} for this DNA. Fodder must stay at or below that level.`)}
    if(p.sc.q<60)hold.push(`Final Quality is ${p.sc.q}. Quality affects stat growth at each level.`)}
    // what you get if you can only find lower-level Rookies than this plan asks for
-   const RB=stepsOf(0,CLM[0]),need=p.mins&&p.mins[0],WI=need?RB.filter(b=>b<need).map(b=>{const bs=(FPLAN.pts||[]).filter(x=>x.CL[0]===b).sort((a,b2)=>(b2.v-a.v)||(a.pl.acq-b2.pl.acq))[0];return bs?{b,x:bs}:null}).filter(x=>x&&!(val(x.x.sc)>=val(p.sc)-0.005&&x.x.pl.acq<=p.pl.acq)):[];
+   const RB=stepsOf(0,CLM[0]),need=p.mins&&p.mins[0],WI=need?RB.filter(b=>b<need).map(b=>{const bs=(FPLAN?.pts||[]).filter(x=>x.CL[0]===b).sort((a,b2)=>(b2.v-a.v)||(a.pl.acq-b2.pl.acq))[0];return bs?{b,x:bs}:null}).filter(x=>x&&!(val(x.x.sc)>=val(p.sc)-0.005&&x.x.pl.acq<=p.pl.acq)):[];
    const wi=WI.length?`<div class="bcl"><b>Can&rsquo;t find Rookies at Level ${need}+?</b> ${WI.map(({b,x})=>{const d=Math.round(x.sc.st[SI.length===5?2:SI[0]]-fs.st[SI.length===5?2:SI[0]]);return `Level ${b}${(()=>{const n=stepsOf(0,CLM[0]).find(z=>z>b);return n&&n-1>b?'&ndash;'+(n-1):''})()}: ${d>=0?'+':'&minus;'}${Math.abs(d)} ${NMS[SI.length===5?2:SI[0]]} with ${x.pl.acq} to get`}).join(' &middot; ')}.</div>`:'';
    const totals=s=>`${fmt(s.xp)} EXP, ${s.dna} DNA, ${s.cat} caught, ${s.dna+1-s.cat} owned, Quality ${s.q}, Max level ${s.ml}, ${s.lost||0} missed move groups`;
    return `<div class="bfplan"><b>Fodder plan</b>${lvTxt(p)?` <span class="bsmp">Catch ${lvTxt(p)}</span>`:''}<ul>${items}</ul>

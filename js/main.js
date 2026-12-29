@@ -233,6 +233,7 @@ Togemon=Pumpkinmon 0-5,Blossomon 6-7,Lillymon 8+
 Tyrannomon=Triceramon 0-7,MasterTyrannomon 8+
 Wizardmon=Digitamamon 0+
 Yanmamon=Pumpkinmon 0+
+SandYanmamon=Okuwamon 0+
 Blossomon=Rosemon 0+
 BlueMeramon=Boltmon 0+
 Deramon=Gryphonmon 0+
@@ -300,6 +301,7 @@ MetalTyrannomon=RustTyrannomon 0+
 LadyDevimon=Beelzemon 0-9,BeelStarmon 10+
 MarineDevimon=Pukumon 0+
 Myotismon=VenomMyotismon 0+
+Garbagemon=MetalEtemon 0+
 Okuwamon=GranKuwagamon 0-19,Diaboromon 20+
 Phantomon=Piedmon 0+
 ShogunGekomon=Pukumon 0+
@@ -318,7 +320,10 @@ const dty=n=>{const a=AL[n]||n;return TYN[a]!=null?TYN[a]:(DT[n]!=null?DT[n]:DC[
 const STG=['Rookie','Champion','Ultimate','Mega'];
 const FUSTREE={Piedmon:'Pierrotmon',MetalSeadramon:'M-Seadramon'},fusOf=n=>Object.keys(FUS).filter(x=>FUS[x].f===(FUSTREE[n]||n));
 const trF=n=>fusOf(n).map(x=>`<li><span class="dpa">Fusion</span> <span class="nm"><b class="t${dty(FUS[x].f)}" data-n="${x.toLowerCase()}">${IC[dty(FUS[x].f)]}${x}</b><span class="stg s3">Mega</span></span></li>`).join('');
-const tr=(n,dp,d=0)=>{const k=DE[n]||[],ch=k.length>1,fz=trF(n);return `<li${dp&&dp!='0+'?' class="ch"':''}>${dp?(dp=='0+'?'<span class="dpa">any DP</span> ':`<span class="dpb">DP ${dp}</span> `):''}<span class="nm"><b class="t${dty(n)}" data-n="${n.toLowerCase()}">${IC[dty(n)]}${NICE(n)}</b><span class="stg s${d}">${STG[d]||''}</span></span>${k.length?'<ul'+(ch?' class="fork"':'')+'>'+k.map(c=>tr(c[0],c[1],d+1)).join(ch?'<li class="or"><span>or</span></li>':'')+'</ul>':fz?'<ul>'+fz+'</ul>':''}</li>`};
+// 2.2.6: LadyDevimon at DP 20+ gives Lilithmon. Only shown in the trees until her data (DNA group, moves) is confirmed, so no tool plans with her yet.
+// BeelStarmon stays "10+" in the data on purpose: since 2.3.0 a Digimon can take any form at or below its DP.
+const SOONF={LadyDevimon:'<li class="or"><span>or</span></li><li class="ch"><span class="dpb">DP 20+</span> <span class="nm" data-nolink><b class="t2">'+IC[2]+'Lilithmon</b><span class="stg s3">Mega</span></span> <small>coming soon to the tools</small></li>'};
+const tr=(n,dp,d=0)=>{const k=DE[n]||[],ch=k.length>1,fz=trF(n);return `<li${dp&&dp!='0+'?' class="ch"':''}>${dp?(dp=='0+'?'<span class="dpa">any DP</span> ':`<span class="dpb">DP ${dp}</span> `):''}<span class="nm"><b class="t${dty(n)}" data-n="${n.toLowerCase()}">${IC[dty(n)]}${NICE(n)}</b><span class="stg s${d}">${STG[d]||''}</span></span>${k.length?'<ul'+(ch?' class="fork"':'')+'>'+k.map(c=>tr(c[0],c[1],d+1)).join(ch?'<li class="or"><span>or</span></li>':'')+(SOONF[n]||'')+'</ul>':fz?'<ul>'+fz+'</ul>':''}</li>`};
 document.getElementById('dt').innerHTML=[...RK,...XRK].map(d=>{const t=dty(d.n),ks=(DE[d.n]||[]).map(c=>c[0]);return `<details class="fam fd"><summary><span class="dg t${t}" data-dg="${d.n}"><b>${IC[t]}${d.n}</b></span><span class="stg s0">Rookie</span><span class="fdk" data-nolink>${ks.length?'&rarr; '+ks.join(', '):''}</span></summary><div class="tg"><ul class="tree nr">${tr(d.n,'')}</ul></div></details>`}).join('');
 const dq=document.getElementById('dq');
 // the search also finds the game's name of a tree name (AL), e.g. "m-garurumon" or "sakuyamon mm"

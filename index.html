@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digimon World 2 Online Tools</title>
-<link rel="stylesheet" href="css/main.css?v=310">
-<link rel="stylesheet" href="css/dna-chain.css?v=310">
-<link rel="stylesheet" href="css/dna-chain-routes.css?v=310">
+<link rel="stylesheet" href="css/main.css?v=311">
+<link rel="stylesheet" href="css/dna-chain.css?v=311">
+<link rel="stylesheet" href="css/dna-chain-routes.css?v=311">
 <div class="hdr"><h1>Digimon World 2 Online Tools</h1><button type="button" id="thm" class="thm" aria-label="Switch colour theme"></button></div>
-<script src="js/start.js?v=310"></script>
-<script src="js/theme.js?v=310"></script>
+<script src="js/start.js?v=311"></script>
+<script src="js/theme.js?v=311"></script>
 <p class="tip disc">Info on these pages comes from the original Digimon World 2 (PS1), plus the balance changes and info from DW2 Online. I&rsquo;ll keep updating it as things change.</p>
 <div class="tabs top" id="top"><button data-t="dv" onclick="showDv()">Digipedia</button><button data-t="dna" onclick="show()">DNA Digivolve</button><button data-t="bc" onclick="setTop('bc')">DNA Chain</button><button data-t="bank" onclick="setTop('bank')">DigiBank</button><button data-t="qv" onclick="showQv()">DNA Stats</button><button data-t="mv" onclick="showMv()">Digimon Moves</button><button data-t="wk" onclick="showWk()">Damage Formula</button><button data-t="mp" onclick="setTop('mp')">Mastery Planner</button><button data-t="pn" onclick="setTop('pn')">DW2Notes</button></div>
 <div id="pdna"><div class="how"><b>DNA Digivolve</b><ul>
@@ -262,7 +262,37 @@
 <div class="note"><p>The move lists use damaging moves from the Digimon Moves tab, strongest first. Fighting on a floor of the move&rsquo;s element adds another x1.2. If a Digimon isn&rsquo;t on any list, its specialty hasn&rsquo;t been confirmed yet.</p></div><p class="bcl qsrc">Sources: <a href="https://gopherproxy.meulie.net/tilde.pink/0/~bencollver/gamefaqs/text/ps/digimon-world-2/digimon-world-2-faqs-64683.txt" target="_blank" rel="noopener" data-nolink>MetalKid&rsquo;s Digimon World 2 FAQ</a> (GameFAQs), <a href="https://www.wikimon.net/Digimon_World_2" target="_blank" rel="noopener" data-nolink>Wikimon: Digimon World 2</a>, <a href="https://strategywiki.org/wiki/Digimon_World_2/Terms" target="_blank" rel="noopener" data-nolink>StrategyWiki: Digimon World 2 Terms</a>. The damage formula and the DW2 Online battle rules come from research and testing, and the patch notes.</p></div>
 <div id="pn" hidden><div class="pnsw" role="tablist"><button type="button" data-p="N" class="on">Patch Notes</button><button type="button" data-p="T">Tips</button></div><div id="pnN"><div class="how"><b>Patch Notes</b><p>DW2 Online patch notes, newest first, shortened from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>. Hotfixes are merged into the update they fixed. When a later patch changed something again, the older entry says so in <i>italics</i>, so the newest value is always the one to trust.</p></div>
 <div class="pnl">
-<details class="pnv" open><summary><b>2.1.6</b><span class="pnd">Dec 2026</span><span class="pnt">Skull Domain, Skill Teacher, hunt dates (with 2.1.3 to 2.1.5)</span></summary>
+<details class="pnv" open><summary><b>2.3.0</b><span class="pnd">Dec 2026</span><span class="pnt">Pick your digivolution and DNA child, DNA-UpChip 2</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Pick your digivolution:</b> a Digimon can now become any form at or below its DP, not only the highest one its DP reaches. It keeps its DP when you pick a lower form. Works in the Digivolver and in the Digimon window. <i>The DNA Chain, DNA Stats and Build up my Main still plan with the old rule: their routes work, but a shorter one may exist.</i></li>
+<li><b>Pick your DNA child:</b> some pairs have two possible children, and you choose. Before, you always got the special one. <i>The DNA tools still show only the special one.</i></li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>DNA-DnChip is now DNA-UpChip 2:</b> it gives +1 DP (before &minus;1), also the ones you already own. It no longer drops; the other stat chips share its drops.</li>
+<li><b>Quartermaster:</b> sells a chip of the week for 100 Merit from rank 6, 1 per week. It changes on Monday, 00:00 UTC.</li>
+<li><b>Guard commissions:</b> capture and recruit ones pay double, and from rank 7 all of them pay 20% more Merit.</li>
+<li><b>Skull Shards:</b> 1 in 2 from Bakemon, Soulmon, Phantomon, Pumpkinmon, SkullGreymon, S-Mammothmon and Apemon. You can hold at most 10 during chapter 5.</li></ul></details>
+<details class="pnv"><summary><b>2.2.6</b><span class="pnd">Dec 2026</span><span class="pnt">Lilithmon, Rot, two new digivolutions</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Lilithmon</b> (Mega, Virus, Darkness): LadyDevimon digivolves into her at DP 20+ (Beelzemon 0&ndash;9, BeelStarmon 10&ndash;19). She can also be a rare wild Digimon. Two Lilithmon DNA into LadyDevimon. <i>She isn&rsquo;t in the tools yet: her other DNA results are still being checked.</i>
+<ul><li><b>Phantom Pain:</b> all foes, 50 Power, 66 MP, 1 stack of Rot.</li>
+<li><b>Nazar Nail:</b> counter, one foe, 90 Power, 40 MP. +15% Power per Rot stack on the foe, and adds 1 Rot when it answers a hit.</li>
+<li><b>Rot:</b> 4% of max HP per stack at the end of each round, up to 3 stacks. On bosses 1% per stack, at most 10 HP each. Guarding or a status cure removes it.</li></ul></li>
+<li><b>SandYanmamon</b> now digivolves into Okuwamon and <b>Garbagemon</b> into MetalEtemon, both at any DP.</li>
+<li><b>Gazimon New Year Hunt:</b> 1 January 15:00 to 4 January 00:00 UTC. One level 1 Gazimon in every domain run, not in Darkweb Domains or the Infinity Tower.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li>Vaccine, Data and Virus domains have more wild Digimon of their own type.</li>
+<li><b>Invisibility</b> and <b>Alias Fake</b> end when that Digimon picks an interrupt, and can&rsquo;t be used again while active.</li></ul></details>
+<details class="pnv"><summary><b>2.2.5</b><span class="pnd">Dec 2026</span><span class="pnt">Disk 4 and Driver 4, Salt Wave</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Disk 4 and Driver 4:</b> heal 320 HP or MP and drop only in Darkweb Domains, where tiers 1 to 3 no longer drop.</li>
+<li><b>Salt Wave</b> (Unique Digi-Core): Tidal Wave confuses 1 random foe, but deals no damage and doesn&rsquo;t lower ATK. Also +12 to 18 HP, +12 to 18 MP and +6 to 9 SPD. No effect on bosses, in PvP or in co-op.</li>
+<li>You can change the order of the Digimon you carry.</li></ul></details>
+<details class="pnv"><summary><b>2.2.0</b><span class="pnd">Dec 2026</span><span class="pnt">Guard Team story, Tamer Mastery (with 2.2.1 to 2.2.4)</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Guard Team story:</b> 10 chapters, opened with Merit. Its domains have 3 floors, no recruits, half EXP and loot only from the boss.</li>
+<li><b>Tamer Mastery:</b> a second tree, for reserve EXP. You get 2% free from rank 1 and 1 point per rank from rank 2 (9 at rank 10), and each node adds 0.5%. Four paths: Focus, Catch-up, Boss Lessons and New Catch. Resetting is free.</li>
+<li><b>Mass Merge</b> at Tinker, for 3 domains within 5 levels of each other.</li></ul></details>
+<details class="pnv"><summary><b>2.1.6</b><span class="pnd">Dec 2026</span><span class="pnt">Skull Domain, Skill Teacher, hunt dates (with 2.1.3 to 2.1.5)</span></summary>
 <h5 class="new">New</h5><ul>
 <li><b>Skull Domain</b> (2.1.3): a level 20 Virus domain with 3 floors and the boss Reapermon. Craft it from 10 Skull Shards at Tinker (Main Gate). Solo only, and it can&rsquo;t be traded. Reapermon&rsquo;s Skull Whirlwind hits your whole team hard every third turn, so <b>guard</b> on that turn.
 <ul><li><b>Skull Shards:</b> until you&rsquo;ve beaten Reapermon, every Bakemon and Soulmon you beat drops one in domains of level 11 to 30. Outside those levels only your first shard drops, as long as you haven&rsquo;t started Tinker&rsquo;s quest. After your win it&rsquo;s 1 in 10, still in level 11 to 30. None drop inside the Skull Domain. <i>In 2.1.3 it was 1 in 25, and none after the win.</i></li>
@@ -758,7 +788,7 @@
 
 <details class="pnv"><summary><b>1.3.0</b><span class="pnd">Nov 2026</span><span class="pnt">Darkness line, skill memory, GAIA&rsquo;s Slots</span></summary>
 <h5 class="new">New</h5><ul>
-<li><b>Gazimon Hunt Event</b> and the <b>darkness line</b> (all Virus, wild at half the usual rate): Gazimon with 3+ DP &rarr; BlackGatomon (Champion) &rarr; LadyDevimon (Ultimate) &rarr; Beelzemon at DP 0&ndash;9 or BeelStarmon at DP 10+ (Megas). BlackGatomon grows MP and SPD, BeelStarmon MP and ATK.
+<li><b>Gazimon Hunt Event</b> and the <b>darkness line</b> (all Virus, wild at half the usual rate): Gazimon with 3+ DP &rarr; BlackGatomon (Champion) &rarr; LadyDevimon (Ultimate) &rarr; Beelzemon at DP 0&ndash;9 or BeelStarmon at DP 10+ (Megas) <i>(10&ndash;19 since 2.2.6; 20+ gives Lilithmon)</i>. BlackGatomon grows MP and SPD, BeelStarmon MP and ATK.
 <ul><li><b>Darkness Wave</b> (LadyDevimon): Darkness, one foe, 60 Power, 40 MP <i>(30 MP since 1.5.1)</i>, poisons 1 time in 3, +1% damage per 1% the foe&rsquo;s ATK is above hers (up to +50%).</li>
 <li><b>Double Impact</b> (Beelzemon): Machine, 2 different random foes, 90 Power, 60 MP.</li>
 <li><b>Fly Bullet</b> (BeelStarmon): Darkness, one foe, 90 Power, 30 MP, 1 hit in 10 deals double damage.</li>
@@ -796,7 +826,7 @@
 <li><b>Favourites</b> can&rsquo;t be released, used as DNA parents, listed, assigned or fed to a boon.</li>
 <li><b>Gifts by numbers:</b> every gift works on every Digimon and adds Happiness by its level (E 10, D 20, C 40, B 80, A 160); each party needs a set Happiness per heart (higher stage, level and rarer species need more), up to 3 hearts. The take chance depends only on the leader&rsquo;s stage (Rookie 95%, Champion 90%, Ultimate and Mega 85%). Wrong type gifts are still refused; toys work on every type. Join %: Rookie 25 / 62 / 100% at 1 / 2 / 3 hearts, Champion 22 / 55 / 88%, Ultimate 19 / 47 / 75%, Mega 16 / 39 / 63%.</li>
 <li><b>Merit</b> from every Digimon you beat (Rookie and Champion 0.75, Ultimate and Mega 1) plus a clear bonus of 5 + level / 5; a lost run pays half.</li>
-<li><b>Commissions</b> pay more at higher floor levels, one free swap per slot per day, new Capture and DNA digivolve commissions. Quartermaster Supplies: EX Driver (120 Merit, from Rookie), DNA-UpChip and DnChip (300 Merit each, from Expert), 2 of each per week.</li>
+<li><b>Commissions</b> pay more at higher floor levels, one free swap per slot per day, new Capture and DNA digivolve commissions. Quartermaster Supplies: EX Driver (120 Merit, from Rookie), DNA-UpChip and DnChip (300 Merit each, from Expert), 2 of each per week. <i>DnChip is DNA-UpChip 2 (+1 DP) since 2.3.0.</i></li>
 <li><b>Domain Boons 2.0:</b> reward boons 1.5&times; and rare boons 2&times; stronger, 6 new boons (Reserve EXP, Toy Plane chance, Lucky chest, duplicated toy / chip / material drops), More Bits retired, and <b>Overpay</b> (feed 2 or 3 times the price to roll 2 or 3 times and keep the best). <i>Common boons rolled 20% higher again in 2.0.6.</i></li>
 <li><b>Revive Disk:</b> brings a fainted Digimon back at 25% HP, domain only, outside battle.</li></ul>
 <h5 class="chg">Battle</h5><ul>
@@ -958,7 +988,7 @@
 <li><b>Merits</b> are the faction currency. Every Digimon you beat in a domain pays Merit, a clear adds a bonus, and a lost run still pays half. Commissions pay Merit too.</li></ul>
 <h5 class="new">In the headquarters</h5><ul>
 <li><b>Commissions:</b> a quest board (also K, anywhere in the city). You don&rsquo;t need to accept anything; a message pops up when you finish one. Hand it in at the NPC so a new one appears. One free swap per slot per day. They ask for domain level 50 at most.</li>
-<li><b>Quartermaster:</b> sells for Merits. Always has your faction&rsquo;s C, B and A gifts. A Glitched Domain and Digi-Beetle gear at your Tamer level change daily. Supplies (2 of each per week): EX Driver from rank Rookie, DNA-UpChip and DnChip from rank Expert.</li>
+<li><b>Quartermaster:</b> sells for Merits. Always has your faction&rsquo;s C, B and A gifts. A Glitched Domain and Digi-Beetle gear at your Tamer level change daily. Supplies (2 of each per week): EX Driver from rank Rookie, DNA-UpChip and DnChip from rank Expert. <i>DnChip is DNA-UpChip 2 (+1 DP) since 2.3.0.</i></li>
 <li><b>Leaderboards:</b> faction rankings for domains cleared, highest domain level and Merits. Just for show, no rewards.</li>
 <li><b>Leader&rsquo;s Room:</b> shows your Team Rank and what you need to rank up. Each rank gives a Mastery Point and more Storage (up to 350 slots at Expert), and every rank up from 2 to 10 pays Toy Trains and 2 Rare parts. Cleared promotion missions can be replayed here for 100% EXP (no loot).</li></ul></details>
 
@@ -1065,9 +1095,9 @@
 <li>The <b>Friday Weekly Tournament</b> starts every Friday at 16:00 UTC (sign-up from 15:00, 32 slots, Mega only).</li>
 <li>PvP gives no rewards beyond points, medals and titles, just for show.</li></ul></details>
 </div><p class="bcl qsrc">Source: tips posted by Halfwaynoob [tSR] and Wyrelade [GunZ] on the DW2 Online Discord, updated from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>.</p></div>
-<script src="js/patch-notes.js?v=310"></script></div>
+<script src="js/patch-notes.js?v=311"></script></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/map.css?v=310">
+<link rel="stylesheet" href="css/map.css?v=311">
 <div id="mp" hidden><div class="app">
   <div class="map" id="mp-map">
     <svg id="mp-svg" aria-label="Mastery tree">
@@ -1153,11 +1183,11 @@
     <section id="mp-flagsec"><h2>Needs checking</h2><p class="sub" style="margin:0 0 6px">These values came out unclear from the recordings. Tap one to find it on the tree.</p><div id="mp-flags"></div></section>
   </aside>
 </div></div>
-<script src="js/map.js?v=310"></script>
+<script src="js/map.js?v=311"></script>
 
-<script src="js/main.js?v=310"></script><script src="js/icons.js?v=310"></script><script src="js/main-2.js?v=310"></script>
-<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=310"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=310"></head><body>
+<script src="js/main.js?v=311"></script><script src="js/icons.js?v=311"></script><script src="js/main-2.js?v=311"></script>
+<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=311"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=311"></head><body>
 
-<script id="bk-v296" src="js/bk-v296.js?v=310"></script><script id="wild-v296" src="js/wild-v296.js?v=310"></script><script id="bc-v296js" src="js/bc-v296.js?v=310"></script><script id="bm-v296" src="js/bm-v296.js?v=310"></script>
+<script id="bk-v296" src="js/bk-v296.js?v=311"></script><script id="wild-v296" src="js/wild-v296.js?v=311"></script><script id="bc-v296js" src="js/bc-v296.js?v=311"></script><script id="bm-v296" src="js/bm-v296.js?v=311"></script>
 
 </body></html>

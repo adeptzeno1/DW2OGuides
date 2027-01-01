@@ -1040,7 +1040,7 @@ if(required)return [...required].every(name=>end.known.has(name)||
  // Restore all controls before rendering. During startup the bank rows are
  // still being linked, so rendering must not overwrite the stored selection.
  function restoreSettings(o){
-  T.value=o.t||'';SK.checked=true;CC.checked=!!o.cc2;CU.checked=!!o.cu2;CM.checked=!!o.cm2;
+  T.value=o.t||'';T._acSync?.();SK.checked=true;CC.checked=!!o.cc2;CU.checked=!!o.cu2;CM.checked=!!o.cm2;
   TM.value=o.tm||'';ANY.checked=!!o.any;HQ.checked=!!o.hq;
   SMC.checked=!!o.sm;RF0.checked=!o.sm;SMP.value=o.smp||'bal';if(!SMP.value)SMP.value='bal';
   const cap=document.getElementById('bcsl');if(cap)cap.value=o.sl||'';
@@ -4457,7 +4457,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
  }
  // Marks that couldn't be loaded stay on screen until the next search.
  const noteLeft=text=>{if(!text)return;const d=document.createElement('div');d.className='bcw bcleft';d.textContent=text;out.prepend(d)};
- function confirmBankRoles(o,load){
+ function confirmBankRoles(o,load,hasRoute=false){
    if(!o.ub)return load(o,false);
    const labels={mains:'Main',pins:'Must use',fods:'Fodder',skips:'Don’t use'};
    const roles=new Map();
@@ -4480,15 +4480,17 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
    // A "Don't use" mark can go by itself only when nothing it could apply to is available here.
    const harmless=missing.filter(id=>roles.get(id).every(r=>r===labels.skips)&&nameOf(id)&&!list.some(x=>x.n===nameOf(id)));
    for(const id of harmless)missing.splice(missing.indexOf(id),1);
+   // "Don't use" marks only matter for a new search. When nothing else is missing, a saved route and its ticks still fit, so they stay.
+   const marksOnly=hasRoute&&[...missing,...harmless].every(id=>roles.get(id).every(r=>r===labels.skips));
    const without=(chosen=new Map())=>{
-     const next={...o,done:[],od:[],bs:bank.map(x=>x.id+'='+x.n).sort().join('|')},gone=new Set(harmless);
+     const next={...o,...(marksOnly?{}:{done:[],od:[]}),bs:bank.map(x=>x.id+'='+x.n).sort().join('|')},gone=new Set(harmless);
      for(const [id,to] of chosen)if(to===SKIP)gone.add(id);
      for(const key of Object.keys(labels))next[key]=(o[key]||[]).filter(id=>!gone.has(id)).map(id=>chosen.get(id)||id);
      return next;
    };
-   const cleared=(o.done?.length||o.od?.length)?' Previous step checkmarks were cleared.':'';
+   const cleared=!marksOnly&&(o.done?.length||o.od?.length)?' Previous step checkmarks were cleared.':'';
    const plural=(list)=>[...new Set(list.map(nameOf))].join(', ');
-   if(!missing.length)return load(without(),true,`Left out “Don’t use” for ${plural(harmless)}: you have none available.`+cleared);
+   if(!missing.length)return load(without(),true,`Left out “Don’t use” for ${plural(harmless)}: you have none available.`+cleared,marksOnly);
    const effect={Main:'The setup loads without a Main. Pick your own before you search, or the route won’t keep a Main’s Quality and moves.',
      'Must use':'The route won’t have to include it.',Fodder:'It isn’t marked as Fodder.','Don’t use':'A search may use any Digimon like it.'};
    const dialog=document.createElement('dialog');
@@ -4530,7 +4532,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
      skipAll.disabled=!incomplete;
      status.textContent=repeat?'Choose a different copy for each saved Digimon.':
        incomplete?'Choose a copy or skip each one to continue.':
-       'Check the matches before loading. Use Find Route to recalculate with these copies.'+((o.done?.length||o.od?.length)?' Previous step checkmarks will be cleared.':'');
+       'Check the matches before loading. Use Find Route to recalculate with these copies.'+(cleared?' Previous step checkmarks will be cleared.':'');
    }
    box.onchange=refresh;
    cancel.onclick=()=>dialog.close();
@@ -4545,7 +4547,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
      const next=without(selected),skipped=fields.filter(f=>f.select.value===SKIP).map(f=>roles.get(f.id).join(' + ')+' · '+(nameOf(f.id)||'Unknown Digimon'));
      const lostMain=!next.mains?.length&&o.mains?.length;
      const left=(skipped.length?'Loaded without: '+skipped.join(', ')+'.':'')+(lostMain?' No Main is set. Mark your own under Your Digimon if you want the route built from it.':'')+cleared;
-     dialog.close();load(next,true,left.trim());
+     dialog.close();load(next,true,left.trim(),marksOnly);
    };
    document.body.append(dialog);refresh();dialog.showModal();
  }
@@ -4557,7 +4559,7 @@ HARD=Math.max(HARD,VNOW()+Math.min(9000,Math.max(6*donorBudget,1400+10*complexit
    r.innerHTML=`<span class="bcpi">${pic?`<img src="${pic}" alt="">`:'<span>⛓</span>'}</span><span class="bcpx" data-nolink><b></b><small></small></span><button class="qbtn bcfo" data-a="f" type="button" aria-pressed="${pjFo(o)}" title="Keep this plan's DigiBank Digimon out of other searches">${pjFo(o)?'Following ✓':'Follow'}</button><button class="qbtn" data-a="l" type="button">Load</button><button class="qbtn bcpb" data-a="c" type="button" title="Copy chain code" aria-label="Copy chain code">${IC.c}</button><button class="qbtn bcpb" data-a="d" type="button" title="Delete" aria-label="Delete">${IC.d}</button>`;
    r.querySelector('b').textContent=n;r.querySelector('small').textContent=o.kind==='build'?['Build up my Main',o.b&&o.b.label,o.b&&o.b.gens?o.b.gens.length+' generation'+(o.b.gens.length===1?'':'s'):'',ago(o.at)].filter(Boolean).join(' · '):[!o.d.sm&&o.d.any?'Any Digimon with '+(o.d.mv||[]).join(', '):(tk||o.d.t||'No target'),(cnt?cnt+' Digimon':'')+(o.d.ub?(cnt?' + ':'')+'DigiBank':''),o.r&&o.r.mk?'only your Digimon':'',ago(o.at)].filter(Boolean).join(' · ');
    r.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a=='f'){const P=pjGet();if(P[n]){const on=!pjFo(P[n]);P[n].fo=on;P[n].foU=on?1:0;pjSet(P);pjRen();pmsg(P[n].fo?`Following “${n}”. Its DigiBank Digimon are kept out of other searches.`:`Stopped following “${n}”.`)}return}
-    if(a=='l'){const cur=pjGet()[n]||o;if(cur.kind==='build'){applySnap(cur.d);ACTIVE_SAVE=n;if(window.__bmLoad)window.__bmLoad(n,cur);pmsg(`Loaded “${n}”. Press Update plan after you import, to work it out from your Main’s stats now.`);return}confirmBankRoles(cur.d,(setup,changedIDs,left)=>{applySnap(setup);noteLeft(left);if(changedIDs){ACTIVE_SAVE=null;pmsg('Matches loaded. Find Route recalculates the steps. Save to update the named chain.');return}ACTIVE_SAVE=n;if(cur.r)solve(undefined,{...cur.r,src:n},cur.r.mk?{make:true}:undefined);const now=window.DWB?DWB.get().map(x=>x.id+'='+x.n).sort().join('|'):'';const changed=cur.d.bs!=null&&cur.d.bs!==now&&(cur.d.done||[]).length>0;pmsg(changed?`Loaded “${n}”, but your DigiBank has changed since you saved it, so the steps may not match. Check your Digimon before you start.`:`Loaded “${n}”.`)});return}
+    if(a=='l'){const cur=pjGet()[n]||o;if(cur.kind==='build'){applySnap(cur.d);ACTIVE_SAVE=n;if(window.__bmLoad)window.__bmLoad(n,cur);pmsg(`Loaded “${n}”. Press Update plan after you import, to work it out from your Main’s stats now.`);return}confirmBankRoles(cur.d,(setup,changedIDs,left,keep)=>{applySnap(setup);noteLeft(left);if(changedIDs&&!keep){ACTIVE_SAVE=null;pmsg('Matches loaded. Find Route recalculates the steps. Save to update the named chain.');return}ACTIVE_SAVE=n;if(cur.r)solve(undefined,{...cur.r,src:n},cur.r.mk?{make:true}:undefined);const now=window.DWB?DWB.get().map(x=>x.id+'='+x.n).sort().join('|'):'';const changed=cur.d.bs!=null&&cur.d.bs!==now&&(cur.d.done||[]).length>0;pmsg(changed?`Loaded “${n}”, but your DigiBank has changed since you saved it, so the steps may not match. Check your Digimon before you start.`:`Loaded “${n}”.`);if(left)document.getElementById('bcpm').textContent+=' '+left},!!cur.r);return}
     if(a=='c'){const c=enc64(o.kind==='build'?Object.assign({},o.d,{bm:o.b}):o.d);const done=()=>pmsg('Chain code copied. Paste it into “Paste a chain code” to load it.');if(navigator.clipboard)navigator.clipboard.writeText(c).then(done).catch(()=>{document.getElementById('bcpc').value=c;document.getElementById('bcpc').select();pmsg('Press Ctrl+C to copy the selected code.')});else{document.getElementById('bcpc').value=c;document.getElementById('bcpc').select();pmsg('Press Ctrl+C to copy the selected code.')}}
     if(a=='d'){if(b.dataset.sure){const P1=pjGet(),old=P1[n];delete P1[n];pjSet(P1);pjRen();pmsg(`Deleted “${n}”.`);if(window.toast)toast(`Deleted “${n}”.`,()=>{const P2=pjGet();P2[n]=old;pjSet(P2);pjRen();pmsg(`Put back “${n}”.`)})}else{b.dataset.sure=1;b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.innerHTML=IC.d}},3000)}}};PLs.appendChild(r)});
   if(!ks.length)PLs.innerHTML='<div class="bcpe">No saved chains yet. Name your setup above and press Save.</div>'};

@@ -150,7 +150,7 @@ function ac(inp,list){const w=document.createElement('span');w.className='acw';i
  // typing the other spelling in full (e.g. MetalGarurumon) switches to the name this list uses, when only one Digimon has it
  inp.addEventListener('input',()=>{const q=NRM(inp.value.trim());if(!q||list.some(d=>NRM(d.n)==q))return;const ds=list.filter(d=>alts(d).includes(q));if(ds.length===1){inp.value=ds[0].n;inp.dispatchEvent(new Event('input',{bubbles:true}))}});
  const sync=()=>{const q=NRM(inp.value.trim()),d=q&&list.find(d=>NRM(d.n)==q),p=d&&pic(d.n);if(p){ic.src=p;ic.hidden=false;w.classList.add('hasic')}else{ic.hidden=true;w.classList.remove('hasic')}};
- inp.addEventListener('input',sync);setTimeout(sync,0);
+ inp.addEventListener('input',sync);setTimeout(sync,0);inp._acSync=sync;// for code that sets the value itself
  const render=()=>{const q=NRM(inp.value.trim());const st=d=>NRM(d.n).startsWith(q)||alts(d).some(a=>a.startsWith(q));let m=list.filter(st);if(q)m=m.concat(list.filter(d=>!st(d)&&(NRM(d.q||d.n).includes(q)||alts(d).some(a=>a.includes(q)))));
   if(!m.length&&q.length>=4){m=list.map(d=>[d,EDL(q,NRM(d.n).slice(0,Math.max(q.length,NRM(d.n).length)),2)]).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0])}
   box.innerHTML=m.map(d=>{const p=pic(d.p||d.n);return `<div data-n="${d.n}">${p?`<img class="sgi" src="${p}" alt="">`:'<span class="sgi"></span>'}<span class="${d.t!=null?'t'+d.t:''}">${d.t!=null?IC[d.t]:''}${d.n}</span> <small>${d.l}</small></div>`}).join('');box.style.display=m.length?'block':'none';pos();if(m.length)live()};

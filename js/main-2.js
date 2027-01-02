@@ -24,6 +24,7 @@ function renderDg(raw){
  /* digivolutions */
  let dv='<div class="dsub">Comes from</div>';
  const fu=FUS[name]||FUS[tn];if(fu&&!pars.length)dv+=`<div class="prow"><span class="dpa">Fusion</span> <b class="t${dty(fu.f)}">${IC[dty(fu.f)]}${NICE(fu.f)}</b> <small>Lv 31+ and ${fu.i} at the Digivolver${fu.c?'. Chaos: Quality +10 (up to 110), passed on to its DNA children':''}. For DNA it counts as ${fu.f}.</small></div>`;
+ else if(JOG[name])dv+=`<div class="prow"><span class="dpa">Jogress</span> <span class="dg t${dty(JOG[name].a)}" data-dg="${JOG[name].a}"><b>${JOG[name].a}</b></span> + <span class="dg t${dty(JOG[name].b)}" data-dg="${JOG[name].b}"><b>${JOG[name].b}</b></span> <small>both Lv ${JOG[name].lv}+, in the DNA tab of the Digivolver</small></div>`;
  else dv+=pars.length?pars.map(x=>`<div class="prow"><span class="${parseInt(x.dp)?'dpb':'dpa'}">${dpl(x.dp)}</span> <b class="t${dty(x.p)}">${IC[dty(x.p)]}${NICE(x.p)}</b></div>`).join(''):'<div class="dr"><small>'+(st===0?'A starting Rookie, nothing digivolves into it.':'No digivolution parent listed.')+'</small></div>';
  dv+='<div class="dsub" style="margin-top:12px">Digivolves into</div>';
  const fz=tn?fusOf(tn):[];if(fz.length)dv+=fz.map(x=>`<div class="prow"><span class="dpa">Fusion</span> <span class="dg t${dty(x)}" data-dg="${x}"><b>${x}</b></span> <small>Lv 31+ and ${FUS[x].i} at the Digivolver</small></div>`).join('');
@@ -34,7 +35,7 @@ function renderDg(raw){
  else STN.forEach(s=>{const l=mv.filter(r=>r[1]==s);if(l.length)m+=`<div class="dmh">${s} moves (${l.length})</div>`+l.map(dmv).join('')});
  const gg=growOf(name),grw=gg?`<div class="grw">${[...gg].map((c,i)=>`<div class="grc"><span class="grl">${GRSH[i]}</span><span class="grb g${c}">${c}</span></div>`).join('')}</div><div class="dr"><small>How well it grows in each stat when it levels up. A grows the most, C the least.</small></div>`:`<div class="dr"><small>No growth grades listed yet.</small></div>`;
  const left=sec('Growth grades',null,grw)+sec('Weaknesses',null,wk)+sec('Moves',mv.length,`<div class="dmc">${m}</div>`)+best;
- const dvn=kids.length,right=`<details class="dsec" open><summary><b>Digivolutions</b> <small style="color:var(--mut)">${pars.length} from, ${dvn} into</small></summary><div style="margin-top:8px">${dv}</div></details>`;
+ const dvn=kids.length+jogsWith(name).length,right=`<details class="dsec" open><summary><b>Digivolutions</b> <small style="color:var(--mut)">${pars.length||(JOG[name]?1:0)} from, ${dvn} into</small></summary><div style="margin-top:8px">${dv}</div></details>`;
  const L2=right,R2=left;
  const dd=document.getElementById('dd');dd.innerHTML='<div class="dgc">'+(WIP.has(KEY(name))?'<div class="dgwip"><b>Work in progress</b> &middot; Not confirmed, data subject to changes.</div>':'')+top+`<div class="dcols"><div class="dcol">${L2}</div><div class="dcol">${R2}</div></div><div class="dnb">${dnaSec(key,st,name)}</div></div>`;dd.hidden=false;
  dd.querySelectorAll('img.lp').forEach(localIcon);
@@ -113,7 +114,7 @@ function dnRender(){
  document.getElementById('fres').innerHTML=`<div class="pcs">`+list.map(r=>`<details class="pcr fd" data-key="${r.key}"${list.length<=3?' open':''}><summary><span class="pcrn"><span class="dg t${r.t}" data-dg="${r.n}"><b>${r.n}</b></span><span class="stg s${r.k}">${STN[r.k]}</span></span>${tch(r.t)}${r.sp?chip(r.sp):'<span class="tchip">No specialty</span>'}<span class="pcrc">${r.c} combo${r.c==1?'':'s'}</span></summary><div class="pcb dnx"></div></details>`).join('')+`</div>`;
  document.querySelectorAll('#fres details').forEach(d=>{const fill=()=>{const b=d.querySelector('.dnx');if(d.open&&!b.dataset.done){b.dataset.done=1;b.innerHTML=dnaData(d.dataset.key,f).out}};d.addEventListener('toggle',fill);fill()})}
 [fn,fp].forEach(i=>i.addEventListener('input',dnRender));
-ac(fn,RES.map(d=>({n:d.n,t:d.t!=null?d.t:dty(d.n),l:d.l})));ac(fp,PL);
+ac(fn,[...RES.map(d=>({n:d.n,t:d.t!=null?d.t:dty(d.n),l:d.l})),...Object.keys(JOG).map(n=>({n,t:JOG[n].t,l:'Mega'}))]);ac(fp,PL);
 dnRender();
 
 /* ---- DNA Stats ---- */
@@ -203,11 +204,13 @@ dnRender();
   return {hp:Math.min(1200,fl(F.hm*(A.hp+B.hp),100)),mp:Math.min(1200,fl(F.hm*(A.mp+B.mp),100)),at:Math.min(2000,fl(F.ah*hl('at')[0]+F.al*hl('at')[1],100)),df:Math.min(2000,fl(F.ah*hl('df')[0]+F.al*hl('df')[1],100)),sp:Math.min(2000,fl(F.sp*(A.sp+B.sp),100))}};
  let autoS=null;
  const stOfN=id=>{const v=$(id).value.trim();if(!v)return {s:null,t:''};const n=PROP[v.toLowerCase()]||PROP[v];if(!n)return {s:null,t:'Pick a Digimon from the list',bad:1};const st=ST[KEY(n)];if(st==null)return {s:null,t:n+' can&rsquo;t be DNA Digivolved here',bad:1};if(st===0)return {s:null,t:n+' is a Rookie, and Rookies can&rsquo;t be DNA Digivolved',bad:1};return {s:st,t:STN[st],n}};
- const resOf=()=>{const a=stOfN('qxna'),b=stOfN('qxnb');if(!a.n||!b.n)return null;try{const A=ALL.find(d=>KEY(d.n)===KEY(a.n)),B=ALL.find(d=>KEY(d.n)===KEY(b.n));if(!A||!B)return null;const da=parseInt($('qxda').value),db=parseInt($('qxdb').value),dp=isNaN(da)&&isNaN(db)?null:Math.max(da||0,db||0)+1;const r=combine(A,B,dp),n=PROP[String(r.nm).toLowerCase()]||r.nm,st=ST[KEY(n)];return {n,st:st??null}}catch(e){return null}};
+ const resOf=()=>{const a=stOfN('qxna'),b=stOfN('qxnb');if(!a.n||!b.n||jogNow())return null;try{const A=ALL.find(d=>KEY(d.n)===KEY(a.n)),B=ALL.find(d=>KEY(d.n)===KEY(b.n));if(!A||!B)return null;const da=parseInt($('qxda').value),db=parseInt($('qxdb').value),dp=isNaN(da)&&isNaN(db)?null:Math.max(da||0,db||0)+1;const r=combine(A,B,dp),n=PROP[String(r.nm).toLowerCase()]||r.nm,st=ST[KEY(n)];return {n,st:st??null}}catch(e){return null}};
  const resH=r=>r?`<span class="dg qxrn" data-dg="${r.n}"><b>${r.n}</b></span>${r.st!=null?`<span class="stg s${r.st}">${STN[r.st]}</span>`:''}`:'';
+ const jogNow=()=>{const a=stOfN('qxna'),b=stOfN('qxnb'),j=a.n&&b.n&&jogOf(a.n,b.n),la=parseInt($('qxla').value),lb=parseInt($('qxlb').value);return j&&la>=JOG[j].lv&&lb>=JOG[j].lv?j:null};
  function pstats(){const NA=stOfN('qxna'),NB=stOfN('qxnb');[['a',NA],['b',NB]].forEach(([x,o])=>{const e=$('qxsf'+x);e.innerHTML=o.t;e.classList.toggle('bad',!!o.bad)});const sa=NA.s,sb=NB.s,A=[0,1,2,3,4].map(i=>num('qxpa'+i,0,2000)),B=[0,1,2,3,4].map(i=>num('qxpb'+i,0,2000)),o=$('qxps');
   const anyS=[...A,...B].some(v=>v!=null);if(!anyS&&sa==null&&sb==null&&!NA.bad&&!NB.bad){o.innerHTML='';return null}
   if(sa==null||sb==null){o.innerHTML='<div class="bcl">Enter both parents&rsquo; names to work out the starting stats.</div>';return null}
+  const JN=jogNow();if(JN){const full=![...A,...B].some(v=>v==null),J=full?[0,1,2,3,4].map(i=>Math.min(i<2?1200:2000,Math.max(A[i],B[i])+(i<2?30:0))):null;o.innerHTML=`<div class="bcl">Both are Lv ${JOG[JN].lv}+, so this makes <span class="dg" data-dg="${JN}"><b>${JN}</b></span> (Jogress), not a normal DNA child. She keeps the level of the parent with the higher stat total and the better DP and Quality. ${J?`Her stats: <b>HP ${J[0]}, MP ${J[1]}, Attack ${J[2]}, Defense ${J[3]}, Speed ${J[4]}</b>.`:'Enter all five stats for both parents to see hers.'} The growth part below doesn&rsquo;t fill itself in for a Jogress.</div>`;return null}
   const RS0=resOf(),rs=RS0&&(RS0.st===0||RS0.st===1||RS0.st===2)?RS0.st:Math.min(sa,sb)===1?0:(sa===3&&sb===3)?2:1,F=SF[rs],nm=['HP','MP','Attack','Defense','Speed'];
   if([...A,...B].some(v=>v==null)){o.innerHTML=`<div class="bcl">The new Digimon will be a <b>${F.n}</b>. Enter all five stats for both parents to work out its starting stats.</div>`;return {stage:rs}}
   const fl=(n,d)=>Math.floor(n/d),dec=(n,d)=>{const v=n/d;return Number.isInteger(v)?String(v):(Math.floor(v*10)/10).toFixed(1)};
@@ -364,7 +367,7 @@ dnRender();
  $('qxqr').addEventListener('input',()=>{const v=$('qxqr').value;$('qxq').value=v;qslRender(+v);sched()});
 
  const sched=()=>{clearTimeout(tmr);tmr=setTimeout(render,120)};
- setTimeout(()=>{try{const L=[...PL.map(d=>({n:d.n,t:dty(d.n),l:d.l})),...ME.map(d=>({n:d.n,t:dty(d.n),l:'Mega'}))].filter((d,i,a)=>a.findIndex(e=>e.n===d.n)===i);['qxna','qxnb','qxgn'].forEach(id=>{const i=$(id);ac(i,id==='qxgn'?[...RK,...XRK].map(d=>({n:d.n,t:dty(d.n),l:'Rookie'})).concat(L).filter(d=>growOf(d.n)):L);i.addEventListener('acpick',sched)})}catch(e){}},0);
+ setTimeout(()=>{try{const L=[...PL.map(d=>({n:d.n,t:dty(d.n),l:d.l})),...ME.map(d=>({n:d.n,t:dty(d.n),l:'Mega'}))].filter((d,i,a)=>a.findIndex(e=>e.n===d.n)===i);['qxna','qxnb','qxgn'].forEach(id=>{const i=$(id);ac(i,id==='qxgn'?[...RK,...XRK].map(d=>({n:d.n,t:dty(d.n),l:'Rookie'})).concat(L,Object.keys(JOG).map(n=>({n,t:JOG[n].t,l:'Mega'}))).filter(d=>growOf(d.n)):L);i.addEventListener('acpick',sched)})}catch(e){}},0);
  $('qv').addEventListener('input',sched);$('qv').addEventListener('change',sched);
  render();
 })();
@@ -416,7 +419,7 @@ dnRender();
   for(let i=0;i<Math.max(a.length,b.length);i++){if(i<a.length)o.push(a[i]);if(i<b.length)o.push(b[i])}
   const can=o.filter(m=>SG[MVSTG(m)]<=st&&PW[m]>0),top=Math.max(0,...can.map(m=>PW[m])),names=[...new Set(can.filter(m=>PW[m]===top))];
   let pick=names.length>1?(names.includes(first)?first:null):names[0]||null;if(own.includes(pick))pick=null;
-  return {mv:[...own,...(pick?[pick]:[])],hm:o.filter(m=>!own.includes(m)&&m!==pick&&m!=='Crimson Overdrive'),first:pick,tie:names.length>1&&!names.includes(first)?names:null}};
+  return {mv:[...own,...(pick?[pick]:[])],hm:o.filter(m=>!own.includes(m)&&m!==pick&&!NOPASS.has(m)),first:pick,tie:names.length>1&&!names.includes(first)?names:null}};
  const add=e=>{const n=canon(e.n);if(!n)return null;const o={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,lv:num(e.lv,1,99),ml:num(e.ml,1,99),q:num(e.q,0,110),dp:num(e.dp,0,99)||0,mv:(e.mv||[]).map(MVFIX),...((e.hm||[]).length?{hm:e.hm.map(MVFIX)}:{}),...(e.bl>1?{bl:num(e.bl,1,99)}:{}),use:e.use!==false,fav:!!e.fav,fr:!!e.fr&&!(num(e.dp,0,99)>0),...(e.mlu?{mlu:1}:{}),...(e.dpu?{dpu:1}:{}),...(Array.isArray(e.pa)&&e.pa.filter(Boolean).length?{pa:e.pa.filter(Boolean).slice(0,2).map(v=>canon(String(v))||String(v))}:{}),...(e.ch&&e.ch.c!=null?{ch:{c:num(e.ch.c,0,999),m:num(e.ch.m,0,999)}}:{}),...(e.st&&typeof e.st==='object'?{st:{hp:num(e.st.hp,0,9999),mp:num(e.st.mp,0,9999),at:num(e.st.at,0,9999),df:num(e.st.df,0,9999),sp:num(e.st.sp,0,9999)}}:{}),...(e.sx&&e.st?{sx:1}:{}),...(e.sc&&e.st?{sc:1}:{}),at:Date.now()};get().push(o);log('add',`Added ${n}${o.lv?' (Lv '+o.lv+')':''}`,o.id);save();return o};
  const upd=(id,p)=>{const o=get().find(x=>x.id===id);if(!o)return null;const n0=o.n,l0=o.lv;if(p.n!=null){const n=canon(p.n);if(n)o.n=n}['lv','ml'].forEach(k=>{if(k in p)o[k]=num(p[k],1,99)});if('q' in p)o.q=num(p.q,0,110);if('dp' in p)o.dp=num(p.dp,0,99)||0;if(o.ml!=null)delete o.mlu;if('dp' in p&&p.dp!==''&&p.dp!=null)delete o.dpu;if(p.ok){delete o.mlu;delete o.dpu}if(p.mv)o.mv=p.mv;if(p.hm)o.hm=p.hm;if('bl' in p){if(p.bl>1)o.bl=num(p.bl,1,99);else delete o.bl}
   // stats: a whole set, or one at a time from the card editor (st.hp, st.at, ...)
@@ -435,7 +438,7 @@ dnRender();
   save();return o};
  const del=(id,o={})=>{const L=get(),i=L.findIndex(x=>x.id===id);if(i>=0){const x=L[i],n=x.n,slots=[];L.splice(i,1);let ch=0;teams().forEach((t,ti)=>t.m=t.m.map((m,si)=>m===id?(ch=1,slots.push([ti,si]),null):m));if(ch)saveT();log('rm',`Removed ${n}`,id);save();
   if(o.undo&&window.toast)toast(`Removed ${n} from your bank.`,()=>{get().splice(Math.min(i,get().length),0,x);const T=teams();slots.forEach(([ti,si])=>{if(T[ti]&&!T[ti].m[si])T[ti].m[si]=id});saveT();const H=hist();if(H[0]&&H[0].k=='rm'&&H[0].id===id){H.shift();st(HK,H)}save()})}};
- const STL=[...RK,...XRK].map(d=>({n:d.n,t:dty(d.n),l:'Rookie'})).concat(PL,ME.map(d=>({n:d.n,t:dty(d.n),l:'Mega'}))).filter((d,i,a)=>a.findIndex(e=>KEY(e.n)==KEY(d.n))==i);
+ const STL=[...RK,...XRK].map(d=>({n:d.n,t:dty(d.n),l:'Rookie'})).concat(PL,[...ME,...Object.keys(JOG).map(n=>({n}))].map(d=>({n:d.n,t:dty(d.n),l:'Mega'}))).filter((d,i,a)=>a.findIndex(e=>KEY(e.n)==KEY(d.n))==i);
  const stg=n=>{const s=ST[KEY(n)];return s==null?'':STN[s]},sti=n=>{const s=ST[KEY(n)];return s==null?9:s};
  const TYP=['Vaccine','Data','Virus'],TCV=['--v','--d','--i'],BEAT=[2,0,1],WEAK=[1,2,0];
  const tyi=n=>{const t=dty(n);return t==null?null:+t},spc=n=>{const r=SPO[(n||'').toLowerCase()];return r?r[1]:null};
@@ -728,8 +731,16 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const put=(id,v)=>{const f=$(id);if(!f)return;f.value=v==null?'':String(v);f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))};
   put('qxn'+x,o.n);put('qxl'+x,o.lv);put('qxq'+x,o.q);put('qxd'+x,o.dp);['hp','mp','at','df','sp'].forEach((k,i)=>put('qxp'+x+i,o.st?o.st[k]:''));
   document.querySelectorAll('.sug').forEach(s=>s.style.display='none')})});
+ // Jogress (2.4.0): higher of each stat +30 HP/MP, higher DP, better Quality, moves of both (12 known, the rest waiting), level of the parent
+ // with the higher stat total. The patch notes don't give the Max level, so it's left open.
+ function jogR(n,A,B){const SK=['hp','mp','at','df','sp'],full=x=>x.st&&!x.sx&&SK.every(k=>x.st[k]!=null),F=full(A)&&full(B),sum=x=>SK.reduce((s,k)=>s+x.st[k],0);
+  const lv=A.lv===B.lv?A.lv:F&&sum(A)!==sum(B)?(sum(A)>sum(B)?A:B).lv:null,q=A.q==null||B.q==null?null:Math.max(A.q,B.q),dp=Math.max(A.dp||0,B.dp||0);
+  const st=F?Object.fromEntries(SK.map((k,i)=>[k,Math.min(i<2?1200:2000,Math.max(A.st[k],B.st[k])+(i<2?30:0))])):null;
+  const kn=[...new Set([...(A.mv||[]),...(B.mv||[])])].filter(m=>!NOPASS.has(m)),mv=kn.slice(0,MVMAX),hm=[...new Set([...kn.slice(MVMAX),...hmShow(A),...hmShow(B)])].filter(m=>!mv.includes(m)&&!NOPASS.has(m));
+  return {jog:1,n,stg:3,lv,ml:null,q,dp,st,mv,hm,first:null,tie:null,lost:[],hasL:true}}
  function dnaOf(A,B){const sA=STG(A.n),sB=STG(B.n);if(!(sA>=1&&sB>=1))return {err:'Rookies can&rsquo;t be DNA Digivolved. Pick two Champions or higher.'};
-  const ra=ALL.find(d=>KEY(d.n)===KEY(A.n)),rb=ALL.find(d=>KEY(d.n)===KEY(B.n));if(!ra||!rb)return {err:'One of these Digimon isn&rsquo;t in the DNA table.'};
+  const ra=ALL.find(d=>KEY(d.n)===KEY(A.n)),rb=ALL.find(d=>KEY(d.n)===KEY(B.n));if([A,B].some(x=>JOGK.has(KEY(x.n))))return {err:'What Mastemon makes as a DNA parent isn&rsquo;t confirmed yet.'};if(!ra||!rb)return {err:'One of these Digimon isn&rsquo;t in the DNA table.'};
+  const J=jogOf(ra.n,rb.n);if(J&&(A.lv==null||B.lv==null))return {err:`Add both parents&rsquo; Levels first: with both at Lv ${JOG[J].lv}+ they make ${J}.`};if(J&&A.lv>=JOG[J].lv&&B.lv>=JOG[J].lv)return jogR(J,A,B);
   const r=combine(ra,rb,Math.max(A.dp||0,B.dp||0)+1),n=canon(String(r.nm))||String(r.nm),rs=r.same||r.swap?r.lv:Math.min(sA,sB)===1?0:(sA===3&&sB===3)?2:1,stg=STG(n)!=null?STG(n):rs,lv=[1,11,21,31][stg]||1;
   const la=A.lv,lb=B.lv,hasL=la!=null&&lb!=null,hi=hasL?Math.max(la,lb):null,lo=hasL?Math.min(la,lb):null,ml=hasL?Math.min(99,hi+Math.floor(lo/5)):null;
   // Chaos: DNA passes on the Quality without the Chaos 10, and the child is Chaos (+10) when either parent is
@@ -746,17 +757,17 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
   const A=get().find(x=>x.id===ia),B=get().find(x=>x.id===ib),big=[A,B].find(x=>(x.mv||[]).length>MVMAX),R=big?{err:`Your ${esc(big.n)} has ${big.mv.length} known moves listed, but a Digimon knows at most ${MVMAX}. Edit it and remove the ones it doesn&rsquo;t know in the game first.`}:dnaOf(A,B);if(R.err){o.innerHTML=`<div class="bcl">${R.err}</div>`;return}DNAR={ia,ib,R};
   const SN=['Rookie','Champion','Ultimate','Mega'],stx=R.st?`<div class="bkss"><span>HP ${R.st.hp}</span><span>MP ${R.st.mp}</span><span>Atk ${R.st.at}</span><span>Def ${R.st.df}</span><span>Spd ${R.st.sp}</span></div>`:'<div class="bcl">Add HP, MP, Attack, Defense and Speed to both parents (Edit on their cards) to get its starting stats.</div>';
   o.innerHTML=`<div class="bkdnar"><div class="bkdnah"><b>${esc(R.n)}</b><span class="sg">${SN[R.stg]||''}</span></div>`+
-   `<div class="bkst"><span>Lv ${R.lv}</span><span>Max ${R.ml??'?'}</span><span>${R.q!=null?qBars(R.q):''}Q ${R.q??'?'}</span><span>DP ${R.dp}</span></div>${stx}`+
+   `<div class="bkst"><span>Lv ${R.lv??'?'}</span><span>Max ${R.ml??'?'}</span><span>${R.q!=null?qBars(R.q):''}Q ${R.q??'?'}</span><span>DP ${R.dp}</span></div>${stx}`+
    `${R.mv.length?`<div class="bcl">Starts with: ${R.mv.map(m=>esc(m)+(m===R.first?' <small>(the parents&rsquo; strongest move at its stage)</small>':'')).join(', ')}</div>`:''}${R.tie?`<div class="bkmpk"><label><span class="bcl">${R.tie.map(esc).join(' and ')} are equally strong. The game takes the one that comes first: first parent&rsquo;s move 1, second parent&rsquo;s move 1, first parent&rsquo;s move 2, and so on.</span><select id="bkdtie" aria-label="Which move did it start with?"><option value="">Which one did it start with?</option>${R.tie.map(m=>`<option value="${esc(m)}">${MVNAT(R.n).includes(m)?'Only its own move':esc(m)}</option>`).join('')}</select></label></div>`:''}${R.hm.length?`<div class="bcl">To learn: ${[...new Set(R.hm)].map(m=>`${esc(m)} ${hmN(R,m)} (${mvWhen(R.n,m,R.lv)})`).join(', ')}. It learns these as it levels up, once it&rsquo;s at the move&rsquo;s stage.</div>`:''}${R.lost.length?`<div class="bcl">Lost: ${R.lost.map(esc).join(', ')} (moves a parent hadn&rsquo;t learned yet)</div>`:''}`+
-   `<div class="bcl">${R.hasL?`Max level = ${R.hi} + (${R.lo} &divide; 5 = ${Math.floor(R.lo/5)}) = ${R.ml}. Quality comes from the ${R.la===R.lb?'better of the two (both are the same level)':'higher-level parent'}. DP = the higher parent&rsquo;s DP + 1. It starts at Level ${R.lv} as ${R.stg===2?'an':'a'} ${SN[R.stg]}.`:'Add both parents&rsquo; Levels to get its Max level and Quality.'}</div>`+
+   `<div class="bcl">${R.jog?`<b>Jogress.</b> ${R.lv==null?'Add current stats to both parents to get her Level: it comes from the one with the higher stat total. ':''}Her Max level and when she learns her own two moves aren&rsquo;t confirmed, so check both in the game and edit her card.${R.hm.length&&R.mv.length>=MVMAX?' Which 12 moves she starts with can differ too.':''}`:R.hasL?`Max level = ${R.hi} + (${R.lo} &divide; 5 = ${Math.floor(R.lo/5)}) = ${R.ml}. Quality comes from the ${R.la===R.lb?'better of the two (both are the same level)':'higher-level parent'}. DP = the higher parent&rsquo;s DP + 1. It starts at Level ${R.lv} as ${R.stg===2?'an':'a'} ${SN[R.stg]}.`:'Add both parents&rsquo; Levels to get its Max level and Quality.'}</div>`+
    `<div class="bct"><button class="qbtn" type="button" data-d="add">Add ${esc(R.n)} to my DigiBank</button><button class="qbtn" type="button" data-d="x">Cancel</button></div><div class="bcl">Adding it removes ${esc(A.n)} and ${esc(B.n)} from your DigiBank, like in the game. You can undo it.</div></div>`};
  $('bkdres').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const o=$('bkdres');
   if(b.dataset.d==='x'||!DNAR){DNAR=null;o.innerHTML='';return}
   if(DNAR.R.tie){const e=$('bkdtie');if(!e||!e.value){if(e)e.focus();if(window.toast)toast('Choose which move it started with first.');return}const a0=get().find(x=>x.id===DNAR.ia),b0=get().find(x=>x.id===DNAR.ib);if(a0&&b0)Object.assign(DNAR.R,dnaMoves(DNAR.R.n,DNAR.R.lv,a0.mv,b0.mv,e.value))}
   const {ia,ib,R}=DNAR,A=get().find(x=>x.id===ia),B=get().find(x=>x.id===ib);DNAR=null;if(!A||!B){o.innerHTML='<div class="bcl">One of the parents is no longer in your DigiBank.</div>';return}
   const label=`${A.n} + ${B.n} into ${R.n}`;snapUndo('dna',label);hush(3000);del(ia);del(ib);
-  const x=add({n:R.n,lv:R.lv,ml:R.ml,q:R.q,dp:R.dp,mv:R.mv,hm:R.hm,bl:R.lv,pa:[A.n,B.n],...(R.st?{st:R.st,sc:1}:{})});log('dna',`DNA Digivolved ${label}`,x&&x.id);save();render();undoBar();fillDNA();
-  o.innerHTML=`<div class="bcl">Added <b>${esc(R.n)}</b> (Lv ${R.lv}, Max ${R.ml??'?'}, DP ${R.dp}). ${esc(A.n)} and ${esc(B.n)} were removed. Use <b>Undo</b> at the top of Your Digimon to put them back.</div>`});
+  const x=add({n:R.n,lv:R.lv,ml:R.ml,q:R.q,dp:R.dp,mv:R.mv,hm:R.hm,bl:R.lv,...(R.jog?{mlu:1}:{}),pa:[A.n,B.n],...(R.st?{st:R.st,sc:1}:{})});log('dna',`DNA Digivolved ${label}`,x&&x.id);save();render();undoBar();fillDNA();
+  o.innerHTML=`<div class="bcl">Added <b>${esc(R.n)}</b> (Lv ${R.lv??'?'}, Max ${R.ml??'?'}, DP ${R.dp}). ${esc(A.n)} and ${esc(B.n)} were removed. Use <b>Undo</b> at the top of Your Digimon to put them back.</div>`});
  undoBar();
  window.DWB={get,add,upd,del,render,on:f=>subs.push(f),log,hush};
 })();
@@ -784,7 +795,8 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  const swTo=(r,d)=>{const s=swOf(CNAME[r]||TNAME[r]||r);return s&&d>=s.dp&&ST[KEY(s.t)]!=null?KEY(s.t):r},isKid=(r,d,k)=>r===k||swTo(r,d)===k;
  window.__levelUpOf=n=>(DEK[KEY(n)]||[]).map(e=>e.k);
  const dnaK=Object.keys(ALLK),RT={},red=d=>down(d,[]);
- dnaK.forEach(a=>{RT[a]={};dnaK.forEach(b=>{const S=sameLine(ALLK[a],ALLK[b]);if(S){const r=KEY(S.nm);if(ST[r]!=null)RT[a][b]=r;return}{const O=ownDNA(ALLK[a],ALLK[b]);if(O){const r=KEY(O.nm);if(ST[r]!=null)RT[a][b]=r;return}}let x=ALLK[a],y=ALLK[b];while(x&&y&&x.lv>y.lv)x=red(x);while(x&&y&&y.lv>x.lv)y=red(y);if(!x||!y)return;
+ dnaK.forEach(a=>{RT[a]={};dnaK.forEach(b=>{if(jogOf(ALLK[a].n,ALLK[b].n))return;// 2.4.0: at Lv 31+ this pair makes a Jogress Mega, so no route relies on its normal child
+ const S=sameLine(ALLK[a],ALLK[b]);if(S){const r=KEY(S.nm);if(ST[r]!=null)RT[a][b]=r;return}{const O=ownDNA(ALLK[a],ALLK[b]);if(O){const r=KEY(O.nm);if(ST[r]!=null)RT[a][b]=r;return}}let x=ALLK[a],y=ALLK[b];while(x&&y&&x.lv>y.lv)x=red(x);while(x&&y&&y.lv>x.lv)y=red(y);if(!x||!y)return;
   const i=x.g.charCodeAt(0)-65,j=y.g.charCodeAt(0)-65,code=MX[x.lv][i].substr(j*2,2),nm=LV[x.lv].res[code];if(!nm)return;const r=KEY(nm);if(ST[r]==null)return;RT[a][b]=r})});
  // every Rookie, including ones added after the original list (XRK), so new Rookies show up in the suggestions
   const OWNL=[...RK,...XRK].map(d=>({n:d.n,t:dty(d.n),l:'Rookie'})).concat(PL);
@@ -792,7 +804,7 @@ function card(x,ed){const p=PIC[KEY(x.n)],t=tyi(x.n),sp=spc(x.n),tn=inTeam(x.id)
  const SMC=document.getElementById('bcsm')||{checked:false},SMP=document.getElementById('bcsmp')||{value:'bal'},SMX=document.getElementById('bcsmx')||{checked:false},RF0=document.getElementById('bcrf0')||{checked:true},FDS=document.getElementById('bcfd')||{value:'a'},FES=document.getElementById('bcfe')||{value:'n'},CLS=document.getElementById('bclr')||{value:'1'},CCS=document.getElementById('bclc')||{value:'11'},CUS=document.getElementById('bclu')||{value:'21'},CMS=document.getElementById('bclm')||{value:'31'},CQS=document.getElementById('bccq')||{value:'48'},NWS=document.getElementById('bcnew')||{checked:false};
  const HQ=document.getElementById('bchq'),CC=document.getElementById('bccc'),CU=document.getElementById('bccu'),CM=document.getElementById('bccm')||{checked:false},own=document.getElementById('bcown'),T=document.getElementById('bct'),SK=document.getElementById('bcsk'),out=document.getElementById('bcout'),TM=document.getElementById('bctm'),ANY=document.getElementById('bcany'),VW=document.getElementById('bcvw');let DONE=new Set(),ODN=new Set(),VIEW='l';try{VIEW=localStorage.getItem('dw2-bcview')||'l'}catch(e){}
 
- const MVI={},MLV={Rookie:1,Champion:12,Ultimate:22,Mega:32};MVD.forEach(r=>{if(r[7].length)MVI[r[0]]=r});let MSEL=[];
+ const MVI={},MLV={Rookie:1,Champion:12,Ultimate:22,Mega:32};MVD.forEach(r=>{if(r[7].length&&!JOGMV.has(r[0]))MVI[r[0]]=r});let MSEL=[];
  // Replay named late moves for the displayed route. The fast search keeps
  // conservative stage flags. A skipped inheritance is not necessarily a
  // missing move at the end, especially when both parents have a copy.
@@ -826,7 +838,7 @@ const MOVE_PLACES=12;
 window.MVEXTRA=n=>AT_ONCE[KEY(PROP[(n||'').toLowerCase()]||n)]||[];
 window.MVOWN=n=>{const k=KEY(PROP[(n||'').toLowerCase()]||n);return (lateTeachers.get(k)||[]).find(m=>!AT_ONCE[k]?.includes(m)&&SECOND[k]!==m)};
 // The highest stage (0-3) of the moves in a list that a DNA can pass on.
-window.__mvTop=L=>L.reduce((m,n)=>MVI[n]&&n!=='Crimson Overdrive'?Math.max(m,Math.floor((MLV[MVI[n][1]]||1)/10)):m,0);
+window.__mvTop=L=>L.reduce((m,n)=>MVI[n]&&!NOPASS.has(n)?Math.max(m,Math.floor((MLV[MVI[n][1]]||1)/10)):m,0);
 const moveStage=new Map();
 function traceLateMoves(goal,how,rowOf,level,required=null,canFinish=null,leafRow=null,detail=true){
   const events=[],info=new Map(),byPath=new Map();
@@ -928,7 +940,7 @@ function traceLateMoves(goal,how,rowOf,level,required=null,canFinish=null,leafRo
         for(const name of waiting)events.push({s,name,duplicate:!!u.pending.get(name)?.sure,path});
       }
       // Never passed on.
-      u.pending.delete('Crimson Overdrive');
+      NOPASS.forEach(n=>u.pending.delete(n));
       // It starts with its own move and the parents' strongest move at its stage. Not certain when two are equally strong.
       u.wild=a.wild&&b.wild;
       let top=0,best=[];
@@ -1058,7 +1070,7 @@ if(required)return [...required].every(name=>end.known.has(name)||
  [SK,CC,CU,CM,ANY,HQ,TM].forEach(e=>e?.addEventListener?.(e===TM?'input':'change',moreSum));
  {const hb=document.getElementById('bchb'),hp=document.getElementById('bchp');if(hb&&hp)hb.onclick=()=>{hp.hidden=!hp.hidden;hb.setAttribute('aria-expanded',String(!hp.hidden))}}
  [SMC,SMP,SMX,RF0,FDS,FES,CLS,CCS,CUS,CMS,CQS,NWS].forEach(e=>e.addEventListener?.('change',()=>{smVis();store()}));
- ac(T,[...OWNL,...ME.map(d=>({n:d.n,t:dty(d.n),l:'Mega'}))].filter((d,i,a)=>a.findIndex(e=>KEY(e.n)==KEY(d.n))==i));T.addEventListener('input',store);SK.addEventListener('change',store);
+ ac(T,[...OWNL,...[...ME,...Object.keys(JOG).map(n=>({n}))].map(d=>({n:d.n,t:dty(d.n),l:'Mega'}))].filter((d,i,a)=>a.findIndex(e=>KEY(e.n)==KEY(d.n))==i));T.addEventListener('input',store);SK.addEventListener('change',store);
  document.getElementById('bcadd').onclick=()=>{addRow().querySelector('.bnm').focus();store()};
  const key=v=>{const n=PROP[v.trim().toLowerCase()];return n?KEY(n):null};
  const dn=k=>`<span class="dg" data-dg="${DISP(k)}"><b>${DISP(k)}</b></span>`,yb='<span class="bdpb bcy">yours</span>',dpb=d=>`<span class="bdpb">DP ${d>=CAP?d+'+':d}</span>`,mlb=m=>`<span class="bdpb">Max level ${m>=ML?ML+'+':m}</span>`;
@@ -1396,7 +1408,7 @@ const SEL=SELF?[...SELF]:[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SE
  const guardsOf=new WeakMap();
  const guardOf=row=>{
   if(!row||row.querySelector('.bfd')?.checked)return [];
-  if(!guardsOf.has(row))guardsOf.set(row,(row._mv||[]).filter(n=>MVI[n]&&n!=='Crimson Overdrive'));
+  if(!guardsOf.has(row))guardsOf.set(row,(row._mv||[]).filter(n=>MVI[n]&&!NOPASS.has(n)));
   return guardsOf.get(row);
  };
  const guardSt=row=>window.__mvTop(guardOf(row));
@@ -1430,6 +1442,8 @@ const SEL=SELF?[...SELF]:[...new Set([...MS,...guided])].slice(0,6),SFULL=(1<<SE
   const anyT=targeted&&rules.any;if(anyT&&!SEL.length&&!RPK)return warn('Pick at least one move for &ldquo;Any Digimon is fine&rdquo;, or untick it.');
   if(!tk&&!anyT&&mode!=='make'&&!RPK)return warn('Pick the Digimon you want from the dropdown.');
   if(!RPK&&tk&&!anyT&&mode!=='make'&&FUSK.has(tk)&&!Object.keys(have).some(s=>s.split('|')[0]===tk)){const fn=Object.keys(FUS).find(n=>n.toLowerCase()===tk),fu=FUS[fn];return warn(`<b>${fn} comes from a Fusion</b> at the Digivolver: ${fu.f} (Lv 31+) and ${fu.i}. The DNA Chain doesn't plan fusions: make a ${fu.f} here, fuse it in game, then add it to your Digimon.`)}
+  if(!RPK&&tk&&!anyT&&mode!=='make'&&JOGK.has(tk)&&!Object.keys(have).some(s=>s.split('|')[0]===tk)){const jn=Object.keys(JOG).find(n=>n.toLowerCase()===tk),j=JOG[jn];return warn(`<b>${jn} is made by Jogress:</b> ${j.a} + ${j.b}, both Lv ${j.lv}+. The DNA Chain can&rsquo;t plan that step yet. Plan a route to ${j.a} and one to ${j.b}, and don&rsquo;t digivolve either of them.`)}
+  if(!RPK&&MAINON&&Object.keys(have).some(s=>have[s].mn&&JOGK.has(s.split('|')[0])))return warn(`<b>Mastemon can&rsquo;t be a Main yet.</b> What she makes as a DNA parent isn&rsquo;t confirmed.`);
   if(!RPK&&tk&&!anyT&&mode!=='make'&&!MAKEABLE().has(tk)&&!Object.keys(have).some(s=>s.split('|')[0]===tk)){const tn=DISP(tk)===tk?T.value.trim():DISP(tk);return warn(`<b>${tn} can&rsquo;t be made.</b> No DNA Digivolve or level-up on this site gives ${tn}, so there is no route to it.`)}
   // a Main has to be able to take part in a DNA: a Rookie needs to digivolve first (Max level 11+)
   if(MAINON){const MS=Object.keys(have).filter(x=>have[x].mn),bad2=MS.filter(x=>{const q=x.split('|');return ST[q[0]]===0&&(+q[2]<EVL[0]||!(DEK[q[0]]||[]).some(e=>+q[1]>=e.lo&&+q[1]<=e.hi))});

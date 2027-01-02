@@ -19,7 +19,7 @@
  const formAt=(path,L)=>{let f=path[0];path.forEach(k=>{if(L>=SL[ST[k]])f=k});return f};
  const toArr=o=>[o.hp,o.mp,o.at,o.df,o.sp],toObj=a=>({hp:a[0],mp:a[1],at:a[2],df:a[3],sp:a[4]});
  // one DNA Digivolve of two units, the result trained to Lv TL (or its Max level)
- const dna=(A,B,goal)=>{const a=window.__bcALLK[A.k],b=window.__bcALLK[B.k];if(!a||!b)return null;const dp=Math.max(A.dp,B.dp)+1;let r;try{r=combine(a,b,dp)}catch(e){return null}if(!r)return null;
+ const dna=(A,B,goal)=>{const a=window.__bcALLK[A.k],b=window.__bcALLK[B.k];if(!a||!b||jogOf(a.n,b.n))return null;const dp=Math.max(A.dp,B.dp)+1;let r;try{r=combine(a,b,dp)}catch(e){return null}if(!r)return null;
   const ck=K(r.nm),cs=ST[ck];if(cs==null||cs>2)return null;const hi=A.lv>=B.lv?A:B,lo=hi===A?B:A,q=A.lv===B.lv?Math.max(A.q,B.q):hi.q,ml=Math.min(99,hi.lv+Math.floor(lo.lv/5));
   const st0=toArr(window.dnaStart(toObj(A.st),toObj(B.st),cs)),l0=SL[cs],path=lineOf(ck,dp),L=Math.max(l0,Math.min(TL,ml)),st=grow(st0,path,l0,L,q).map(v=>Math.round(v*10)/10);
   return {k:formAt(path,L),born:ck,path,st,st0,lv:L,l0,ml,q,dp,A,B,cs,

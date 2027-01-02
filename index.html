@@ -2,19 +2,20 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digimon World 2 Online Tools</title>
-<link rel="stylesheet" href="css/main.css?v=316">
-<link rel="stylesheet" href="css/dna-chain.css?v=316">
-<link rel="stylesheet" href="css/dna-chain-routes.css?v=316">
+<link rel="stylesheet" href="css/main.css?v=317">
+<link rel="stylesheet" href="css/dna-chain.css?v=317">
+<link rel="stylesheet" href="css/dna-chain-routes.css?v=317">
 <div class="hdr"><h1>Digimon World 2 Online Tools</h1><button type="button" id="thm" class="thm" aria-label="Switch colour theme"></button></div>
-<script src="js/start.js?v=316"></script>
-<script src="js/theme.js?v=316"></script>
+<script src="js/start.js?v=317"></script>
+<script src="js/theme.js?v=317"></script>
 <p class="tip disc">Info on these pages comes from the original Digimon World 2 (PS1), plus the balance changes and info from DW2 Online. I&rsquo;ll keep updating it as things change.</p>
 <div class="tabs top" id="top"><button data-t="dv" onclick="showDv()">Digipedia</button><button data-t="dna" onclick="show()">DNA Digivolve</button><button data-t="bc" onclick="setTop('bc')">DNA Chain</button><button data-t="bank" onclick="setTop('bank')">DigiBank</button><button data-t="qv" onclick="showQv()">DNA Stats</button><button data-t="mv" onclick="showMv()">Digimon Moves</button><button data-t="wk" onclick="showWk()">Damage Formula</button><button data-t="mp" onclick="setTop('mp')">Mastery Planner</button><button data-t="pn" onclick="setTop('pn')">DW2Notes</button></div>
 <div id="pdna"><div class="how"><b>DNA Digivolve</b><ul>
 <li><b>Add parents:</b> enter two Champion, Ultimate or Mega Digimon to see what they make, or one and press <b>Possible combos</b>.</li>
 <li><b>Find combos:</b> enter the Digimon you want in <b>Result name</b>, then open it to see every pair of parents that makes it. Use <b>Parent includes</b> to show only combos that use a certain Digimon. Use the <b>Stage</b> buttons to show only Rookie, Champion or Ultimate results.</li>
 <li><b>Reading combos:</b> each combo has a group of Digimon on each side of the +. Any Digimon from the left plus any from the right gives the same result.</li>
-<li><b>Result stage:</b> the result is one stage below the parents. Two Champions make a Rookie, two Ultimates make a Champion and two Megas make an Ultimate. With mixed stages, it&rsquo;s one stage below the lower parent: Mega + Champion makes a Rookie. The only exceptions are a few pairs with Cherrymon or Puppetmon that make Vademon (an Ultimate).</li></ul></div>
+<li><b>Result stage:</b> the result is one stage below the parents. Two Champions make a Rookie, two Ultimates make a Champion and two Megas make an Ultimate. With mixed stages, it&rsquo;s one stage below the lower parent: Mega + Champion makes a Rookie. The only exceptions are a few pairs with Cherrymon or Puppetmon that make Vademon (an Ultimate).</li>
+<li><b>Jogress:</b> Angewomon + LadyDevimon, both Lv 31 or higher, go up instead and make Mastemon (a Mega).</li></ul></div>
 <div class="dsec dcs"><h4>Add parents</h4><p class="tip" style="margin:2px 0 0">Add two to see the result. Add one and press <b>Possible combos</b> to see everything it can make.</p><div class="finder" style="margin-top:6px"><input id="fa" placeholder="First Digimon, e.g. Fly" autocomplete="off"> + <input id="fb" placeholder="Second Digimon, e.g. Octo" autocomplete="off"> <button class="qbtn" id="qcb" onclick="combos()">Possible combos</button><div id="fr"></div><div id="qc"></div></div></div>
 <div class="dsec dcs"><h4>Find combos</h4>
 <div class="flt"><div class="fl"><span>Result name</span><input id="fn" placeholder="e.g. Greymon" autocomplete="off"></div>
@@ -181,7 +182,7 @@
 <details class="bchelp"><summary>How moves pass down and when to use Wizardmon</summary>
 <p><b>DNA.</b> The child starts with its own move and the strongest eligible attack from either parent. If its own move wins or no attack qualifies, it starts with one move. Ties go to the first match in slot order (A1, B1, A2, B2 and so on). Other moves wait in that order. A shared move can appear twice.</p>
 <p><b>Training.</b> A new form starts learning at its next level-up, usually Lv 12, 22 or 32. Digivolve at Lv 35 and you need Lv 36. Higher-stage moves wait until the right form. Several moves may take multiple levels. A battle at Max level cannot replace the first level-up.</p>
-<p><b>Choosing moves.</b> Train in the front row to choose up to 12 moves. The back row and Dojo only fill free slots. Choosing Later removes a move from the waiting list.</p>
+<p><b>Choosing moves.</b> Train in the front row to choose up to 12 moves. The back row only fills free slots. Choosing Later removes a move from the waiting list.</p>
 <p><b>Wizardmon.</b> At Guard Team HQ, reorder or forget moves for free (keep at least one). Restore a remembered move for 1 Microprocessor if its stage is eligible. Below Max level, queued moves must wait for training. Memory stays through normal digivolution and resets with DNA.</p>
 <p><b>Bonus moves.</b> Caught Digimon know their wild moves. Some Megas may gain extras on evolution or fusion. Check the game before relying on them. These include Baihumon, Omnimon, Diaboromon, Phoenixmon, Seraphimon, MarineAngemon, MetalEtemon, V-Myotismon, Jijimon, H-Kabuterimon, C-WarGreymon, C-Seadramon and Chaosdramon. Ebemon, BeelStarmon, Lilithmon and Gallantmon CM also have a second move on their waiting list.</p></details></div>
 <div class="mvf"><span class="acw"><input id="mvq" placeholder="Search a move, Digimon or effect (e.g. poison)" autocomplete="off"></span><select id="mvs"><option value="">Any specialty</option><option>None</option><option>Fire</option><option>Water</option><option>Nature</option><option>Machine</option><option>Darkness</option><option>Light</option></select><button class="qbtn" onclick="mvReset()">Reset</button></div>
@@ -262,7 +263,44 @@
 <div class="note"><p>The move lists use damaging moves from the Digimon Moves tab, strongest first. Fighting on a floor of the move&rsquo;s element adds another x1.2. If a Digimon isn&rsquo;t on any list, its specialty hasn&rsquo;t been confirmed yet.</p></div><p class="bcl qsrc">Sources: <a href="https://gopherproxy.meulie.net/tilde.pink/0/~bencollver/gamefaqs/text/ps/digimon-world-2/digimon-world-2-faqs-64683.txt" target="_blank" rel="noopener" data-nolink>MetalKid&rsquo;s Digimon World 2 FAQ</a> (GameFAQs), <a href="https://www.wikimon.net/Digimon_World_2" target="_blank" rel="noopener" data-nolink>Wikimon: Digimon World 2</a>, <a href="https://strategywiki.org/wiki/Digimon_World_2/Terms" target="_blank" rel="noopener" data-nolink>StrategyWiki: Digimon World 2 Terms</a>. The damage formula and the DW2 Online battle rules come from research and testing, and the patch notes.</p></div>
 <div id="pn" hidden><div class="pnsw" role="tablist"><button type="button" data-p="N" class="on">Patch Notes</button><button type="button" data-p="T">Tips</button></div><div id="pnN"><div class="how"><b>Patch Notes</b><p>DW2 Online patch notes, newest first, shortened from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>. Hotfixes are merged into the update they fixed. When a later patch changed something again, the older entry says so in <i>italics</i>, so the newest value is always the one to trust.</p></div>
 <div class="pnl">
-<details class="pnv" open><summary><b>2.3.0</b><span class="pnd">Dec 2026</span><span class="pnt">Pick your digivolution and DNA child, DNA-UpChip 2</span></summary>
+<details class="pnv" open><summary><b>2.4.0</b><span class="pnd">Jan 2027</span><span class="pnt">Mastemon, the first Jogress</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Mastemon</b> (Mega, Vaccine, Light): made from <b>Angewomon + LadyDevimon</b>, both Lv 31 or higher, in the DNA tab of the Digivolver. If the Result box shows Angemon, one of them is under Lv 31. She can be a rare domain boss or stand beside one, but never joins you. <i>Growth grades HP B, MP A, ATK B, DEF C, SPD B. Not confirmed: what she makes as a DNA parent.</i>
+<ul><li><b>Chaos Degradation:</b> all foes, 85 Power, 76 MP. Light or Darkness, whichever hurts each foe more.</li>
+<li><b>X-Aura:</b> 60 MP. For 3 rounds your team deals 20% more damage and heals 8% HP a round.</li>
+<li>DNA doesn&rsquo;t pass these two on, and the Skill Teacher can&rsquo;t teach them.</li></ul></li>
+<li><b>Jogress:</b> two fixed Digimon become one of a higher rank. Later ones will follow the same rules. Normal DNA hasn&rsquo;t changed.
+<ul><li><b>Level:</b> that of the parent with the higher stat total.</li>
+<li><b>Stats:</b> the higher of each, +30 max HP and +30 max MP.</li>
+<li><b>DP and Quality:</b> the better of both (no +1 DP).</li>
+<li><b>Moves:</b> those of both parents, up to 12. She can learn the rest later, and also what the parents still had to learn.</li>
+<li>Both parents are used up. Favourites and Digimon on the Market can&rsquo;t be used.</li></ul></li>
+<li><b>3D hubs</b> (PC and Android): F1, Graphics tab, set World to 3D. Also new: the very heavy <b>Overkill</b> preset and <b>Motion blur</b>.</li>
+<li><b>Loot beacons:</b> domain loot lands on the floor under a line of light, longer for rarer items. Drive over it to take it sooner.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li>The gift window in domains lists the weakest gift first (before the best).</li>
+<li>The <b>Dojo</b> is off the city map until they decide what to do with it.</li>
+<li>New looks for LadyDevimon, Perfect Digimon and the Abyss, Miasma, Sanctum and Trinity Domains. LadyDevimon&rsquo;s stats and moves are the same.</li></ul>
+<h5 class="fix">Fixes</h5><ul>
+<li>Fainted Digimon outside your party no longer gain Reserve EXP or come back to life on a level up.</li></ul></details>
+<details class="pnv"><summary><b>2.3.2</b><span class="pnd">Jan 2027</span><span class="pnt">ExTyrannomon into RustTyrannomon, Lag Spike</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Lag Spike</b> (Unique Digi-Beetle tires): after each of your steps, all enemies may skip their move (10 to 25%, mostly 10 to 16%). Also Tires level &minus;2 and 7% free steps. Bosses and Blood Knight Hunters never skip. Rare tires of item level 5+ have a 1% chance to drop as one.</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>ExTyrannomon</b> now digivolves into RustTyrannomon at any DP (before it had no Mega).</li>
+<li>A Digimon that already knows 12 moves learns no new one from Reserve EXP. The Skill Teacher tells you to level it up in your party.</li></ul></details>
+<details class="pnv"><summary><b>2.3.1</b><span class="pnd">Dec 2026</span><span class="pnt">Terriermon Hunt points, new Market window</span></summary>
+<h5 class="new">New</h5><ul>
+<li><b>Terriermon Hunt</b> (8 January 15:00 to 15 January 15:00 UTC) now also gives points for playing, at most 40 a day: domains 2 points (Lv 1&ndash;19) or 4 (Lv 20+), free ones 1, endgame, Skull and Darkweb Domains 10. Beating a wild Gargomon gives 1, Rapidmon 2, MegaGargomon 3. One MegaGargomon outfit piece for every 50 points, up to 300.</li>
+<li><b>Terriermon line moves:</b> Terrier Tornado (all foes, 20 Power, 8 MP), Dumdum Uppercut (50, 14 MP, lowers ATK for 4 rounds), Golden Triangle (70, 22 MP), Burst Shot (2 hits of 70, 40 MP, MegaGargomon only) and Giant Missile (all foes, 90 Power, 90 MP).</li></ul>
+<h5 class="chg">Changes</h5><ul>
+<li><b>Kimeramon</b> is now an Ultimate (before Mega). His boss stats are the same. His charged Needle Squall adds 3 Rot stacks (before 2).</li>
+<li><b>Seraphimon</b> has new mechanics as a boss, and his Judgement shield has a weakness to find.</li>
+<li><b>Trinity boss:</b> always drops 1 Digi-Egg, and 3 to 9 stat chips (before 2 to 6).</li>
+<li>Champion and higher escorts of special bosses get 1 random extra skill, never a heal.</li>
+<li><b>Market:</b> new Buy and Sell pages, search by up to 4 mods, 10 saved searches. Item listings end after 30 days.</li>
+<li><b>Domain Mastery:</b> hold a node that isn&rsquo;t linked yet to take the whole path to it.</li></ul></details>
+<details class="pnv"><summary><b>2.3.0</b><span class="pnd">Dec 2026</span><span class="pnt">Pick your digivolution and DNA child, DNA-UpChip 2</span></summary>
 <h5 class="new">New</h5><ul>
 <li><b>Pick your digivolution:</b> a Digimon can now become any form at or below its DP, not only the highest one its DP reaches. It keeps its DP when you pick a lower form. Works in the Digivolver and in the Digimon window. <i>The DNA Chain plans with every form and tells you which one to choose. In DNA Stats you can pick the form. Build up my Main still plans only with the highest form.</i></li>
 <li><b>Pick your DNA child:</b> pairs that change with a high DP (like Gabumon into Renamon at child DP 5+) now let you choose either child. Before, you always got the special one. <i>DNA Digivolve and the Digipedia show both, and the DNA Chain uses both. Build up my Main still plans only with the special one.</i></li></ul>
@@ -302,9 +340,9 @@
 <h5 class="new">Events (UTC)</h5><ul>
 <li><b>Christmas Gift:</b> 20 to 24 December. 2 Toy Trains per login day (can&rsquo;t be traded), an Event Digi-Egg on 24 December and the Gentle Snowfall aura once. Each day starts at 00:00. Missed days don&rsquo;t come back.</li>
 <li><b>Guilmon Hunt:</b> extended to Friday 25 December, 15:00.</li>
-<li><b>Terriermon Hunt:</b> planned for Friday 8 January 2027, 15:00, for 7 days. Digivolving gives at most 160 points a day; catches always count. Gargomon 5, Rapidmon 25, MegaGargomon 50 points. Reward steps at 300, 400, 800 and 1,200 points, and at most 12 Toy Trains. The Terriermon line isn&rsquo;t out yet.</li></ul>
+<li><b>Terriermon Hunt:</b> planned for Friday 8 January 2027, 15:00, for 7 days. Digivolving gives at most 160 points a day; catches always count. Gargomon 5, Rapidmon 25, MegaGargomon 50 points. Reward steps at 300, 400, 800 and 1,200 points, and at most 12 Toy Trains. The Terriermon line arrives with the event. <i>More ways to get points since 2.3.1.</i></li></ul>
 <h5 class="chg">Changes</h5><ul>
-<li>The <b>Yard</b> is now called the <b>Dojo</b>. Its first quest asks for toys worth 200 gift points (before 150). A teacher can train students up to a limit below its own level: level 21 up to 16, 31 up to 26, 41 up to 35, 50 up to 43, 60 up to 53. It raises levels; it doesn&rsquo;t teach moves back. <i>Not confirmed: whether it&rsquo;s open for everyone yet.</i></li>
+<li>The <b>Yard</b> is now called the <b>Dojo</b> <i>(off the city map since 2.4.0)</i>. Its first quest asks for toys worth 200 gift points (before 150). A teacher can train students up to a limit below its own level: level 21 up to 16, 31 up to 26, 41 up to 35, 50 up to 43, 60 up to 53. It raises levels; it doesn&rsquo;t teach moves back. <i>Not confirmed: whether it&rsquo;s open for everyone yet.</i></li>
 <li><b>Panic Wave:</b> a foe confused by the Confusion attacks buff can&rsquo;t shake it off at its first chance, so its next action is always a confused one. After that it&rsquo;s 1 in 4 each turn, as before. This doesn&rsquo;t change moves that confuse by themselves (Evil Charm, Sonic Crusher, Stun Bubble) or PvP, which has its own rules. Enemies in boss battles still can&rsquo;t be confused.</li></ul></details>
 <details class="pnv"><summary><b>2.1.2</b><span class="pnd">Dec 2026</span><span class="pnt">Ebemon, skill banners, bigger stacks</span></summary>
 <h5 class="new">New</h5><ul>
@@ -1095,9 +1133,9 @@
 <li>The <b>Friday Weekly Tournament</b> starts every Friday at 16:00 UTC (sign-up from 15:00, 32 slots, Mega only).</li>
 <li>PvP gives no rewards beyond points, medals and titles, just for show.</li></ul></details>
 </div><p class="bcl qsrc">Source: tips posted by Halfwaynoob [tSR] and Wyrelade [GunZ] on the DW2 Online Discord, updated from the <a href="https://dw2o.cc/patches/" target="_blank" rel="noopener">official patch notes</a>.</p></div>
-<script src="js/patch-notes.js?v=316"></script></div>
+<script src="js/patch-notes.js?v=317"></script></div>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Chakra+Petch:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/map.css?v=316">
+<link rel="stylesheet" href="css/map.css?v=317">
 <div id="mp" hidden><div class="app">
   <div class="map" id="mp-map">
     <svg id="mp-svg" aria-label="Mastery tree">
@@ -1183,11 +1221,11 @@
     <section id="mp-flagsec"><h2>Needs checking</h2><p class="sub" style="margin:0 0 6px">These values came out unclear from the recordings. Tap one to find it on the tree.</p><div id="mp-flags"></div></section>
   </aside>
 </div></div>
-<script src="js/map.js?v=316"></script>
+<script src="js/map.js?v=317"></script>
 
-<script src="js/main.js?v=316"></script><script src="js/icons.js?v=316"></script><script src="js/main-2.js?v=316"></script>
-<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=316"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=316"></head><body>
+<script src="js/main.js?v=317"></script><script src="js/icons.js?v=317"></script><script src="js/main-2.js?v=317"></script>
+<link rel="stylesheet" id="bc-v296" href="css/bc-v296.css?v=317"><link rel="stylesheet" id="bk-v296css" href="css/bk-v296.css?v=317"></head><body>
 
-<script id="bk-v296" src="js/bk-v296.js?v=316"></script><script id="wild-v296" src="js/wild-v296.js?v=316"></script><script id="bc-v296js" src="js/bc-v296.js?v=316"></script><script id="bm-v296" src="js/bm-v296.js?v=316"></script>
+<script id="bk-v296" src="js/bk-v296.js?v=317"></script><script id="wild-v296" src="js/wild-v296.js?v=317"></script><script id="bc-v296js" src="js/bc-v296.js?v=317"></script><script id="bm-v296" src="js/bm-v296.js?v=317"></script>
 
 </body></html>

@@ -28,6 +28,9 @@ ME.push({n:'Ebemon',g:'N',c:'N'});
 // Lilithmon (DW2 Online 2.2.6; datamine 2026-12-29, client 2.3.0): Mega, Virus, Darkness, DNA group 4 like Beelzemon. In DNA she counts as
 // part of the BlackGatomon line. LadyDevimon digivolves into her at DP 20+.
 ME.push({n:'Lilithmon',g:'P',c:'P'});
+// Mastemon (DW2 Online 2.4.0; datamine 2027-01-02): Mega, Vaccine, Light, DNA group 4 like Seraphimon. Made by Jogress (JOG below), never by
+// digivolving or DNA, and she can't be caught. Two Mastemon make Angewomon (same-line rule).
+ME.push({n:'Mastemon',g:'D',c:'JMA'});
 // Timed releases: a Digimon line that an in-game event opens. Before its time the line isn't on the page at all
 // (lists, level-ups, moves, DNA rules); after it, it's like any other line. Checked when the page loads.
 // Guilmon line: Guilmon Hunt event, 2026-12-17 5:00 AM PST (owner) = 13:00 UTC.
@@ -56,11 +59,11 @@ Object.keys(FUS).forEach(n=>{if(FUS[n].c)FUS[n].i+=n==='Chaosdramon'?' (1 if it 
 Object.keys(FUS).forEach((n,i)=>ME.push({n,g:FUS[n].g,c:'FU'+i}));
 const FUSK=new Set(Object.keys(FUS).map(n=>n.toLowerCase())),
  // Digimon the chain never asks you to catch: fusion Digimon (patch 2.0.3: Gallantmon CM is a rare wild Mega, so he can be caught)
- NOWILD=new Set([...FUSK]),CHAOSK=new Set(Object.keys(FUS).filter(n=>FUS[n].c).map(n=>n.toLowerCase()));
+ NOWILD=new Set([...FUSK,'mastemon']),CHAOSK=new Set(Object.keys(FUS).filter(n=>FUS[n].c).map(n=>n.toLowerCase()));
 // Chaos: a Chaos form by name, or any Quality above 100 (only the Chaos +10 goes past 100). The stored part is what tiers and DNA use.
 window.isChaos=(n,q)=>(q!=null&&+q>100)||CHAOSK.has(String(n||'').toLowerCase().replace(/^c-metalseadramon$/,'c-seadramon'));
-// Jogress (2.4.0): two fixed Digimon, both Lv 31+, become one Mega in the DNA tab. Her DNA group as a parent isn't known yet, so she isn't in
-// ME (never a DNA parent here). JOG: child -> parents, type, and the level both need.
+// Jogress (2.4.0): two fixed Digimon, both Lv 31+, become one Mega in the DNA tab, used instead of their normal DNA
+// (datamine 2027-01-02, the game's own code). JOG: child -> parents, type, and the level both need.
 const JOG={Mastemon:{a:'Angewomon',b:'LadyDevimon',t:0,lv:31}};
 const JOGK=new Set(Object.keys(JOG).map(n=>n.toLowerCase())),jogOf=(x,y)=>{const k=n=>String(n||'').toLowerCase(),p=k(x),q=k(y);return Object.keys(JOG).find(n=>{const A=k(JOG[n].a),B=k(JOG[n].b);return p===A&&q===B||p===B&&q===A})||null},
  jogsWith=n=>{const k=String(n||'').toLowerCase();return Object.keys(JOG).filter(j=>[JOG[j].a,JOG[j].b].some(x=>x.toLowerCase()===k)).map(j=>({n:j,o:JOG[j].a.toLowerCase()===k?JOG[j].b:JOG[j].a,lv:JOG[j].lv}))};
@@ -100,6 +103,7 @@ const SLINES=[{id:'darkness',m:['BlackGatomon','LadyDevimon','Beelzemon','BeelSt
  {id:'renamon',m:['Kyubimon','Taomon','Sakuyamon','Sakuyamon MM'],r:['Renamon','Kyubimon','Taomon']},
  {id:'rusttyranno',m:['RustTyrannomon'],r:[null,null,'MetalTyrannomon']},
  {id:'ebemon',m:['Ebemon'],r:[null,null,'Vademon']},
+ {id:'mastemon',m:['Mastemon'],r:[null,null,'Angewomon']},
  {id:'guilmon',m:['Growlmon','WarGrowlmon','Gallantmon','Gallantmon CM'],r:['Guilmon','Growlmon','WarGrowlmon'],from:RELT.guilmon},
  {id:'terriermon',m:['Gargomon','Rapidmon','MegaGargomon'],r:['Terriermon','Gargomon','Rapidmon'],from:RELT.terriermon}];
 // Digimon with their own DNA results. RustTyrannomon is made from Machinedramon's record, but its record moves it to
@@ -111,6 +115,7 @@ const OWNDNA={rusttyrannomon:{"Greymon":"Agumon","Devimon":"SnowGoburimon","Aird
 // emulator (ebemon_dna_code_check, 2026-12-19): all partners, both orders, every child DP: same child as Rust's table, order and DP never matter,
 // and Ebemon + RustTyrannomon = Datamon. Two Ebemon follow the same-line rule (Vademon).
 if(REL('terriermon'))Object.assign(OWNDNA.rusttyrannomon,{Gargomon:'SnowAgumon',Rapidmon:'Frigimon',MegaGargomon:'MetalGreymon'});
+OWNDNA.rusttyrannomon.Mastemon='Monzaemon';
 OWNDNA.ebemon=Object.assign({},OWNDNA.rusttyrannomon,{RustTyrannomon:'Datamon'});OWNDNA.rusttyrannomon.Ebemon='Datamon';
 const ownDNA=(a,b)=>{if(!a||!b)return null;const fu=x=>{const f=Object.keys(FUS).find(y=>y.toLowerCase()===String(x).toLowerCase());return f&&!OWNDNA[String(x).toLowerCase().replace(/[^a-z0-9]/g,'')]?FUS[f].f:x},an=fu(a.n),bn=fu(b.n);const k=n=>String(n).toLowerCase().replace(/[^a-z0-9]/g,''),A=OWNDNA[k(an)],B=OWNDNA[k(bn)],nm=A?(A[b.n]||A[bn]):B?(B[a.n]||B[an]):null;if(!nm)return null;
  const lv=[RK,CH,UL].findIndex(l=>l.some(d=>d.n===nm)),L=lv<0&&XRK.some(d=>d.n===nm)?0:lv;return L<0?null:{nm,lv:L,code:slCode(nm,L)}};
@@ -137,9 +142,9 @@ const pick=v=>{const q=v.trim().toLowerCase();if(!q)return [];let m=ALL.filter(d
   if(!m.length&&typeof NRMK!=='undefined'){const n=NRMK[NRM(q)];if(n){const k=KEY(n);m=ALL.filter(d=>KEY(d.n)===k)}}
   if(!m.length)m=ALL.filter(d=>d.n.toLowerCase().startsWith(q));return m};
 function calc(){document.getElementById('qc').innerHTML='';const ma=pick(fa.value),mb=pick(fb.value),st=[];
- const hint=(m,v,w)=>!v.trim()?'':m.length==0?JOGK.has(v.trim().toLowerCase())?`What ${v.trim()} makes as a DNA parent isn&rsquo;t confirmed yet.`:`No Digimon starts with "${v}". Only Champion, Ultimate and Mega Digimon can be parents.`:m.length>1?`"${v}" matches ${m.slice(0,6).map(d=>d.n).join(', ')}${m.length>6?'...':''}. Keep typing the ${w} name.`:'';
+ const hint=(m,v,w)=>!v.trim()?'':m.length==0?`No Digimon starts with "${v}". Only Champion, Ultimate and Mega Digimon can be parents.`:m.length>1?`"${v}" matches ${m.slice(0,6).map(d=>d.n).join(', ')}${m.length>6?'...':''}. Keep typing the ${w} name.`:'';
  const h=hint(ma,fa.value,'first')||hint(mb,fb.value,'second');if(h){fr.innerHTML='<small>'+h+'</small>';return}if(!ma.length||!mb.length){fr.innerHTML='';return}
- const a=ma[0],b=mb[0];{const S=sameLine(a,b);if(S){const c=slCode(S.nm,S.lv);fr.innerHTML=`<div style="font-size:16px;margin-top:4px"><b>${a.n} + ${b.n} &rarr; <span class="t${rt(c)}">${S.nm}</span></b> <small>(${RL[S.lv]}, same-line DNA)</small></div><div class="dr"><small>${S.line.id==='rusttyranno'||S.line.id==='ebemon'?`Two ${S.line.m[0]} make the Digimon ${S.line.id==='ebemon'?'he':'it'} digivolves from (a special rule in the game) instead of the usual result.`:`Both parents are from the ${S.line.id==='guilmon'?'Guilmon':S.line.id==='terriermon'?'Terriermon':S.nm==='Renamon'||S.line.id==='renamon'?'Renamon':'BlackGatomon'} line, so they make that line&rsquo;s own Digimon instead of the usual result.`}</small></div>`;return}}
+ const a=ma[0],b=mb[0];{const S=sameLine(a,b);if(S){const c=slCode(S.nm,S.lv);fr.innerHTML=`<div style="font-size:16px;margin-top:4px"><b>${a.n} + ${b.n} &rarr; <span class="t${rt(c)}">${S.nm}</span></b> <small>(${RL[S.lv]}, same-line DNA)</small></div><div class="dr"><small>${S.line.id==='mastemon'?'Two Mastemon make Angewomon (a special rule in the game).':S.line.id==='rusttyranno'||S.line.id==='ebemon'?`Two ${S.line.m[0]} make the Digimon ${S.line.id==='ebemon'?'he':'it'} digivolves from (a special rule in the game) instead of the usual result.`:`Both parents are from the ${S.line.id==='guilmon'?'Guilmon':S.line.id==='terriermon'?'Terriermon':S.nm==='Renamon'||S.line.id==='renamon'?'Renamon':'BlackGatomon'} line, so they make that line&rsquo;s own Digimon instead of the usual result.`}</small></div>`;return}}
  {const O=ownDNA(a,b);if(O){fr.innerHTML=`<div style="font-size:16px;margin-top:4px"><b>${a.n} + ${b.n} &rarr; <span class="t${rt(O.code)}">${O.nm==='Extyrannomon'?'ExTyrannomon':O.nm}</span></b> <small>(${RL[O.lv]})</small></div><div class="dr"><small>${[a.n,b.n].includes('Ebemon')?'Ebemon has his own DNA results in DW2 Online, the same as RustTyrannomon&rsquo;s.':'RustTyrannomon has its own DNA results in DW2 Online, not Machinedramon&rsquo;s.'}</small></div>`+swLine(O.nm);return}}let x=a,y=b;while(x.lv>y.lv)x=down(x,st);while(y.lv>x.lv)y=down(y,st);
  const i=x.g.charCodeAt(0)-65,j=y.g.charCodeAt(0)-65,code=MX[x.lv][i].substr(j*2,2),nm=LV[x.lv].res[code]||code;
  // a higher-stage parent is reduced by combining it with itself first; only the result is shown
@@ -335,7 +340,7 @@ const DE={},DT={},DC={};let blk=0;
 const AL={NiseDrimogemon:'N-Drimogemon',DarkTyrannomon:'D-Tyrannomon',ExTyrannomon:'Extyrannomon',MetalSeadramon:'M-Seadramon',PrinceMamemon:'P-Mamemon',Dragomon:'Dragmon',MasterTyrannomon:'M-Tyrannomon',MetalGarurumon:'M-Garurumon',MegaKabuterimon:'M-Kabuterimon',HerculesKabuterimon:'H-Kabuterimon',Imperialdramon:'I-dramon',Vermilimon:'Vermillimon',Piedmon:'Pierrotmon',SkullMammothmon:'S-Mammothmon',SakuyamonMM:'Sakuyamon MM',GallantmonCM:'Gallantmon CM',RustTyranomon:'RustTyrannomon',OmnimonZwart:'Omnimon Zwart','C-MetalSeadramon':'C-Seadramon','ChaosMetalSeadramon':'C-Seadramon','ChaosWarGreymon':'C-WarGreymon','ChaosPierrotmon':'C-Pierrotmon','C-Piedmon':'C-Pierrotmon'};
 // names the line data writes without a space (it splits on spaces) but the game shows with one
 const NICE=n=>n==='SakuyamonMM'?'Sakuyamon MM':n==='GallantmonCM'?'Gallantmon CM':n;
-const TYN=Object.fromEntries([...ALL.map(d=>[d.n,tyOf(d)]),...Object.keys(JOG).map(n=>[n,JOG[n].t])]);
+const TYN=Object.fromEntries(ALL.map(d=>[d.n,tyOf(d)]));
 const dty=n=>{const a=AL[n]||n;return TYN[a]!=null?TYN[a]:(DT[n]!=null?DT[n]:DC[n])};
 const STG=['Rookie','Champion','Ultimate','Mega'];
 const FUSTREE={Piedmon:'Pierrotmon',MetalSeadramon:'M-Seadramon'},fusOf=n=>Object.keys(FUS).filter(x=>FUS[x].f===(FUSTREE[n]||n));
@@ -392,7 +397,7 @@ MVD.push(["Phantom Pain","Mega","Darkness","Attack","All Enemies",66,50.0,["Lili
  ["Nazar Nail","Mega","Darkness","Counter","One Enemy",40,90.0,["Lilithmon"],"+15% Power for each stack of Rot the target already has. It adds 1 stack of Rot, but only when it answers a hit.",""]);
 // Mastemon's moves (2.4.0 patch notes and dw2o.cc/drops/mastemon)
 MVD.push(["Chaos Degradation","Mega","Light","Attack","All Enemies",76,85.0,["Mastemon"],"Hits each foe with Light or Darkness, whichever hurts it more. Only Mastemon can use it: DNA doesn&rsquo;t pass it on and the Skill Teacher can&rsquo;t teach it.",""],
- ["X-Aura","Mega","None","Assist","All Allies",60,null,["Mastemon"],"For 3 rounds your team deals 20% more damage and heals 8% of max HP at the end of each round. Only Mastemon can use it: DNA doesn&rsquo;t pass it on and the Skill Teacher can&rsquo;t teach it. <i>Not confirmed: whether it has an element.</i>","buff,heal"]);
+ ["X-Aura","Mega","None","Assist","All Allies",60,null,["Mastemon"],"For 3 rounds your team deals 20% more damage and heals 8% of max HP at the end of each round. Only Mastemon can use it: DNA doesn&rsquo;t pass it on and the Skill Teacher can&rsquo;t teach it.","buff,heal"]);
 // Terriermon line's own moves (moves_full datamine 2026-12-20)
 if(REL('terriermon'))MVD.push(["Terrier Tornado","Rookie","Nature","Attack","All Enemies",8,20.0,["Terriermon"],"",""],
  ["Dumdum Uppercut","Champion","Machine","Attack","One Enemy",14,50.0,["Gargomon"],"Lowers the target&rsquo;s ATK by 30% for this round and the next 3.","debuff"],
@@ -528,7 +533,6 @@ const CAN=n=>{const c=MA[n]||n;return AL[c]||c},KEY=n=>CAN(n).toLowerCase();
 const TNAME={},CNAME={},ST={},PAR={},MVBY={},SPK={};
 [...Object.keys(DT),...Object.keys(DC)].forEach(n=>{TNAME[KEY(n)]=n});
 [[...RK,...XRK],CH,UL,ME].forEach((l,i)=>l.forEach(d=>{CNAME[KEY(d.n)]=d.n;ST[KEY(d.n)]=i}));
-Object.keys(JOG).forEach(n=>{CNAME[KEY(n)]=n;ST[KEY(n)]=3});
 Object.keys(DE).forEach(p=>DE[p].forEach(c=>{const k=KEY(c[0]);(PAR[k]=PAR[k]||[]).push({p:p,dp:c[1]})}));
 MVD.forEach(r=>r[7].forEach(n=>{const k=KEY(n);(MVBY[k]=MVBY[k]||[]).push(r)}));
 // Work-in-progress Digimon: only their own Digipedia card shows them (no DNA, lines, moves list or other tools yet)
@@ -596,5 +600,5 @@ function dnaData(key,f){
 function dnaSec(key,st,name){
  const {out,total}=dnaData(key);
  if(!total)return `<div class="dsec"><div class="dsh"><h4>DNA combos</h4></div><div class="dr"><small>${FUSK.has(String(name).toLowerCase())?'Made by a Fusion at the Digivolver, not by DNA Digivolving. As a DNA parent it counts as '+FUS[Object.keys(FUS).find(n=>n.toLowerCase()===String(name).toLowerCase())].f+'.':st===3?'Mega Digimon can only be reached by digivolving, not by DNA Digivolving.':'No DNA combo makes this Digimon.'}</small></div></div>`;
- if(JOGK.has(String(name).toLowerCase()))return `<details class="dsec" open><summary><b>How to make ${name}</b></summary><div class="dnl">${out}</div><div class="dr"><small><b>Level:</b> the same as the parent with the higher stat total. <b>Stats:</b> the higher of each, +30 max HP and MP. <b>DP and Quality:</b> the better of both. <b>Moves:</b> she knows up to 12 from both parents and can learn the rest later. Both parents are used up. Favourites and Digimon on the Market can&rsquo;t be used.</small></div><div class="dr"><small>What ${name} makes as a DNA parent isn&rsquo;t confirmed yet. She can appear as a rare domain boss, but never joins you.</small></div></details>`;
+ if(JOGK.has(String(name).toLowerCase()))return `<details class="dsec" open><summary><b>How to make ${name}</b></summary><div class="dnl">${out}</div><div class="dr"><small>The <b>main parent</b> is the one with the higher sum of max HP, max MP, Attack, Defense and Speed. <b>Level:</b> the main parent&rsquo;s. <b>Max level:</b> the main parent&rsquo;s + the other one&rsquo;s Level &divide; 5, rounded down (99 at most). <b>Stats:</b> the higher of each, +30 max HP and MP. <b>DP and Quality:</b> the better of both. <b>Moves:</b> those of both parents, and Chaos Degradation goes on her waiting list. Only the best of each stat counts, so parents with different strong stats work best. Both parents are used up. Favourites and Digimon on the Market can&rsquo;t be used.</small></div><div class="dr"><small>She can appear as a rare domain boss, but never joins you.</small></div></details>`;
  return `<details class="dsec" open><summary><b>DNA combos that make ${name}</b> <small style="color:var(--mut)">${total} in total</small></summary><div class="dr"><small>Each combo has a group of Digimon on each side of the +. Any one from the left plus any one from the right makes this Digimon. Parents at different levels work too: the higher one is brought down to the lower one&rsquo;s level first.</small></div><div class="dnl">${out}</div></details>`}
